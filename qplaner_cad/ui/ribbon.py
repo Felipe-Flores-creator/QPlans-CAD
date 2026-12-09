@@ -34,7 +34,7 @@ LABELS = {
     'MEASURE': 'Graduar', 'MOVE': 'Desplazar', 'MOVETOOBJECT': 'Desplazar a objeto', 'COPY': 'Copiar', 'STRETCH': 'Estirar', 'ROTATE': 'Girar',
     'MIRROR': 'Simetría', 'SCALE': 'Escala', 'TRIM': 'Recortar', 'EXTEND': 'Alargar', 'FILLET': 'Empalme',
     'CHAMFER': 'Chaflán', 'BLEND': 'Fusionar curvas', 'ARRAYRECT': 'Matriz', 'ARRAYPATH': 'Matriz de trayectoria',
-    'ARRAYPOLAR': 'Matriz polar', 'ERASE': 'Borrar', 'EXPLODE': 'Descomponer', 'OFFSET': 'Desfase',
+    'ARRAYPOLAR': 'Matriz polar', 'ERASE': 'Borrar', 'EXPLODE': 'Descomponer', 'OFFSET': 'Desfase', 'JUSTCUT': 'Recorte justo',
     'MTEXT': 'Texto', 'TEXT': 'Texto de una línea', 'DIM': 'Cota', 'DIMLINEAR': 'Lineal', 'DIMALIGNED': 'Alineada',
     'DIMANGULAR': 'Angular', 'DIMARC': 'Longitud de arco', 'DIMRADIUS': 'Radio', 'DIMDIAMETER': 'Diámetro',
     'DIMJOGGED': 'Con recodo', 'DIMORDINATE': 'Coordenada', 'DIMCONTINUE': 'Continua', 'DIMBASELINE': 'Línea base',
