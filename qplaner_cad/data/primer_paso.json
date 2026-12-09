@@ -1,0 +1,1161 @@
+{
+"-LAYER": [
+"Indique una opción",
+[]
+],
+"ACTPLAY": [
+"Opción",
+[
+"Reproducir",
+"Suprimir",
+"Exportar"
+]
+],
+"ACTSTOP": [
+"Nombre de la macro de acciones",
+[]
+],
+"ACTUSERMESSAGE": [
+"Mensaje",
+[]
+],
+"ADCENTER": [
+"¿Qué desea traer?",
+[
+"Capas",
+"Bloques",
+"Estilos de texto",
+"Tipos de línea",
+"Todo"
+]
+],
+"ALIGN": [
+"Designe objetos",
+[]
+],
+"APERTURE": [
+"Tamaño de la apertura de referencia a objetos en píxeles",
+[]
+],
+"ARC": [
+"Precise punto inicial del arco",
+[
+"CEntro"
+]
+],
+"ARCTEXT": [
+"Designe un arco",
+[]
+],
+"ARRAYCLASSIC": [
+"Designe objetos",
+[]
+],
+"ARRAYEDIT": [
+"Designe matriz",
+[]
+],
+"ARRAYPATH": [
+"Designe objetos",
+[]
+],
+"ARRAYPOLAR": [
+"Designe objetos",
+[]
+],
+"ARRAYRECT": [
+"Designe objetos",
+[]
+],
+"ATTDEF": [
+"Precise punto inicial",
+[]
+],
+"ATTOUT": [
+"Designe objetos",
+[]
+],
+"ATTSYNC": [
+"Indique nombre del bloque a sincronizar o [?/Designar]",
+[]
+],
+"AUDIT": [
+"¿Corregir los errores detectados?",
+[
+"Sí",
+"No"
+]
+],
+"AUTOCONSTRAIN": [
+"Designe objetos",
+[]
+],
+"BATTMAN": [
+"Nombre del bloque",
+[]
+],
+"BATTORDER": [
+"Escriba las etiquetas en el orden deseado, separadas por comas",
+[]
+],
+"BCONVERT": [
+"Designe la geometría de referencia",
+[]
+],
+"BEDIT": [
+"Nombre del bloque que desea editar",
+[]
+],
+"BLEND": [
+"Designe primer objeto",
+[
+"CONtinuidad"
+]
+],
+"BLOCK": [
+"Indique nombre de bloque o [?]",
+[]
+],
+"BLOCKREPLACE": [
+"Indique nombre del bloque que desea reemplazar",
+[]
+],
+"BOUNDARY": [
+"Tipo de objeto",
+[
+"Polilínea",
+"Región"
+]
+],
+"BOX": [
+"Precise primera esquina o",
+[
+"Centro"
+]
+],
+"BREAK": [
+"Designe objeto",
+[]
+],
+"BREAKATPOINT": [
+"Designe objeto",
+[]
+],
+"BREAKLINE": [
+"Precise primer punto de la línea de quiebre",
+[]
+],
+"BSAVEAS": [
+"Nombre nuevo del bloque",
+[]
+],
+"BURST": [
+"Designe objetos",
+[]
+],
+"CAL": [
+">> Expresión",
+[]
+],
+"CANNOSCALE": [
+"Indique nuevo valor para CANNOSCALE",
+[]
+],
+"CENTERLINE": [
+"Designe la primera línea",
+[]
+],
+"CENTERMARK": [
+"Designe el círculo o el arco en el que desea añadir una marca de centro",
+[]
+],
+"CHECKSTANDARDS": [
+"¿Corregir las propiedades de capa según las normas?",
+[
+"Sí",
+"No"
+]
+],
+"CHPROP": [
+"Designe objetos",
+[]
+],
+"CHURLS": [
+"Designe objeto con hipervínculo",
+[]
+],
+"CIRCLE": [
+"Precise punto central para círculo",
+[
+"3P",
+"2P",
+"Ttr (tangente tangente radio)",
+"TTT"
+]
+],
+"CLAYER": [
+"Indique nuevo valor para CLAYER",
+[]
+],
+"COLOR": [
+"Designe objetos",
+[]
+],
+"CONE": [
+"Precise centro de la base",
+[]
+],
+"COPY": [
+"Designe objetos",
+[]
+],
+"COPYBASE": [
+"Precise punto base",
+[]
+],
+"COPYCLIP": [
+"Designe objetos",
+[]
+],
+"COPYTOLAYER": [
+"Designe objetos que desea copiar",
+[]
+],
+"COUNT": [
+"Opción",
+[
+"Seleccionar",
+"Tabla",
+"Salir"
+]
+],
+"CUTCLIP": [
+"Designe objetos",
+[]
+],
+"CYLINDER": [
+"Precise centro de la base",
+[
+"3P",
+"2P",
+"Elíptico"
+]
+],
+"DATAEXTRACTION": [
+"Designe objetos (Intro = todo el dibujo)",
+[]
+],
+"DCLINEAR": [
+"Tipo",
+[
+"Horizontal",
+"Vertical",
+"Alineada"
+]
+],
+"DELAY": [
+"Indique el retardo (en milisegundos)",
+[]
+],
+"DELCONSTRAINT": [
+"Designe objetos",
+[]
+],
+"DIM": [
+"Designe objetos o precise origen de la primera línea de referencia",
+[
+"ÁNgulo",
+"Línea base",
+"Continua",
+"Coordenada",
+"aLinear",
+"Capa",
+"Deshacer"
+]
+],
+"DIMANGULAR": [
+"Designe arco, círculo, línea o <precisar vértice>",
+[]
+],
+"DIMARC": [
+"Designe un segmento de arco o de polilínea curva",
+[]
+],
+"DIMCONSTRAINT": [
+"Indique tipo de restricción",
+[
+"Lineal",
+"Horizontal",
+"Vertical",
+"Alineada",
+"ÁNgular",
+"Radial",
+"Diámetro"
+]
+],
+"DIMEDIT": [
+"Indique el tipo de edición de cota",
+[
+"Inicio",
+"Nuevo",
+"Girar",
+"Oblicuo"
+]
+],
+"DIMINSPECT": [
+"Designe cotas",
+[]
+],
+"DIMJOGLINE": [
+"Designe cota para añadir un recodo",
+[]
+],
+"DIMORDINATE": [
+"Precise ubicación del punto",
+[]
+],
+"DIMREASSOCIATE": [
+"Designe cota lineal",
+[]
+],
+"DIMSPACE": [
+"Designe cota base",
+[]
+],
+"DIMTEDIT": [
+"Designe cota",
+[]
+],
+"DIST": [
+"Precise primer punto",
+[]
+],
+"DIVIDE": [
+"Designe objeto a dividir",
+[]
+],
+"DONUT": [
+"Precise diámetro interior de la arandela",
+[]
+],
+"DRAWINGS": [
+"Número del dibujo que desea hacer actual",
+[]
+],
+"DRAWORDER": [
+"Designe objetos",
+[]
+],
+"ELLIPSE": [
+"Precise punto final de eje de la elipse",
+[
+"Arco",
+"Centro"
+]
+],
+"ERASE": [
+"Designe objetos",
+[]
+],
+"EXPLODE": [
+"Designe objetos",
+[]
+],
+"EXPORT": [
+"Exportar",
+[
+"Todo",
+"Designar objetos"
+]
+],
+"EXTRIM": [
+"Designe polilínea, línea, círculo o arco de corte",
+[]
+],
+"EXTRUDE": [
+"Designe objetos que desea extruir",
+[]
+],
+"FIELD": [
+"Tipo de campo",
+[
+"Fecha",
+"Hora",
+"NombreArchivo",
+"Autor",
+"Titulo",
+"Area",
+"Longitud",
+"Perimetro",
+"Coordenadas",
+"NumeroObjetos",
+"Expresion"
+]
+],
+"FILL": [
+"Indique modo",
+[
+"ACT",
+"DES"
+]
+],
+"FILTER": [
+"Expresión de filtro (p. ej. \"entidad\" = 'CIRCLE' AND \"capa\" = 'Muros')",
+[]
+],
+"FLATTEN": [
+"Designe objetos",
+[]
+],
+"GCCOINCIDENT": [
+"Precise primer punto (use referencias a objetos)",
+[]
+],
+"GCCONCENTRIC": [
+"Designe primer círculo, arco o elipse",
+[]
+],
+"GCEQUAL": [
+"Designe primer objeto",
+[]
+],
+"GCFIX": [
+"Designe objeto",
+[]
+],
+"GCSYMMETRIC": [
+"Designe primer objeto",
+[]
+],
+"GCTANGENT": [
+"Designe círculo o arco",
+[]
+],
+"GEOGRAPHICLOCATION": [
+"Indique una opción",
+[
+"Mapa base",
+"Cambiar SRC",
+"Salir"
+]
+],
+"GRID": [
+"Precise intervalo de rejilla (X) o",
+[
+"ACT",
+"DES",
+"Forzcursor",
+"Mayor",
+"aDaptativa",
+"Límites"
+]
+],
+"GROUP": [
+"Designe objetos o",
+[
+"Nombre",
+"Descripción"
+]
+],
+"GROUPEDIT": [
+"Designe grupo",
+[]
+],
+"HATCHEDIT": [
+"Designe objeto de sombreado",
+[]
+],
+"HELIX": [
+"Precise punto central de la base",
+[]
+],
+"HIDEOBJECTS": [
+"Designe objetos",
+[]
+],
+"HYPERLINK": [
+"Designe objetos",
+[]
+],
+"HYPERLINKOPEN": [
+"Designe objeto con hipervínculo",
+[]
+],
+"ID": [
+"Precise punto",
+[]
+],
+"IMPORT": [
+"Precise punto de inserción (Intro = 0,0)",
+[]
+],
+"INSERT": [
+"Precise punto de inserción",
+[
+"Punto base",
+"Escala",
+"X",
+"Y",
+"Girar"
+]
+],
+"INTERFERE": [
+"Designe primer conjunto de objetos",
+[]
+],
+"ISOLATEOBJECTS": [
+"Designe objetos",
+[]
+],
+"JOIN": [
+"Designe objeto de origen u objetos para unir de una vez",
+[]
+],
+"JUSTIFYTEXT": [
+"Designe objetos",
+[]
+],
+"LAYDEL": [
+"Designe objeto en la capa que desea suprimir",
+[
+"Nombre"
+]
+],
+"LAYERSTATE": [
+"Indique una opción",
+[
+"Guardar",
+"Restaurar",
+"Suprimir",
+"?"
+]
+],
+"LAYISO": [
+"Designe objetos en las capas que desea aislar",
+[]
+],
+"LAYMCH": [
+"Designe objetos que desea cambiar",
+[]
+],
+"LAYMRG": [
+"Designe objeto en la capa que desea fusionar",
+[
+"Nombre"
+]
+],
+"LAYOUT": [
+"Indique opción de presentación",
+[
+"Nueva",
+"Abrir",
+"Eliminar",
+"Administrador"
+]
+],
+"LAYTRANS": [
+"Pares origen=destino separados por comas (ej. MUROS=A-WALL,COTAS=A-DIMS)",
+[]
+],
+"LAYULK": [
+"Designe un objeto en la capa que desea desbloquear",
+[]
+],
+"LENGTHEN": [
+"Designe un objeto para medirlo",
+[
+"Incremento",
+"Porcentaje",
+"Total",
+"Dinámica"
+]
+],
+"LIMITS": [
+"Precise esquina inferior izquierda o",
+[
+"ACT",
+"DES"
+]
+],
+"LINE": [
+"Precise primer punto",
+[]
+],
+"LINETYPE": [
+"Designe objetos",
+[]
+],
+"LIST": [
+"Designe objetos",
+[]
+],
+"LTSCALE": [
+"Indique nuevo factor de escala de tipo de línea",
+[]
+],
+"LWEIGHT": [
+"Designe objetos",
+[]
+],
+"MASSPROP": [
+"Designe objetos",
+[]
+],
+"MATCHPROP": [
+"Designe objeto de origen",
+[]
+],
+"MEASURE": [
+"Designe objeto a medir",
+[]
+],
+"MEASUREGEOM": [
+"Indique una opción",
+[
+"Rápido",
+"Distancia",
+"Radio",
+"Ángulo",
+"Área",
+"Volumen"
+]
+],
+"MIRROR": [
+"Designe objetos",
+[]
+],
+"MLEADER": [
+"Precise ubicación de punta de flecha de directriz",
+[
+"primero Pie",
+"primero Contenido",
+"Opciones"
+]
+],
+"MLEADERALIGN": [
+"Designe directrices múltiples",
+[]
+],
+"MLEADEREDIT": [
+"Designe directriz múltiple",
+[]
+],
+"MLINE": [
+"Precise punto inicial",
+[
+"Justificación",
+"Escala",
+"eStilo"
+]
+],
+"MOCORO": [
+"Designe objetos",
+[]
+],
+"MOVE": [
+"Designe objetos",
+[]
+],
+"MREDO": [
+"Indique el número de acciones",
+[
+"Todo"
+]
+],
+"MTEXT": [
+"Precise primera esquina",
+[]
+],
+"MVIEW": [
+"Precise primera esquina del área del modelo que mostrará la nueva ventana",
+[]
+],
+"NCOPY": [
+"Designe objetos anidados que desea copiar",
+[]
+],
+"OFFSET": [
+"Precise distancia de desfase",
+[
+"Punto a atravesar",
+"Borrar",
+"Capa"
+]
+],
+"OVERKILL": [
+"Designe objetos",
+[]
+],
+"PAN": [
+"Precise punto base o desplazamiento (o pulse la rueda y arrastre)",
+[]
+],
+"PARAMETERS": [
+"Indique una opción",
+[
+"Nuevo",
+"Editar",
+"Renombrar",
+"Suprimir",
+"?"
+]
+],
+"PASTEBLOCK": [
+"Precise punto de inserción",
+[]
+],
+"PASTECLIP": [
+"Precise punto de inserción",
+[]
+],
+"PEDIT": [
+"Designe polilínea",
+[
+"Múltiple"
+]
+],
+"PICKBOX": [
+"Tamaño del cuadro de selección en píxeles",
+[]
+],
+"PLAN": [
+"Indique una opción",
+[
+"SCP actual",
+"Scp",
+"Universal"
+]
+],
+"PLINE": [
+"Precise punto inicial",
+[]
+],
+"PLOT": [
+"Precise primera esquina del área de trazado",
+[]
+],
+"PLOTSTAMP": [
+"Sello de trazado",
+[
+"ACT",
+"DES"
+]
+],
+"POINT": [
+"Precise un punto",
+[]
+],
+"POLAR": [
+"Ángulo incremental de rastreo polar (grados) o Intro para alternar",
+[
+"ACT",
+"DES"
+]
+],
+"POLYGON": [
+"Indique número de lados",
+[]
+],
+"POLYSOLID": [
+"Precise punto inicial o",
+[
+"Objeto",
+"Altura",
+"Anchura",
+"Justificar"
+]
+],
+"PRESSPULL": [
+"Haga clic en un área delimitada o en un sólido",
+[]
+],
+"PUBLISH": [
+"Hojas que desea publicar",
+[
+"Vistas",
+"Composiciones"
+]
+],
+"PURGE": [
+"Indique tipo de objetos sin usar que desea limpiar",
+[
+"Bloques",
+"Capas",
+"TIpos de línea",
+"Estilos de texto",
+"Grupos",
+"Todo"
+]
+],
+"PYRAMID": [
+"Número de lados",
+[]
+],
+"QDIM": [
+"Designe geometría que desea acotar",
+[]
+],
+"QTEXT": [
+"Indique modo",
+[
+"ACT",
+"DES"
+]
+],
+"RAY": [
+"Precise punto inicial",
+[]
+],
+"RECTANG": [
+"Precise primer punto de esquina",
+[
+"Chaflán",
+"Elevación",
+"Empalme",
+"Altura de objeto",
+"Grosor"
+]
+],
+"REGION": [
+"Designe objetos",
+[]
+],
+"REPURLS": [
+"Texto que se busca en las URL",
+[]
+],
+"REVCLOUD": [
+"Precise primer punto",
+[
+"Longitud de arco",
+"Objeto",
+"Rectangular",
+"Poligonal",
+"Mano alzada",
+"eStilo",
+"Modificar"
+]
+],
+"REVERSE": [
+"Designe objetos",
+[]
+],
+"ROTATE": [
+"Designe objetos",
+[]
+],
+"SAVETIME": [
+"Minutos entre guardados automáticos (0 = nunca)",
+[]
+],
+"SCALE": [
+"Designe objetos",
+[]
+],
+"SCALETEXT": [
+"Designe objetos",
+[]
+],
+"SELECT": [
+"Designe objetos",
+[]
+],
+"SELECTSIMILAR": [
+"Designe objetos",
+[]
+],
+"SETVAR": [
+"Indique nombre de variable o [?]",
+[]
+],
+"SKETCH": [
+"Precise boceto (clic para bajar la pluma)",
+[
+"Incremento"
+]
+],
+"SLICE": [
+"Designe objetos que desea cortar",
+[]
+],
+"SNAP": [
+"Precise intervalo de resolución o",
+[
+"ACT",
+"DES",
+"Aspecto",
+"Estilo",
+"Tipo"
+]
+],
+"SNAPTOL": [
+"Tolerancia del snap",
+[
+"Píxeles",
+"Distancia",
+"Mostrar",
+"Apagar"
+]
+],
+"SOLIDEDIT": [
+"Indique una opción de edición de sólidos",
+[
+"Cara",
+"Arista",
+"Cuerpo"
+]
+],
+"SPHERE": [
+"Precise centro",
+[]
+],
+"SPLINE": [
+"Precise primer punto",
+[
+"Método",
+"Nudos",
+"Objeto"
+]
+],
+"SPLINEDIT": [
+"Designe spline",
+[]
+],
+"STRETCH": [
+"Precise primera esquina de la ventana de captura",
+[]
+],
+"TABLE": [
+"Precise punto de inserción (esquina superior izquierda)",
+[]
+],
+"TABLEDIT": [
+"Designe una tabla",
+[]
+],
+"TABLEEXPORT": [
+"Designe una tabla",
+[]
+],
+"TCASE": [
+"Designe objetos",
+[]
+],
+"TCIRCLE": [
+"Designe objetos",
+[]
+],
+"TCOUNT": [
+"Designe objetos",
+[]
+],
+"TEXT": [
+"Precise punto inicial del texto",
+[
+"Justificar",
+"Estilo"
+]
+],
+"TEXTALIGN": [
+"Designe objetos de texto que desea alinear",
+[]
+],
+"TEXTEDIT": [
+"Designe un objeto de anotación",
+[]
+],
+"TEXTFIT": [
+"Designe texto",
+[]
+],
+"TEXTMASK": [
+"Designe objetos",
+[]
+],
+"TEXTTOFRONT": [
+"Traer al frente",
+[
+"Texto",
+"Cotas",
+"Directrices",
+"Todo"
+]
+],
+"TEXTUNMASK": [
+"Designe objetos",
+[]
+],
+"TOLERANCE": [
+"Característica",
+[
+"Posición",
+"Concentricidad",
+"Simetría",
+"Paralelismo",
+"Perpendicularidad",
+"ANgularidad",
+"Cilindricidad",
+"Planitud",
+"Redondez",
+"Rectitud",
+"perFil",
+"Oscilación"
+]
+],
+"TORIENT": [
+"Designe objetos",
+[]
+],
+"TORUS": [
+"Precise centro",
+[]
+],
+"TXT2MTXT": [
+"Designe objetos",
+[]
+],
+"UCS": [
+"Precise origen del SCP o",
+[
+"Cara",
+"GUardar",
+"RESTituir",
+"SUprimir",
+"Objeto",
+"Previo",
+"Vista",
+"Universal",
+"X",
+"Y",
+"Z",
+"ejeZ",
+"?"
+]
+],
+"UCSICON": [
+"Indique una opción",
+[
+"ACT",
+"DES",
+"Todo",
+"No origen",
+"ORigen",
+"Propiedades"
+]
+],
+"UCSMAN": [
+"Nombre del SCP que desea hacer actual",
+[]
+],
+"UNDO": [
+"Indique el número de operaciones que desea deshacer",
+[
+"Todo"
+]
+],
+"UNGROUP": [
+"Designe el grupo",
+[]
+],
+"UPDATEFIELD": [
+"Designe objetos",
+[]
+],
+"URBEDIT": [
+"Designe un elemento urbano (muro, vereda, calle...)",
+[]
+],
+"VIEW": [
+"Indique una opción",
+[
+"?",
+"Restituir",
+"Guardar",
+"Suprimir",
+"Ventana",
+"Marcador QGIS"
+]
+],
+"VPORTS": [
+"Indique una opción",
+[
+"Nueva",
+"Unir",
+"2",
+"3",
+"4"
+]
+],
+"VSCURRENT": [
+"Indique una opción",
+[
+"Estructura alámbrica 2D",
+"Estructura alámbrica",
+"Oculto",
+"Realista",
+"Conceptual",
+"Sombreado",
+"Rayos X"
+]
+],
+"WBLOCK": [
+"Origen",
+[
+"Bloque",
+"Dibujo completo",
+"Objetos"
+]
+],
+"WEDGE": [
+"Precise primera esquina",
+[]
+],
+"WIPEOUT": [
+"Precise primer punto",
+[
+"Polilínea",
+"Marcos"
+]
+],
+"XATTACH": [
+"Indique una opción",
+[
+"Enlazar",
+"Desenlazar",
+"Recargar",
+"Abrir",
+"Unir"
+]
+],
+"XEDGES": [
+"Designe objetos",
+[]
+],
+"XLINE": [
+"Precise un punto",
+[
+"Hor",
+"Ver",
+"Ang",
+"Bisect",
+"Desplazamiento"
+]
+],
+"XLIST": [
+"Designe objeto anidado",
+[]
+],
+"ZOOM": [
+"Precise esquina de ventana, indique un factor de escala (nX o nXP), o",
+[
+"Todo",
+"Centro",
+"Dinámico",
+"Extensión",
+"Previo",
+"Escala",
+"Ventana",
+"Objeto"
+]
+]
+}

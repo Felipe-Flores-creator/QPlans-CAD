@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20.785" height="36" viewBox="0 0 20.785 36">
+<path d="M0,-12 L-10.392,-6 L-20.785,-12 L-20.785,-24 L-10.392,-30 L-0,-24 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10.392,6 L-20.785,12 L-31.177,6 L-31.177,-6 L-20.785,-12 L-10.392,-6 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0,24 L-10.392,30 L-20.785,24 L-20.785,12 L-10.392,6 L-0,12 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10.392,42 L-20.785,48 L-31.177,42 L-31.177,30 L-20.785,24 L-10.392,30 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.785,-12 L10.392,-6 L0,-12 L0,-24 L10.392,-30 L20.785,-24 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.392,6 L0,12 L-10.392,6 L-10.392,-6 L-0,-12 L10.392,-6 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.785,24 L10.392,30 L0,24 L0,12 L10.392,6 L20.785,12 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.392,42 L0,48 L-10.392,42 L-10.392,30 L-0,24 L10.392,30 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.569,-12 L31.177,-6 L20.785,-12 L20.785,-24 L31.177,-30 L41.569,-24 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31.177,6 L20.785,12 L10.392,6 L10.392,-6 L20.785,-12 L31.177,-6 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.569,24 L31.177,30 L20.785,24 L20.785,12 L31.177,6 L41.569,12 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31.177,42 L20.785,48 L10.392,42 L10.392,30 L20.785,24 L31.177,30 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M62.354,-12 L51.962,-6 L41.569,-12 L41.569,-24 L51.962,-30 L62.354,-24 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51.962,6 L41.569,12 L31.177,6 L31.177,-6 L41.569,-12 L51.962,-6 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M62.354,24 L51.962,30 L41.569,24 L41.569,12 L51.962,6 L62.354,12 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51.962,42 L41.569,48 L31.177,42 L31.177,30 L41.569,24 L51.962,30 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

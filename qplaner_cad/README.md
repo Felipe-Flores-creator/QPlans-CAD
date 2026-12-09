@@ -1,0 +1,209 @@
+# QPlaner-CAD
+
+Dibujo técnico al estilo AutoCAD dentro de QGIS (3.34 a 4.x).
+
+QPlaner-CAD convierte el lienzo de QGIS en un espacio de dibujo que se maneja igual que AutoCAD:
+línea de comandos, alias (`L`, `C`, `TR`, `O`, `F`...), referencias a objetos, orto, polar,
+pinzamientos, ventanas de selección, capas, bloques, cotas, sombreados y trazado.
+
+Tiene dos objetivos:
+
+1. Que alguien que ya sabe AutoCAD trabaje sin aprender nada nuevo.
+2. Que alguien que no sabe AutoCAD lo aprenda gratis. Los nombres, los alias, las opciones
+   entre corchetes, las teclas y la organización de la cinta son los de AutoCAD. Así lo que se
+   aprende aquí sirve después en AutoCAD.
+
+La cinta y la ayuda (F1) se generan a partir de la guía de AutoCAD incluida
+(`data/guia.txt` y `data/Guia_AutoCAD_explicada.pdf`). Ninguna herramienta de la guía queda
+fuera: cada una aparece con su estado real en QPlaner-CAD.
+
+| Estado | Cantidad | Qué significa |
+|---|---|---|
+| Completo | 272 | Funciona como en AutoCAD (en 2D). |
+| Parcial | 70 | Funciona, con la limitación que indica su nota. |
+| Equivalente QGIS | 26 | Abre la herramienta de QGIS que cumple esa función (vista 3D, composiciones, marcadores...). |
+| Solo referencia | 170 | Explica qué hace en AutoCAD y cómo resolverlo; no dibuja nada. |
+
+La lista completa, con alias, estado y nota de cada comando, está en [COMANDOS.md](COMANDOS.md).
+
+## La cinta de opciones
+
+- **Pestañas como en AutoCAD:** Inicio, Insertar, Anotar, Paramétrico, Vista, Administrar,
+  Salida, 3D y Express Tools.
+- **Paneles con iconos:** cada panel tiene botones grandes para lo más usado y pequeños para el
+  resto. La información de cada botón muestra el comando, sus alias, su estado y la explicación
+  de la guía.
+- **Botones desplegables:** Círculo ▾, Arco ▾, Elipse ▾, Sombreado ▾, Cota ▾, Matriz ▾,
+  Recortar/Alargar ▾, Empalme/Chaflán ▾, Zoom ▾... Cada uno recuerda la última variante usada.
+- **Más herramientas (▾ en el título del panel):** despliega las demás herramientas de esa área
+  de la guía.
+- **Se adapta al ancho de QGIS:** al estrechar la ventana, los paneles de la derecha pasan a
+  botones con texto, luego a solo iconos y por último a un único botón desplegable. La cinta,
+  la línea de comandos y la barra de estado nunca obligan a ensanchar la ventana.
+- **Botón QP ▾:** archivo, impresión, opciones, ayuda y *Todas las herramientas*, con la guía
+  completa ordenada por sección.
+- **Buscador de comandos** a la derecha, y botón ▴ (o doble clic en una pestaña) para
+  minimizar la cinta.
+- **Capa, color, tipo y grosor de línea actuales** están en los paneles Capas y Propiedades de
+  Inicio. Con objetos designados, cambian los de esos objetos.
+
+## Instalación
+
+**Con el script (Windows):** desde la carpeta del repositorio ejecute
+
+```powershell
+powershell -ExecutionPolicy Bypass -File instalar.ps1
+```
+
+El script copia `qplaner_cad` en la carpeta de complementos del perfil de QGIS 4 (o QGIS 3).
+Con `-Perfil Nombre` elige otro perfil y con `-Qgis 3` instala para QGIS 3.
+
+**Con el zip:** en QGIS, abra *Complementos > Administrar e instalar complementos >
+Instalar a partir de ZIP* y elija `QPlaner-CAD.zip`.
+
+Después active *QPlaner-CAD* en la lista de complementos instalados.
+
+## Primeros pasos
+
+1. Pulse el botón **QPlaner-CAD** de la barra de herramientas para activar el modo CAD.
+   Aparecen la cinta arriba, la línea de comandos abajo, la mira en cruz y la barra de estado
+   (REJILLA, ORTO, POLAR, REFENT, RASTREO, DIN...).
+
+2. Escriba `NUEVO` (o `NEW`) para crear un dibujo, o `ABRE` para abrir un `.gpkg`, `.dxf` o `.dwg`.
+   Use un SRC proyectado en metros (por ejemplo su UTM local): así 1 unidad equivale a 1 metro.
+3. Dibuje: escriba `L`, pulse Intro, haga clic o escriba `0,0`, `@100,0`, `@50<90`...
+4. Si es la primera vez, abra el menú *Complementos > QPlaner-CAD > Tutorial*. Tiene 10 lecciones
+   con un botón "Probar" en cada una.
+
+No hace falta hacer clic en la línea de comandos: lo que se escribe sobre el dibujo va a ella.
+
+## Cómo se maneja (igual que AutoCAD)
+
+| Acción | Cómo |
+|---|---|
+| Terminar o confirmar | Intro, Espacio o clic derecho |
+| Repetir el último comando | Intro o Espacio en `Comando:` |
+| Cancelar | Esc |
+| Elegir una opción `[Arco/Cerrar/...]` | Escribir las letras en mayúscula, o hacer clic sobre la opción en la línea de comandos. También valen las opciones en inglés (`R` = Rows, `X` = eXit, `W` = Width...) |
+| Coordenadas | `x,y` absoluta · `@dx,dy` relativa · `@d<ángulo` polar · distancia directa en la dirección del cursor |
+| Referencias de una sola vez | Escribir `FIN`, `MED`, `CEN`, `INT`, `PER`, `TAN`, `CER`... (o `END`, `MID`...) o Mayús + clic derecho |
+| Desde / medio entre 2 puntos / rastreo temporal | `DESDE`, `M2P`, `TT` |
+| Ventana de selección | De izquierda a derecha (azul, solo lo que queda dentro) |
+| Captura | De derecha a izquierda (verde, todo lo que toca) |
+| Quitar de la selección | Mayús + clic |
+| Pinzamientos | Seleccione sin comando y haga clic en un cuadro azul. Espacio cambia de modo: Estirar, Desplazar, Girar, Escala, Simetría. `C` activa la copia múltiple |
+| Editar | Doble clic en un texto, un sombreado, un bloque o una polilínea |
+| Zoom extensión | Doble clic con la rueda |
+| Parámetros en cualquier número | Nombres de PARAMETERS, por ejemplo `ancho*2` |
+
+### Teclas
+
+| Tecla | Función | Tecla | Función |
+|---|---|---|---|
+| F1 | Ayuda con buscador | Ctrl+Z / Ctrl+Y | Deshacer / Rehacer |
+| F2 | Historial ampliado | Ctrl+C / Ctrl+X / Ctrl+V | Portapapeles |
+| F3 / Ctrl+F | Referencia a objetos | Ctrl+Mayús+C / Ctrl+Mayús+V | Copiar con punto base / pegar como bloque |
+| F5 / Ctrl+E | Isoplano | Ctrl+A | Seleccionar todo |
+| F7 / Ctrl+G | Rejilla | Ctrl+S / Ctrl+Mayús+S | Guardar / Guardar como |
+| F8 / Ctrl+L | Orto (Mayús lo invierte mientras se mantiene) | Ctrl+O / Ctrl+N / Ctrl+P | Abrir / Nuevo / Trazar |
+| F9 / Ctrl+B | Forzcursor | Ctrl+1 | Propiedades |
+| F10 / Ctrl+U | Polar | Ctrl+8 | Calculadora rápida |
+| F11 | Rastreo de referencias | Ctrl+9 / Ctrl+0 | Línea de comandos / Pantalla limpia |
+| F12 | Entrada dinámica | Ctrl+Tab | Siguiente dibujo |
+| Supr | Borrar la selección | Ctrl+W | Ciclo de selección |
+
+Mientras el modo CAD está activo, estas teclas las recibe QPlaner-CAD y no QGIS. Para usar las
+herramientas de QGIS, elija otra herramienta de mapa: el modo CAD se desactiva solo.
+
+### Alias en inglés o en español
+
+En *Opciones (OP) > Preferencias de usuario > Alias de comandos* se elige entre inglés (acad.pgp),
+español (AutoCAD en español) o ambos. Con *ambos*, si un alias significa cosas distintas en cada
+idioma, gana el inglés: `POL` = POLYGON y `H` = HATCH. Con *español*, `POL` = POLILINEA y `H` = DESHACER.
+Para añadir alias propios use `ALIASEDIT`.
+
+## Dónde se guardan los dibujos
+
+Cada dibujo es un archivo **GeoPackage** (`.gpkg`) con tres tablas: polígonos, líneas y puntos.
+Los ajustes del dibujo (capas CAD, bloques, estilos, variables, vistas, SCP, parámetros e
+historial) van en la tabla `QP_Ajustes`. Las curvas se guardan además de forma exacta
+(centro, radio, arqueamiento) para que EMPALME, DESFASE, cotas y DXF no pierdan precisión.
+
+- Cada cambio se escribe en el archivo al momento. GUARDAR registra la fecha y el historial.
+- El dibujo se ve en QGIS como un grupo de capas *QPlaner-CAD: nombre*. Se puede usar en
+  composiciones, análisis y otros proyectos como cualquier capa.
+- Al abrir un proyecto QGIS que contiene dibujos, se vuelven a conectar solos.
+- **DXF:** se lee y se escribe con código propio. Lectura: LINE, ARC, CIRCLE, (LW)POLYLINE,
+  ELLIPSE, SPLINE, TEXT, MTEXT, INSERT con atributos, DIMENSION, HATCH, SOLID, LEADER. Escritura:
+  DXF R12.
+- **DWG:** necesita el programa gratuito *ODA File Converter* instalado. Su ruta se indica en
+  *Opciones > Archivos*.
+
+## Lo que no es igual a AutoCAD
+
+Para que nadie se lleve una sorpresa:
+
+- **Es 2D.** Los comandos de sólidos (CAJA, CILINDRO, EXTRUSION, UNION...) crean huellas en planta con
+  altura (atributo `altura_3d`), que se ven en la vista 3D de QGIS. No hay modelado sólido real:
+  REVOLUCION, BARRIDO, SOLEVACION, superficies y mallas son de referencia.
+- **Presentaciones:** el espacio papel se sustituye por las composiciones de impresión de QGIS.
+  TRAZAR, PUBLICAR y PRESENTACION las crean con cajetín, escala y monochrome.ctb.
+- **Asociatividad:** las cotas se regeneran si se editan con sus pinzamientos o con los comandos
+  de cota, pero no siguen solas a la geometría acotada. Los sombreados no son asociativos.
+  Las matrices crean copias independientes.
+- **Bloques dinámicos:** el editor de bloques (BEDIT) funciona para la geometría y los atributos.
+  Los parámetros y acciones dinámicos son de referencia.
+- **Restricciones:** las geométricas y dimensionales se aplican al ejecutarlas, y los parámetros
+  se recalculan. No hay un solucionador que mantenga todas las restricciones a la vez al editar.
+- **Patrones de sombreado:** SOLID, ANSI31 a ANSI38 y los más usados. Algunos son aproximados.
+- **Unidades:** las longitudes se muestran en formato decimal. El tipo de unidad (UNIDADES) se
+  guarda para exportar.
+
+Cada caso concreto está anotado en el comando: en la ayuda (F1), en la información de cada botón
+de la cinta y en [COMANDOS.md](COMANDOS.md).
+
+## Pruebas
+
+Se ejecutan sin pantalla con el Python de QGIS:
+
+```powershell
+$env:QT_QPA_PLATFORM="offscreen"
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_core.py      # núcleo: geometría, documento, DXF
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_plugin.py    # complemento completo con iface simulado
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_commands.py  # flujos escritos como en AutoCAD
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_smoke.py     # arranca los 538 comandos
+```
+
+## Estructura
+
+```
+qplaner_cad/
+  plugin.py            complemento: modo CAD, docks, barra de estado, teclas, dibujos
+  compat.py            compatibilidad Qt5/Qt6
+  core/                documento GeoPackage, entidades, geometría, estilos, colores ACI, DXF, ajustes, guía
+  engine/              motor de comandos, peticiones, entrada de coordenadas, selección, referencias,
+                       herramienta de mapa (mira, rubber bands, pinzamientos)
+  commands/            un módulo por área: draw, modify, annotate, dims, layers, blocks, inquiry, view,
+                       files, output, settingscmds, param, solids, express, tools, grips, info
+  ui/                  línea de comandos, cinta, paletas (capas, propiedades, ayuda, bloques, calculadora,
+                       tutorial), cuadros de diálogo y selector de color
+  data/                guía de AutoCAD (texto y PDF)
+  tests/
+```
+
+### Escribir un comando propio
+
+Un comando es un generador de Python: cada `yield` es una pregunta en la línea de comandos.
+Guarde el archivo y cárguelo con `APPLOAD`:
+
+```python
+@command('MARCO', ['MC'], note='Rectángulo con desfase interior')
+def MARCO(ctx):
+    p1 = yield GetPoint('Precise primera esquina')
+    p2 = yield GetCorner('Precise esquina opuesta', base=p1)
+    d = yield GetDist('Desfase', default=1.0)
+    for a, b in ((p1, p2), ((p1[0] + d, p1[1] + d), (p2[0] - d, p2[1] - d))):
+        ctx.add_pline([a, (b[0], a[1]), b, (a[0], b[1])], closed=True)
+```
+
+(`command`, `GetPoint`, `GetCorner` y `GetDist` ya están disponibles dentro del archivo cargado.)

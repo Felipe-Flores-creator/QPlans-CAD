@@ -1,0 +1,867 @@
+# Cómo leer esta guía
+> Esta guía recorre AutoCAD de principio a fin: la interfaz, cada pestaña de la cinta de opciones, los ajustes, el modelado 3D, la personalización y los atajos. Cada herramienta aparece con tres datos: su nombre en español, el comando que la ejecuta y una explicación de para qué sirve.
+> Los comandos van en inglés porque funcionan en cualquier idioma de AutoCAD si se escriben con un guion bajo delante (por ejemplo, _LINE). Muchos tienen además un alias corto, indicado entre paréntesis, que se escribe en la línea de comandos y se confirma con Intro o la barra espaciadora.
+> Un guion delante del comando (por ejemplo, -PURGE) abre la versión de línea de comandos, sin cuadro de diálogo: es útil para scripts y para opciones que el cuadro no muestra.
+> La guía se basa en AutoCAD 2024 a 2026. Algunas herramientas pueden faltar o tener otro nombre en versiones anteriores, en AutoCAD LT o en Mac.
+
+# 1. Interfaz general
+> La interfaz es todo lo que rodea al área de dibujo. Conocerla bien ahorra tiempo, porque casi todas las herramientas se pueden alcanzar de tres formas: desde la cinta, desde la línea de comandos o con un atajo.
+## Elementos de la pantalla
+Menú de aplicación (botón A) | — | Botón rojo arriba a la izquierda. Reúne las operaciones con archivos: nuevo, abrir, guardar, exportar, publicar, imprimir, utilidades de dibujo y el acceso al cuadro Opciones. También muestra documentos recientes y abiertos.
+Barra de acceso rápido | — | Fila de iconos sobre la cinta con las acciones más usadas (nuevo, abrir, guardar, deshacer, trazar). Se le pueden añadir comandos y desde ella se activa la barra de menús clásica.
+Barra de menús clásica | MENUBAR | Con MENUBAR = 1 aparecen los menús desplegables antiguos (Archivo, Edición, Ver, Insertar, Formato, Herramientas, Dibujo, Acotar, Modificar). Útil para quien aprendió con versiones antiguas.
+Cinta de opciones (Ribbon) | RIBBON / RIBBONCLOSE | Barra principal de herramientas, dividida en pestañas (Inicio, Insertar, Anotar...) y paneles. Los paneles con una flecha abajo se despliegan para mostrar más herramientas; la flecha diagonal abre el cuadro de configuración del panel.
+Pestañas contextuales | — | Pestañas que aparecen solas al seleccionar ciertos objetos (texto, sombreado, tabla, matriz, referencia externa) y muestran solo las opciones de ese objeto.
+Pestañas de archivo | FILETAB / FILETABCLOSE | Muestran los dibujos abiertos como pestañas, igual que un navegador. Al pasar el ratón se ven miniaturas de los espacios modelo y presentación.
+Pestañas Modelo y Presentación | LAYOUTTAB | En la parte inferior. Modelo es donde se dibuja a escala real; las presentaciones son las hojas que se imprimen.
+Página de inicio | — | Pestaña inicial con archivos recientes, plantillas, aprendizaje y novedades. Desde ella se crea o abre un dibujo.
+Línea de comandos | COMMANDLINE (Ctrl+9) | Ventana donde se escriben comandos y AutoCAD pide datos (puntos, distancias, opciones). Autocompleta nombres, busca sinónimos, corrige errores y muestra las opciones entre corchetes, que se pueden pulsar.
+Historial de comandos | TEXTSCR (F2) | Abre la ventana de texto ampliada con todo lo que se ha escrito y respondido en la sesión.
+Barra de estado | — | Franja inferior con las ayudas de dibujo (rejilla, orto, polar, referencias), la escala de anotación, el espacio de trabajo y otros conmutadores. Se personaliza con el icono de tres rayas de la derecha.
+ViewCube | NAVVCUBE | Cubo en la esquina del área de dibujo para girar la vista 3D pulsando caras, aristas o esquinas. Su icono de casa vuelve a la vista inicial.
+Barra de navegación | NAVBAR | Barra lateral con encuadre, zoom, órbita, SteeringWheels y ShowMotion.
+SteeringWheels | NAVSWHEEL | Rueda que sigue al cursor y reúne zoom, órbita, encuadre, rebobinar y otras acciones de navegación.
+Paletas | — | Ventanas acoplables (Propiedades, Capas, Bloques, Herramientas, DesignCenter, etc.) que pueden quedar abiertas a un lado, ocultarse solas o flotar.
+Espacios de trabajo | WSCURRENT / WORKSPACE | Conjuntos guardados de cinta, paletas y barras. Vienen Dibujo y anotación, Elementos 3D básicos y Modelado 3D; se pueden crear propios.
+Limpiar pantalla | CLEANSCREENON (Ctrl+0) | Oculta cinta y paletas para dejar el máximo espacio de dibujo. Se repite el atajo para volver.
+Ventanas flotantes | — | Se arrastra una pestaña de archivo fuera de la ventana principal para tener dibujos lado a lado o en otro monitor.
+InfoCenter y ayuda | HELP (F1) | Buscador de ayuda, inicio de sesión en la cuenta de Autodesk y notificaciones. F1 sobre un comando activo abre directamente su ayuda.
+
+# 2. Archivos (menú de aplicación)
+> Todo lo relacionado con crear, abrir, guardar, intercambiar y reparar dibujos. El formato nativo es DWG; DWT es plantilla; DXF es un formato de intercambio; DWS es un archivo de normas.
+## Crear, abrir y guardar
+Nuevo | NEW (Ctrl+N) | Crea un dibujo a partir de una plantilla .dwt. acadiso.dwt trabaja en milímetros y acad.dwt en pulgadas; acadiso3D.dwt está preparada para 3D.
+Nuevo rápido | QNEW | Crea un dibujo con la plantilla por defecto definida en Opciones, sin preguntar.
+Abrir | OPEN (Ctrl+O) | Abre un DWG, DXF, DWS o DWT. Permite abrir en solo lectura o abrir parcialmente.
+Abrir parcialmente | PARTIALOPEN | Carga solo algunas capas o vistas de un dibujo muy grande para que sea más ligero.
+Guardar | QSAVE (Ctrl+S) | Guarda con el nombre actual.
+Guardar como | SAVEAS (Ctrl+Shift+S) | Guarda con otro nombre, otra versión de DWG (para abrirlo en versiones antiguas), como DXF o como plantilla DWT.
+Guardar todo | SAVEALL | Guarda todos los dibujos abiertos (procede de Express Tools).
+Cerrar | CLOSE / CLOSEALL | Cierra el dibujo actual o todos los abiertos.
+Salir | QUIT / EXIT | Cierra AutoCAD.
+## Intercambio con otros formatos
+Exportar | EXPORT | Guarda el dibujo o una selección en otros formatos: DWF, DWFx, PDF, DGN, FBX, STL, IGES, SAT, WMF, BMP o EPS.
+Exportar presentación a modelo | EXPORTLAYOUT | Convierte todo lo visible en una presentación en un dibujo nuevo en espacio modelo.
+Importar | IMPORT | Trae geometría de PDF, DGN, FBX, SAT, IGES, STEP, CATIA, Rhino, SolidWorks, Inventor, Pro/E, NX o JT.
+eTransmit | ETRANSMIT | Empaqueta el dibujo junto con todo lo que necesita (referencias externas, fuentes, imágenes, estilos de trazado) en un ZIP o carpeta, para enviarlo sin que falte nada.
+Publicar | PUBLISH | Imprime o exporta a PDF/DWF varias hojas y varios dibujos de una sola vez.
+Imprimir/Trazar | PLOT (Ctrl+P) | Envía el dibujo a una impresora, plóter o PDF. Ver sección 9.
+## Utilidades de dibujo
+Propiedades del dibujo | DWGPROPS | Ficha del archivo: título, autor, palabras clave, propiedades personalizadas (útiles en campos de cajetín) y estadísticas.
+Unidades | UNITS (UN) | Define el tipo de unidades y la precisión del dibujo. Ver sección 14.
+Auditar | AUDIT | Revisa el dibujo en busca de errores internos y puede corregirlos.
+Recuperar | RECOVER / RECOVERALL | Intenta abrir y reparar un archivo dañado. RECOVERALL repara también sus referencias externas.
+Limpiar | PURGE (PU) | Elimina lo que no se usa: capas, bloques, estilos, tipos de línea, aplicaciones registradas, objetos de longitud cero y texto vacío. Reduce el tamaño del archivo.
+Administrador de recuperación | DRAWINGRECOVERY | Muestra las copias de seguridad y los archivos de guardado automático disponibles tras un cierre inesperado.
+Estado | STATUS | Lista estadísticas del dibujo: número de objetos, límites, extensión, espacio libre y modos activos.
+Firma digital | DIGITALSIGN | Añade una firma digital que permite saber si el archivo se modificó después de firmarlo.
+Opciones de seguridad | SECURITYOPTIONS | Configura firmas y, en versiones antiguas, contraseñas de apertura.
+
+# 3. Pestaña Inicio
+> Es la pestaña donde se pasa la mayor parte del tiempo: reúne las herramientas para dibujar, modificar, anotar, organizar en capas y consultar.
+## Panel Dibujo
+Línea | LINE (L) | Dibuja segmentos rectos uno tras otro; cada segmento es un objeto independiente. Opciones: Deshacer y Cerrar.
+Polilínea | PLINE (PL) | Dibuja una serie de segmentos rectos y arcos que forman un solo objeto. Permite grosor variable (inicio y final), mitad de grosor, arcos y cerrar. Es la base para áreas, contornos y extrusiones.
+Círculo | CIRCLE (C) | Seis métodos: Centro-Radio, Centro-Diámetro, 2 puntos (diámetro), 3 puntos, Tangente-Tangente-Radio y Tangente-Tangente-Tangente.
+Arco | ARC (A) | Once métodos según los datos conocidos: 3 puntos; Inicio-Centro-Fin; Inicio-Centro-Ángulo; Inicio-Centro-Longitud de cuerda; Inicio-Fin-Ángulo; Inicio-Fin-Dirección; Inicio-Fin-Radio; Centro-Inicio-Fin; Centro-Inicio-Ángulo; Centro-Inicio-Longitud; y Continuar (tangente al último objeto).
+Rectángulo | RECTANG (REC) | Dibuja un rectángulo como polilínea cerrada. Opciones: chaflán o empalme en esquinas, elevación, grosor, y crearlo por área, por cotas o con rotación.
+Polígono | POLYGON (POL) | Polígono regular de 3 a 1024 lados, inscrito o circunscrito a un círculo, o definido por la longitud de un lado.
+Elipse | ELLIPSE (EL) | Elipse por centro y ejes, por extremos de un eje, o arco elíptico.
+Spline por ajuste | SPLINE | Curva suave que pasa por los puntos indicados. Para formas orgánicas, curvas de nivel y diseño libre.
+Spline por vértices de control | SPLINE (método CV) | Curva suave controlada por un polígono de vértices que la "atraen" sin que pase por ellos; da curvas más limpias y es la base del modelado NURBS.
+Línea de construcción | XLINE (XL) | Línea infinita en ambas direcciones; sirve de guía. Opciones: horizontal, vertical, ángulo, bisectriz y desfase.
+Rayo | RAY | Línea que empieza en un punto y es infinita en una dirección.
+Punto | POINT (PO) | Coloca un objeto punto. Su aspecto y tamaño se cambian con Estilo de punto.
+Estilo de punto | PTYPE | Elige la forma con que se ven los puntos (cruz, círculo, cuadro) y su tamaño.
+Dividir | DIVIDE (DIV) | Coloca puntos o bloques a lo largo de un objeto, dividiéndolo en N partes iguales. No corta el objeto.
+Medir | MEASURE (ME) | Coloca puntos o bloques a lo largo de un objeto cada cierta distancia.
+Sombreado | HATCH (H) | Rellena un área cerrada con un patrón (ANSI, ISO, ladrillo, tierra...), un sólido o un degradado. Ver 5.7.
+Degradado | GRADIENT | Rellena un área con una transición de uno o dos colores.
+Contorno | BOUNDARY (BO) | Crea una polilínea o región cerrada pulsando dentro de un área rodeada por objetos. Muy útil para medir áreas.
+Región | REGION (REG) | Convierte un contorno cerrado en una región: un objeto plano con superficie, que permite operaciones booleanas y cálculo de propiedades.
+Cobertura | WIPEOUT | Crea un área opaca del color de fondo que tapa lo que hay debajo, por ejemplo detrás de un texto.
+Nube de revisión | REVCLOUD | Dibuja una nube de arcos para señalar cambios en un plano. Puede ser rectangular, poligonal, a mano alzada o convertir un objeto existente.
+Arandela | DONUT | Anillo relleno definido por diámetro interior y exterior; con interior cero da un punto relleno.
+Hélice | HELIX | Espiral 2D o 3D, base para resortes, roscas o escaleras de caracol (se usa con barrido).
+Boceto | SKETCH | Dibujo a mano alzada como líneas, polilíneas o splines.
+Línea múltiple | MLINE | Dibuja varias líneas paralelas a la vez (por ejemplo, muros). Su configuración se define con MLSTYLE y se edita con MLEDIT.
+Polilínea 3D | 3DPOLY | Polilínea con vértices a distintas alturas (Z). No admite arcos.
+## Panel Modificar
+Desplazar | MOVE (M) | Mueve objetos de un punto base a un punto de destino, o por una distancia indicada.
+Copiar | COPY (CO / CP) | Copia objetos una o varias veces. La opción Matriz hace varias copias alineadas a igual distancia.
+Girar | ROTATE (RO) | Gira objetos alrededor de un punto. Opciones: Copiar (deja el original) y Referencia (gira para alinear con un ángulo conocido).
+Simetría | MIRROR (MI) | Crea una copia reflejada respecto a una línea; se puede borrar o conservar el original. La variable MIRRTEXT decide si el texto también se invierte.
+Escala | SCALE (SC) | Agranda o reduce objetos desde un punto base por un factor. La opción Referencia escala para que una medida conocida pase a valer otra.
+Estirar | STRETCH (S) | Mueve solo los vértices que quedan dentro de una ventana de captura, alargando o acortando los objetos. Útil para cambiar dimensiones de una pieza.
+Recortar | TRIM (TR) | Corta las partes de objetos que sobrepasan otros. En modo rápido basta con pulsar o arrastrar sobre lo que se quiere eliminar.
+Alargar | EXTEND (EX) | Prolonga objetos hasta tocar otros. Mantener Shift pulsado alterna entre recortar y alargar.
+Empalme | FILLET (F) | Une dos objetos con un arco de radio dado. Con radio 0 los une en esquina viva. Opciones: Polilínea (todas las esquinas), Recortar y Múltiple.
+Chaflán | CHAMFER (CHA) | Une dos líneas con un corte recto, por dos distancias o por distancia y ángulo.
+Fusionar curvas | BLEND | Crea una spline suave (tangente o con curvatura continua) que une los extremos de dos objetos.
+Desfase | OFFSET (O) | Crea una copia paralela a una distancia dada (líneas paralelas, círculos concéntricos). Opciones: Punto a atravesar, Borrar original y Capa.
+Matriz rectangular | ARRAYRECT | Copia objetos en filas y columnas (y niveles en 3D). La matriz queda asociativa: se edita cambiando el número o la separación.
+Matriz polar | ARRAYPOLAR | Copia objetos alrededor de un centro, por número de elementos y ángulo total.
+Matriz de trayectoria | ARRAYPATH | Copia objetos a lo largo de una línea, arco, polilínea o spline (por ejemplo, postes en una curva).
+Editar matriz | ARRAYEDIT | Modifica una matriz asociativa: cantidad, separación, reemplazar elementos o editar el original.
+Matriz clásica | ARRAYCLASSIC | Abre el antiguo cuadro de matriz, que crea copias independientes no asociativas.
+Borrar | ERASE (E / Supr) | Elimina los objetos seleccionados.
+Descomponer | EXPLODE (X) | Separa un objeto compuesto en sus partes: un bloque en sus objetos, una polilínea en líneas y arcos, una cota en líneas y texto.
+Unir | JOIN (J) | Une líneas, arcos o polilíneas que se tocan en un solo objeto (normalmente una polilínea). También cierra arcos en círculos.
+Partir | BREAK (BR) | Abre un hueco en un objeto entre dos puntos.
+Partir en punto | BREAKATPOINT | Divide un objeto en dos en un punto, sin hueco.
+Longitud | LENGTHEN (LEN) | Cambia la longitud de líneas y arcos por incremento, porcentaje, longitud total o arrastrando (dinámico). También sirve para consultar la longitud.
+Alinear | ALIGN (AL) | Desplaza, gira y opcionalmente escala objetos para que coincidan con otros usando pares de puntos origen-destino.
+Editar polilínea | PEDIT (PE) | Cierra o abre, une segmentos, cambia el grosor, edita vértices, suaviza (ajustar o spline), elimina el suavizado e invierte el sentido. Convierte líneas en polilíneas.
+Editar spline | SPLINEDIT | Modifica puntos de ajuste o vértices de control, cierra, une, cambia el grado y convierte a polilínea.
+Editar sombreado | HATCHEDIT | Cambia patrón, escala, ángulo, origen o contorno de un sombreado existente.
+Igualar propiedades | MATCHPROP (MA) | Copia propiedades (capa, color, tipo de línea, estilo de texto o cota, sombreado...) de un objeto a otros. Se puede elegir qué propiedades copiar.
+Orden de objetos | DRAWORDER (DR) | Decide qué objeto se ve encima de otro (traer al frente, enviar atrás). TEXTTOFRONT y HATCHTOBACK lo hacen en bloque.
+Invertir dirección | REVERSE | Cambia el sentido de líneas, polilíneas o splines; importa en tipos de línea con texto o símbolos.
+Eliminar duplicados | OVERKILL | Borra objetos repetidos o superpuestos y fusiona líneas solapadas. Muy útil en planos importados.
+Cambiar espacio | CHSPACE | Pasa objetos de espacio papel a espacio modelo (o al revés) ajustando su escala.
+Pinzamientos (grips) | — | Cuadraditos azules que aparecen al seleccionar un objeto. Al arrastrarlos se estira, desplaza, gira, escala o refleja sin escribir comandos. Los multifunción muestran un menú al pasar el cursor.
+## Panel Anotación (acceso rápido)
+Texto | TEXT (DT) / MTEXT (T) | Acceso a texto de una línea y de líneas múltiples (detalle en sección 5).
+Cota | DIM | Acota de forma inteligente según el objeto señalado (detalle en sección 5).
+Directriz múltiple | MLEADER | Flecha con texto para notas y referencias.
+Tabla | TABLE | Inserta una tabla con filas y columnas.
+## Panel Capas
+> Las capas funcionan como hojas transparentes superpuestas. Cada capa tiene color, tipo de línea, grosor y transparencia, y se puede ocultar, bloquear o excluir de la impresión. Organizar bien las capas es la base de un dibujo profesional.
+Propiedades de capa | LAYER (LA) | Abre el administrador de capas: crear, renombrar, borrar, establecer actual, cambiar propiedades, filtros de capas y estados.
+Establecer actual por objeto | LAYMCUR | Hace actual la capa del objeto que se selecciona.
+Igualar capa | LAYMCH | Mueve los objetos seleccionados a la capa de otro objeto.
+Aislar capa | LAYISO | Oculta o atenúa todas las capas menos las de los objetos seleccionados.
+Desaislar capa | LAYUNISO | Deshace el aislamiento.
+Desactivar capa | LAYOFF | Apaga la capa del objeto seleccionado: no se ve ni se imprime, pero sigue en los cálculos.
+Inutilizar capa | LAYFRZ | Congela la capa: no se ve, no se imprime y AutoCAD la ignora al regenerar, lo que acelera dibujos grandes.
+Bloquear y desbloquear | LAYLCK / LAYULK | Una capa bloqueada se ve pero no se puede modificar; aparece atenuada (LAYLOCKFADECTL).
+Activar todas | LAYON | Enciende todas las capas.
+Reutilizar todas | LAYTHW | Descongela todas las capas.
+Capa previa | LAYERP | Deshace los últimos cambios de configuración de capas.
+Recorrer capas | LAYWALK | Muestra una lista para ver el contenido de cada capa por separado.
+Fusionar capas | LAYMRG | Pasa todos los objetos de una capa a otra y borra la primera.
+Suprimir capa | LAYDEL | Borra una capa junto con todo lo que contiene.
+Copiar a capa nueva | COPYTOLAYER | Duplica objetos en otra capa.
+Estados de capa | LAYERSTATE | Guarda y restaura configuraciones completas de capas (cuáles se ven, colores, etc.).
+Inutilizar en ventana | VPLAYER | Oculta capas solo en una ventana gráfica de una presentación.
+## Panel Bloque
+> Un bloque es un grupo de objetos guardado con un nombre que se inserta muchas veces (puertas, muebles, símbolos). Si se cambia la definición, cambian todas las copias.
+Insertar | INSERT (I) | Abre la paleta Bloques con pestañas de bloques actuales, recientes, favoritos y bibliotecas. Permite fijar escala, rotación y descomponer al insertar.
+Crear bloque | BLOCK (B) | Define un bloque dentro del dibujo a partir de objetos y un punto base.
+Bloque de escritura | WBLOCK (W) | Guarda objetos o un bloque como archivo DWG independiente para usarlo en otros dibujos.
+Editor de bloques | BEDIT (BE) | Edita la definición de un bloque y le añade comportamiento dinámico (ver sección 17).
+Definir atributo | ATTDEF (ATT) | Crea un campo de texto variable dentro de un bloque (por ejemplo, número de plano o código de pieza).
+Editar atributos | EATTEDIT / ATTEDIT | Cambia los valores de los atributos de un bloque insertado.
+Administrador de atributos | BATTMAN | Gestiona los atributos de una definición: orden, valores por defecto, propiedades y visibilidad.
+Sincronizar atributos | ATTSYNC | Actualiza los bloques insertados cuando se han cambiado los atributos de su definición.
+Editar referencia in situ | REFEDIT | Edita un bloque o referencia externa directamente en el dibujo, sin abrir el editor de bloques.
+## Panel Propiedades
+Color | COLOR | Asigna color a objetos: PorCapa (toma el de la capa), PorBloque, índice ACI, color verdadero o libro de colores.
+Grosor de línea | LWEIGHT | Asigna el grosor de impresión de las líneas.
+Tipo de línea | LINETYPE | Asigna o carga tipos de línea (continua, trazos, eje, oculta...).
+Transparencia | — | Hace los objetos parcialmente transparentes (0 a 90 %).
+Estilo de trazado | — | En dibujos con estilos con nombre (STB), asigna cómo se imprime el objeto.
+Lista | LIST (LI) | Muestra en texto todos los datos de un objeto: tipo, capa, coordenadas, longitud, área...
+## Panel Grupos
+Agrupar | GROUP (G) | Une objetos en un grupo con nombre que se selecciona de una vez, sin crear un bloque.
+Desagrupar | UNGROUP | Deshace un grupo.
+Editar grupo | GROUPEDIT | Añade o quita objetos de un grupo, o lo renombra.
+Selección de grupos | PICKSTYLE | Activa o desactiva que al pulsar un objeto se seleccione su grupo entero (también Ctrl+Shift+A).
+Administrador de grupos | CLASSICGROUP | Cuadro clásico para gestionar todos los grupos del dibujo.
+## Panel Utilidades
+Medir | MEASUREGEOM (MEA) | Mide distancia, radio, ángulo, área o volumen. Su opción Rápida muestra medidas al pasar el cursor por la geometría.
+Distancia | DIST (DI) | Distancia entre dos puntos y sus componentes X, Y, Z y ángulo.
+Área | AREA (AA) | Área y perímetro de un objeto o de puntos indicados; permite sumar y restar áreas.
+ID de punto | ID | Muestra las coordenadas X, Y, Z de un punto.
+Propiedades físicas | MASSPROP | Para regiones y sólidos: área, perímetro, volumen, centroide, momentos de inercia.
+Selección rápida | QSELECT | Selecciona objetos que cumplen condiciones (por ejemplo, todos los círculos de radio 5 en la capa Ejes).
+Seleccionar todo | SELECTALL (Ctrl+A) | Selecciona todos los objetos de las capas no congeladas ni bloqueadas.
+Seleccionar similares | SELECTSIMILAR | Selecciona todos los objetos parecidos al elegido (mismo tipo, capa, estilo...).
+Calculadora rápida | QUICKCALC (Ctrl+8) | Calculadora con conversión de unidades y funciones geométricas que toma valores del dibujo. CAL es su versión en línea de comandos.
+Contar | COUNT | Cuenta cuántas veces aparece un bloque y resalta sus copias; puede insertar una tabla de recuento.
+## Panel Portapapeles
+Cortar | CUTCLIP (Ctrl+X) | Quita los objetos y los deja en el portapapeles.
+Copiar | COPYCLIP (Ctrl+C) | Copia objetos al portapapeles para pegarlos en este u otro dibujo.
+Copiar con punto base | COPYBASE (Ctrl+Shift+C) | Igual que copiar, pero pidiendo un punto de referencia para pegar con precisión.
+Pegar | PASTECLIP (Ctrl+V) | Pega lo del portapapeles.
+Pegar como bloque | PASTEBLOCK (Ctrl+Shift+V) | Pega los objetos agrupados como un bloque anónimo.
+Pegar en coordenadas originales | PASTEORIG | Pega en la misma posición que tenían en el dibujo de origen.
+Pegado especial | PASTESPEC | Pega datos de otras aplicaciones eligiendo el formato (objeto OLE, imagen, texto).
+## Panel Vista (en Inicio)
+Estilo visual y vistas | — | Accesos a los estilos visuales y a las vistas guardadas (detalle en sección 7).
+Vista base | VIEWBASE | Genera vistas 2D a partir de un modelo 3D (ver sección 11).
+
+# 4. Pestaña Insertar
+> Sirve para traer contenido externo al dibujo: bloques, otros dibujos, imágenes, PDF, nubes de puntos, mapas y datos de otras aplicaciones.
+## Bloques y bloques inteligentes
+Paleta de bloques | BLOCKSPALETTE | Panel para insertar bloques con vista previa y bibliotecas sincronizadas en la nube.
+Reemplazar bloque | BLOCKREPLACE | Sustituye todas las copias de un bloque por otro bloque.
+Colocación inteligente | — | Al insertar un bloque, AutoCAD sugiere su posición y giro según dónde se colocaron copias anteriores (por ejemplo, una puerta pegada al muro).
+Buscar y convertir | BCONVERT | Encuentra geometría suelta igual a la seleccionada y la convierte en copias de un bloque.
+Detección de objetos | — | Función con IA (2025-2026) que reconoce objetos sueltos que parecen bloques (por ejemplo, sillas dibujadas con líneas) y propone convertirlos.
+## Referencias externas
+> Una referencia externa (xref) es otro archivo que se ve dentro del dibujo pero sigue siendo independiente. Si el archivo original cambia, la referencia se actualiza. Es la forma estándar de trabajar en equipo.
+Enlazar | ATTACH | Enlaza un DWG, imagen, PDF, DWF, DGN, nube de puntos, modelo de Navisworks (NWD/NWC) o IFC según la versión.
+Administrador de referencias externas | EXTERNALREFERENCES (XR / ER) | Lista todas las referencias del dibujo: recargar, descargar, separar, abrir, ligar y cambiar rutas (absoluta, relativa o sin ruta).
+Recortar referencia | CLIP / XCLIP | Muestra solo una parte de una referencia, imagen o PDF mediante un contorno.
+Ajustar imagen | ADJUST / IMAGEADJUST | Cambia brillo, contraste y difuminado de imágenes y referencias.
+Calidad de imagen | IMAGEQUALITY | Alterna entre calidad alta o rápida al mostrar imágenes.
+Marcos | FRAME / IMAGEFRAME / XCLIPFRAME | Muestra u oculta el marco de imágenes, PDF y recortes, y si se imprime.
+Desvanecer referencias | XDWGFADECTL | Atenúa las referencias externas para distinguirlas del dibujo propio.
+Capas de referencias | PDFLAYERS / DGNLAYERS | Controla la visibilidad de las capas internas de un PDF o DGN enlazado.
+Ligar | XBIND / BIND | Convierte elementos de una referencia (capas, estilos) o la referencia entera en parte del dibujo.
+Abrir referencia | XOPEN | Abre en otra pestaña el archivo de la referencia seleccionada.
+## Nubes de puntos
+Enlazar nube de puntos | POINTCLOUDATTACH | Inserta escaneos láser en formato RCP/RCS creados con Autodesk ReCap.
+Recortar nube | POINTCLOUDCROP | Oculta las zonas de la nube fuera de un contorno.
+Sección y extracción | — | Corta la nube con un plano y extrae líneas de sección o de contorno para dibujar sobre ella.
+Estilizar nube | — | Colorea los puntos por elevación, intensidad, normal o clasificación.
+## Importar
+Importar PDF | PDFIMPORT | Convierte un PDF vectorial en objetos AutoCAD editables (líneas, texto, sombreados), opcionalmente por capas.
+Importación de marcas | MARKUPIMPORT | Importa un PDF o imagen con correcciones a mano y las superpone al dibujo para revisarlas.
+Asistente de marcas | Markup Assist | Reconoce correcciones de texto, nubes y flechas en las marcas importadas y propone aplicarlas automáticamente.
+## Datos
+Campo | FIELD | Inserta texto que se actualiza solo: fecha, nombre de archivo, área de un objeto, propiedades del dibujo, número de plano...
+Actualizar campos | UPDATEFIELD | Recalcula los campos seleccionados.
+Extracción de datos | DATAEXTRACTION | Asistente que obtiene información de objetos y bloques (cantidades, atributos, longitudes) y la lleva a una tabla o a Excel.
+Vínculo de datos | DATALINK | Enlaza una hoja de Excel a una tabla de AutoCAD que se actualiza cuando cambia el Excel.
+Objeto OLE | INSERTOBJ | Inserta un objeto de otra aplicación (Word, Excel) incrustado o vinculado.
+Hipervínculo | HYPERLINK | Asocia un enlace web o a un archivo a un objeto; se abre con Ctrl+clic.
+## Ubicación geográfica
+Ubicación geográfica | GEOGRAPHICLOCATION | Asocia el dibujo a una posición real en el mundo y a un sistema de coordenadas.
+Mapa en línea | — | Muestra de fondo un mapa aéreo, de carreteras o híbrido (incluye mapas base de ESRI en versiones recientes).
+Capturar mapa | GEOMAPIMAGE | Guarda un fragmento del mapa como imagen dentro del dibujo, para imprimirlo.
+Marcador de posición | GEOMARKPOINT / GEOMARKPOSITION | Coloca marcas con latitud, longitud y nota.
+## Contenido
+DesignCenter | ADCENTER (Ctrl+2) | Explorador para tomar bloques, capas, estilos, presentaciones y otros elementos de cualquier dibujo y llevarlos al actual.
+
+# 5. Pestaña Anotar
+> Reúne todo lo necesario para comunicar el dibujo: textos, cotas, directrices, tablas, sombreados y escalas de anotación.
+## Texto
+Texto de líneas múltiples | MTEXT (T / MT) | Párrafo de texto con editor completo: fuentes, negrita, colores, columnas, viñetas, numeración, símbolos (diámetro, grados, más/menos), fracciones apiladas y campos.
+Texto de una línea | TEXT (DT) | Cada línea es un objeto independiente. Rápido para rótulos cortos.
+Estilos de texto | STYLE (ST) | Define fuente, altura, factor de anchura y ángulo oblicuo, y si el texto es anotativo.
+Alinear texto | TEXTALIGN | Alinea varios textos en línea o con separación uniforme.
+Buscar y reemplazar | FIND | Busca y reemplaza texto en textos, atributos, cotas, tablas e hipervínculos.
+Ortografía | SPELL (SP) | Revisa la ortografía del dibujo con el diccionario elegido.
+Escalar texto | SCALETEXT | Cambia la altura de varios textos a la vez sin moverlos.
+Justificar texto | JUSTIFYTEXT | Cambia el punto de justificación (izquierda, centro, derecha...) sin mover el texto.
+Combinar texto | TXT2MTXT | Une varios textos de una línea en un solo texto de líneas múltiples.
+Fuentes SHX y TrueType | — | Las SHX son fuentes propias de AutoCAD, ligeras y técnicas; las TrueType son las de Windows. Si falta una fuente se sustituye según el archivo de asignación de fuentes.
+## Cotas
+> Las cotas indican medidas. Son asociativas: si se modifica el objeto, la cota se actualiza. Su aspecto lo controla el estilo de cota.
+Cota inteligente | DIM | Un solo comando que crea la cota adecuada según lo que se señale: lineal en una línea, radio en un arco, ángulo entre dos líneas.
+Cota lineal | DIMLINEAR (DLI) | Medida horizontal o vertical entre dos puntos.
+Cota alineada | DIMALIGNED (DAL) | Medida paralela a una línea inclinada.
+Cota angular | DIMANGULAR (DAN) | Ángulo entre dos líneas o de un arco.
+Longitud de arco | DIMARC | Longitud desarrollada de un arco.
+Radio | DIMRADIUS (DRA) | Radio de un círculo o arco.
+Diámetro | DIMDIAMETER (DDI) | Diámetro de un círculo o arco.
+Radio con recodo | DIMJOGGED | Cota de radio con la línea quebrada, cuando el centro queda fuera del dibujo.
+Coordenada | DIMORDINATE (DOR) | Indica la coordenada X o Y de un punto respecto a un origen.
+Línea base | DIMBASELINE (DBA) | Encadena cotas que parten todas del mismo origen.
+Continua | DIMCONTINUE (DCO) | Encadena cotas una a continuación de otra.
+Cota rápida | QDIM | Acota de una vez varios objetos seleccionados (en serie, línea base, coordenadas...).
+Ajustar espacio | DIMSPACE | Iguala la separación entre cotas paralelas o las alinea.
+Interrupción de cota | DIMBREAK | Corta las líneas de cota o de referencia donde se cruzan con otros objetos.
+Recodo lineal | DIMJOGLINE | Añade un quiebre a una cota lineal para indicar que la medida no está a escala.
+Cota de inspección | DIMINSPECT | Enmarca la cota con un índice de inspección y frecuencia, para control de calidad.
+Tolerancia geométrica | TOLERANCE | Crea cuadros de control de tolerancias geométricas (planitud, perpendicularidad, posición...).
+Marca de centro | CENTERMARK | Añade una cruz asociativa en el centro de círculos y arcos.
+Eje | CENTERLINE | Añade una línea de eje asociativa entre dos líneas.
+Editar cota | DIMEDIT / DIMTEDIT | Cambia el texto, el ángulo o la posición del texto de una cota.
+Reasociar cota | DIMREASSOCIATE / DIMDISASSOCIATE | Vuelve a vincular una cota a la geometría, o la desvincula.
+Capa de cotas | DIMLAYER | Hace que todas las cotas nuevas se creen en una capa concreta.
+## Administrador de estilos de cota (DIMSTYLE, D)
+Líneas | — | Color, tipo y grosor de líneas de cota y de referencia, extensión más allá de la cota y desfase desde el origen.
+Símbolos y flechas | — | Tipo y tamaño de flechas, marcas de centro, símbolo de longitud de arco, recodo y rotura.
+Texto | — | Estilo, altura, color, relleno de fondo, posición (encima, centrado) y alineación del texto.
+Ajustar | — | Qué hacer si no cabe texto o flecha, escala global (DIMSCALE) y la opción anotativa, que ajusta la cota a la escala de cada vista.
+Unidades principales | — | Formato y precisión de la medida, prefijo y sufijo (por ejemplo "mm"), factor de escala y supresión de ceros.
+Unidades alternativas | — | Muestra una segunda medida en otras unidades, por ejemplo pulgadas entre corchetes.
+Tolerancias | — | Añade tolerancias simétricas, de desviación, límites o básicas a la medida.
+## Directrices
+Directriz múltiple | MLEADER (MLD) | Flecha con línea y contenido (texto o bloque) para señalar elementos.
+Añadir o eliminar directrices | MLEADEREDIT | Agrega o quita flechas a una directriz existente.
+Alinear directrices | MLEADERALIGN | Alinea y espacia varias directrices.
+Recopilar directrices | MLEADERCOLLECT | Junta varias directrices con bloque en una sola, apilando los bloques (por ejemplo, globos numerados).
+Estilo de directriz múltiple | MLEADERSTYLE | Define flecha, tipo de línea (recta o spline), contenido y escala.
+Directriz rápida | QLEADER (LE) | Directriz clásica con opciones para tolerancias y texto.
+## Tablas
+Tabla | TABLE (TB) | Inserta una tabla vacía, desde un vínculo de datos o desde extracción de datos.
+Estilo de tabla | TABLESTYLE | Define formato de título, encabezados y datos: fuente, márgenes, bordes, colores.
+Fórmulas | — | Las celdas admiten fórmulas tipo Excel (=Sum(A1:A5), promedio, contar) y campos.
+Exportar tabla | TABLEEXPORT | Guarda la tabla como archivo CSV para abrirla en Excel.
+## Marcas y revisión
+Nube de revisión | REVCLOUD | Marca de cambios (ver sección 3). Se ajusta la longitud de los arcos y el estilo (normal o caligráfico).
+Vistas compartidas | ONLINESHARE | Publica una vista del dibujo en la nube para que otros comenten desde el navegador.
+## Escala de anotación
+> Los objetos anotativos (textos, cotas, sombreados, directrices) cambian de tamaño según la escala de cada ventana gráfica, para que siempre se impriman a la misma altura en papel.
+Escala de anotación actual | CANNOSCALE | Define la escala con la que se crean y muestran los objetos anotativos.
+Añadir o suprimir escalas | OBJECTSCALE | Asigna varias escalas a un objeto anotativo para que se vea en ventanas de distinta escala.
+Sincronizar posiciones | ANNORESET | Restablece la posición de un objeto anotativo en todas sus escalas.
+Mostrar todos | ANNOALLVISIBLE | Muestra los objetos anotativos aunque no tengan la escala actual.
+Añadir escalas automáticamente | ANNOAUTOSCALE | Al cambiar de escala, añade esa escala a los objetos anotativos.
+Lista de escalas | SCALELISTEDIT | Edita la lista de escalas disponibles (1:50, 1:100...).
+## Sombreados
+Patrones | — | Biblioteca ANSI, ISO y otros predefinidos, además de sólido, degradado y patrones definidos por el usuario (.pat).
+Escala y ángulo | — | Tamaño y orientación del patrón.
+Asociativo | — | El sombreado se adapta si se modifica su contorno.
+Detección de islas | — | Normal (alterna rellenos en contornos anidados), Exterior (solo el más externo) o Ignorar.
+Origen | — | Punto desde el que arranca el patrón; importante en ladrillos y baldosas.
+Crear sombreados separados | — | Al rellenar varias áreas, crea un sombreado independiente por área.
+Tolerancia de huecos | HPGAPTOL | Permite rellenar contornos que no están perfectamente cerrados.
+Recrear contorno | — | Genera una polilínea o región a partir del borde de un sombreado.
+
+# 6. Pestaña Paramétrico
+> El diseño paramétrico añade reglas al dibujo. Las restricciones geométricas fijan relaciones (dos líneas siempre paralelas) y las dimensionales fijan medidas (esta línea mide 100). Al cambiar un valor, la geometría se ajusta sola.
+## Restricciones geométricas
+Coincidente | GCCOINCIDENT | Obliga a que dos puntos estén en el mismo lugar o a que un punto esté sobre un objeto.
+Colineal | GCCOLLINEAR | Dos líneas quedan sobre la misma recta.
+Concéntrica | GCCONCENTRIC | Círculos, arcos o elipses comparten centro.
+Fija | GCFIX | Bloquea un punto u objeto en su posición.
+Paralela | GCPARALLEL | Dos líneas se mantienen paralelas.
+Perpendicular | GCPERPENDICULAR | Dos líneas forman 90 grados.
+Horizontal | GCHORIZONTAL | Una línea o dos puntos se mantienen horizontales.
+Vertical | GCVERTICAL | Una línea o dos puntos se mantienen verticales.
+Tangente | GCTANGENT | Una curva se mantiene tangente a otra.
+Suavizado (G2) | GCSMOOTH | Une una spline con otra curva con continuidad de curvatura.
+Simétrica | GCSYMMETRIC | Dos objetos o puntos quedan simétricos respecto a una línea.
+Igual | GCEQUAL | Dos líneas tienen la misma longitud o dos arcos el mismo radio.
+Restringir automáticamente | AUTOCONSTRAIN | Aplica de una vez todas las restricciones que detecta (coincidencias, paralelismos...).
+Mostrar restricciones | CONSTRAINTBAR | Muestra u oculta los iconos de restricciones.
+Configuración | CONSTRAINTSETTINGS | Elige qué restricciones se aplican automáticamente y cómo se muestran.
+## Restricciones dimensionales
+Lineal, horizontal y vertical | DCLINEAR / DCHORIZONTAL / DCVERTICAL | Fijan una distancia entre dos puntos.
+Alineada | DCALIGNED | Fija la distancia en la dirección del objeto.
+Angular | DCANGULAR | Fija un ángulo.
+Radio y diámetro | DCRADIUS / DCDIAMETER | Fijan el tamaño de círculos y arcos.
+Convertir | DCCONVERT | Convierte cotas normales en restricciones.
+Forma dinámica o anotativa | DCDISPLAY | Las dinámicas solo se ven en pantalla; las anotativas se imprimen como cotas.
+Suprimir restricciones | DELCONSTRAINT | Elimina todas las restricciones de los objetos seleccionados.
+Administrador de parámetros | PARAMETERS | Tabla con todas las restricciones como variables. Permite expresiones (ancho = largo / 2) y variables de usuario.
+
+# 7. Pestaña Vista
+> Controla cómo se ve el dibujo en pantalla, sin cambiar el dibujo en sí: ventanas, vistas, estilos visuales, sistema de coordenadas y navegación.
+## Ventanas, vistas y estilos
+Configuración de ventanas | VPORTS | Divide el área de dibujo en varias ventanas (1, 2, 3 o 4) con vistas distintas del mismo modelo, por ejemplo planta y 3D a la vez.
+Administrador de vistas | VIEW (V) | Guarda vistas con nombre (zona, ángulo, capas) para volver a ellas; incluye vistas ortogonales (superior, frontal...) e isométricas.
+Estilos visuales | VISUALSTYLES (VSM) | Modo de representar el modelo: 2D estructura alámbrica, Estructura alámbrica, Oculto, Realista, Conceptual, Sombreado, Sombreado con aristas, Sombras de gris, Bosquejo y Rayos X. Se pueden crear estilos propios.
+## Sistema de coordenadas (SCP)
+> El SCU (sistema de coordenadas universal) es fijo. El SCP (personal) es uno que el usuario coloca y orienta a voluntad para dibujar cómodamente sobre planos inclinados o caras de un sólido.
+SCP | UCS | Coloca el SCP: Universal, Objeto, Cara, Vista, 3 puntos, Origen, giro sobre X/Y/Z, Previo y con nombre.
+Administrador de SCP | UCSMAN | Guarda y restaura SCP con nombre.
+Icono SCP | UCSICON | Muestra u oculta el icono de ejes y su posición.
+SCP dinámico | UCSDETECT (F6) | Al dibujar sobre una cara de un sólido, el SCP se alinea solo con ella.
+## Navegación
+Encuadre | PAN (P) | Desplaza la vista sin cambiar la escala (también con la rueda pulsada).
+Zoom | ZOOM (Z) | Acerca o aleja. Opciones: Extensión (todo el dibujo), Ventana, Previo, Tiempo real, Todo, Dinámico, Escala, Centro, Objeto, Ampliar y Reducir.
+Órbita | 3DORBIT (3DO) | Gira la vista 3D restringida al eje vertical (también Shift + rueda pulsada).
+Órbita libre | 3DFORBIT | Gira la vista en cualquier dirección.
+Órbita continua | 3DCORBIT | Hace girar el modelo de forma continua tras un impulso.
+ShowMotion | NAVSMOTION | Crea y reproduce instantáneas y animaciones cortas de vistas.
+Paseo y vuelo | 3DWALK / 3DFLY | Recorre el modelo como en un videojuego con las teclas de dirección.
+## Interfaz y paletas
+Elementos de interfaz | — | Activa o desactiva ViewCube, barra de navegación, icono SCP, pestañas de archivo y de presentación, barra de estado y línea de comandos.
+Propiedades | PROPERTIES (Ctrl+1) | Paleta que muestra y permite cambiar todas las propiedades de los objetos seleccionados.
+Paletas de herramientas | TOOLPALETTES (Ctrl+3) | Paletas con bloques, sombreados y comandos listos para arrastrar al dibujo.
+Información de actividad | ACTIVITYINSIGHTS | Historial de acciones sobre el dibujo: quién lo abrió, guardó o modificó y cuándo.
+## Comparar y ventanas de la aplicación
+Comparar dibujos | COMPARE | Superpone dos versiones de un dibujo y colorea lo añadido, eliminado y común. Funciona también con referencias externas.
+Organizar ventanas | — | Mosaico horizontal o vertical, cascada y cambio entre dibujos abiertos.
+Regenerar | REGEN (RE) / REGENALL | Recalcula la visualización del dibujo, por ejemplo para que los círculos vuelvan a verse redondos.
+Redibujar | REDRAW (R) | Refresca la pantalla y borra marcas temporales.
+
+# 8. Pestaña Administrar
+> Herramientas para adaptar AutoCAD, automatizar tareas, programar y mantener las normas de dibujo de una empresa.
+## Grabadora de acciones
+Grabar | ACTRECORD | Graba una secuencia de comandos para repetirla después como macro (.actm).
+Detener | ACTSTOP | Termina la grabación y la guarda.
+Petición de entrada | ACTUSERINPUT | Hace que la macro pida un dato al usuario en un paso concreto.
+Mensaje | ACTUSERMESSAGE | Inserta un mensaje informativo en la macro.
+Punto base | ACTBASEPOINT | Fija un punto de referencia para que la macro funcione en cualquier posición.
+## Personalización
+Interfaz de usuario | CUI | Editor de la interfaz: cinta, barras, menús, atajos, doble clic, propiedades rápidas e iconos. Se guarda en archivos .cuix.
+Paletas de herramientas | CUSTOMIZE | Organiza paletas y grupos de paletas.
+Editar alias | ALIASEDIT / acad.pgp | Define los alias cortos de los comandos (por ejemplo, que "C" sea CIRCLE).
+Importar y exportar personalización | CUIIMPORT / CUIEXPORT / CUILOAD | Traslada personalizaciones entre equipos o carga archivos .cuix parciales.
+## Aplicaciones y programación
+Cargar aplicación | APPLOAD | Carga programas LISP, VBA, ARX o .NET. Su "Contenido de inicio" los carga cada vez que se abre AutoCAD.
+Ejecutar script | SCRIPT (SCR) | Ejecuta un archivo .scr con comandos en secuencia; ideal para tareas repetitivas en muchos dibujos.
+Visual LISP | VLISP / VLIDE | Entorno para escribir y depurar AutoLISP. En versiones recientes se usa la extensión de Visual Studio Code.
+VBA | VBAMAN / VBARUN / VBAIDE | Administra, ejecuta y edita macros VBA (el módulo se descarga aparte).
+.NET y ObjectARX | NETLOAD / ARX | Cargan aplicaciones compiladas en C# o C++.
+Archivos de inicio | acad.lsp / acaddoc.lsp | Archivos LISP que se ejecutan al iniciar AutoCAD o al abrir cada dibujo.
+## Normas CAD
+Configurar normas | STANDARDS | Asocia al dibujo un archivo de normas .dws con las capas, estilos y tipos de línea oficiales.
+Comprobar normas | CHECKSTANDARDS | Revisa el dibujo contra las normas y propone corregir lo que no cumple.
+Traductor de capas | LAYTRANS | Renombra y reasigna capas según un mapa, por ejemplo para adaptar un dibujo recibido a las capas propias.
+## Mantenimiento
+Limpiar | PURGE | Ver sección 2. -PURGE en línea de comandos permite borrar aplicaciones registradas (RegApps) que hinchan los archivos.
+Convertir DWG | DWGCONVERT | Convierte por lotes muchos dibujos a otra versión de DWG.
+Analizador de macros | Macro Advisor | Detecta secuencias de comandos que se repiten y sugiere convertirlas en macros.
+Mis datos | My Insights | Muestra consejos personalizados según cómo se usa AutoCAD.
+
+# 9. Pestaña Salida (impresión y publicación)
+> En AutoCAD imprimir se llama "trazar". Lo que se imprime puede salir del espacio modelo o, mejor, de una presentación con su cajetín y ventanas a escala.
+## Trazar
+Trazar | PLOT (Ctrl+P) | Cuadro de impresión. Sus opciones se explican a continuación.
+Impresora o trazador | — | Dispositivo de salida: impresora de Windows, plóter, "AutoCAD PDF" o "DWG To PDF".
+Tamaño de papel | — | A4, A3, A1, carta, etc., según el dispositivo.
+Área de trazado | — | Qué se imprime: Presentación, Extensión (todo), Pantalla (lo visible), Ventana (un rectángulo) o Límites.
+Desfase y centrado | — | Posición del dibujo en la hoja.
+Escala de trazado | — | Relación entre unidades de dibujo y papel (1:100) o "Ajustar al papel". Puede escalar también los grosores de línea.
+Tabla de estilos de trazado | — | Archivo .ctb (por color) o .stb (por nombre) que define cómo se imprime cada color: por ejemplo, monochrome.ctb lo imprime todo en negro.
+Opciones de trazado | — | Imprimir en segundo plano, con grosores, con transparencia, espacio papel al final, ocultar objetos de espacio papel y sello de trazado.
+Orientación | — | Vertical u horizontal, y al revés.
+Vista preliminar | PREVIEW | Muestra cómo quedará la hoja antes de imprimir.
+## Configuración y salida
+Configurar página | PAGESETUP | Guarda configuraciones de impresión con nombre para cada presentación, reutilizables en otros dibujos.
+Publicar | PUBLISH | Imprime o exporta muchas hojas y dibujos de una vez, a papel, PDF multipágina o DWF.
+Exportar a PDF | EXPORTPDF | Exporta a PDF con preajustes (alta calidad, archivo pequeño...), conservando capas, hipervínculos y marcadores.
+Exportar a DWF | EXPORTDWF / EXPORTDWFX | Formato ligero de Autodesk para compartir y revisar diseños.
+Administrador de trazadores | PLOTTERMANAGER | Crea y edita configuraciones de plóter (.pc3): tamaños de papel personalizados, márgenes, calibración.
+Administrador de estilos de trazado | STYLESMANAGER | Edita las tablas .ctb y .stb: color de salida, grosor, tramado, transparencia.
+Convertir estilos | CONVERTCTB / CONVERTPSTYLES | Pasa un dibujo o tabla entre estilos por color y estilos con nombre.
+Sello de trazado | PLOTSTAMP | Imprime en el borde nombre de archivo, fecha, usuario y escala.
+Impresión 3D | 3DPRINT / 3DPRINTSERVICE | Prepara sólidos para impresión 3D y los exporta a STL.
+
+# 10. Colaborar y compartir
+> Herramientas para trabajar en equipo y en la nube.
+Compartir | SHARE | Envía un enlace a una copia del dibujo para que otros lo vean o lo editen en la web.
+Vistas compartidas | ONLINESHARE | Publica vistas para revisión con comentarios desde el navegador, sin instalar AutoCAD.
+Trazo | TRACE | Capa transparente para añadir comentarios y propuestas sobre el dibujo sin alterarlo, como poner papel vegetal encima.
+Comparar DWG | COMPARE | Ver sección 7.
+Autodesk Docs | PUSHTOAUTODESKDOCS | Abre y guarda dibujos en la nube de Autodesk Docs / Construction Cloud y sube hojas como PDF.
+Archivos de soporte conectados | — | Comparte desde la nube rutas, plantillas, fuentes y estilos para que todo el equipo use los mismos.
+Conjunto de planos | SHEETSET (Ctrl+4) | Organiza todas las hojas de un proyecto: numeración, cajetines con campos, índice de planos automático, publicación y eTransmit del conjunto completo.
+
+# 11. Presentaciones y ventanas gráficas
+> Las presentaciones (layouts) son las hojas de impresión. Sobre ellas se colocan el cajetín y ventanas gráficas que muestran el modelo a una escala concreta.
+## Presentaciones
+Gestión de presentaciones | LAYOUT | Crear, copiar, renombrar, eliminar o importar presentaciones desde una plantilla.
+Asistente de presentación | LAYOUTWIZARD | Guía paso a paso para crear una presentación: impresora, papel, cajetín y ventanas.
+## Ventanas gráficas de presentación
+Crear ventana | MVIEW (MV) | Crea ventanas rectangulares, poligonales, a partir de un objeto o con nombre.
+Recortar ventana | VPCLIP | Cambia el contorno de una ventana a otra forma.
+Maximizar ventana | VPMAX / VPMIN | Amplía una ventana a pantalla completa para trabajar en el modelo sin salir de la presentación.
+Bloquear ventana | VPLOCK | Impide que el zoom cambie la escala de la ventana.
+Escala de la ventana | — | Se elige en la barra de estado o en Propiedades (1:50, 1:100...).
+Sincronizar ventanas | VPSYNC | Alinea la vista de varias ventanas con una principal.
+Configurar presentación | MVSETUP | Comando clásico para ajustar ventanas, escalas y cajetín.
+Modificaciones por ventana | — | Cambia color, tipo de línea, grosor o transparencia de una capa solo en una ventana.
+Escalas de línea en papel | PSLTSCALE / MSLTSCALE | Hacen que los trazos de los tipos de línea se vean igual sea cual sea la escala de la ventana.
+## Vistas de dibujo de modelos 3D
+Vista base | VIEWBASE | Crea la vista principal 2D de un sólido 3D en la presentación.
+Vista proyectada | VIEWPROJ | Genera vistas ortogonales e isométricas a partir de la vista base.
+Vista de sección | VIEWSECTION | Crea secciones completas, a medias, desplazadas o alineadas. Su estilo se define con VIEWSECTIONSTYLE.
+Vista de detalle | VIEWDETAIL | Amplía una zona con contorno circular o rectangular. Estilo con VIEWDETAILSTYLE.
+Editar y actualizar | VIEWEDIT / VIEWUPDATE | Modifica las vistas y las actualiza cuando cambia el modelo.
+Norma de dibujo | VIEWSTD | Elige el tipo de proyección (primer o tercer diedro), la sombra y el estilo de rosca.
+
+# 12. Ayudas de dibujo (barra de estado)
+> Las ayudas de dibujo permiten trabajar con precisión sin escribir coordenadas: se engancha a puntos exactos de otros objetos y se restringen las direcciones.
+## Modos
+Rejilla | GRID (F7) | Muestra una cuadrícula de referencia. No se imprime.
+Forzado de cursor | SNAP (F9) | Hace que el cursor salte por intervalos fijos (rectangular) o a lo largo de los ángulos polares.
+Modo Orto | ORTHOMODE (F8) | Limita el movimiento a horizontal y vertical.
+Rastreo polar | POLAR (F10) | Muestra guías en ángulos concretos (cada 15, 30, 45 grados...). Se configuran ángulos adicionales y la medición absoluta o relativa.
+Dibujo isométrico | ISODRAFT (F5) | Activa la rejilla isométrica y alterna entre los planos superior, derecho e izquierdo para dibujar perspectivas isométricas en 2D.
+Rastreo de referencias | AUTOTRACK (F11) | A partir de puntos ya enganchados, muestra líneas guía de alineación para encontrar puntos nuevos (por ejemplo, en la vertical del centro de un círculo).
+Referencia a objetos 3D | 3DOSNAP (F4) | Enganches para sólidos, mallas y nubes de puntos: vértice, punto medio de arista, centro de cara, nudo, perpendicular y más cercano a cara.
+SCP dinámico | UCSDETECT (F6) | Ver sección 7.
+Entrada dinámica | DYNMODE (F12) | Muestra junto al cursor campos para escribir coordenadas, distancias y ángulos, y las peticiones del comando.
+Mostrar grosor de línea | LWDISPLAY | Muestra en pantalla los grosores asignados.
+Mostrar transparencia | — | Muestra en pantalla la transparencia de los objetos.
+Ciclo de selección | SELECTIONCYCLING | Cuando hay objetos superpuestos, muestra una lista para elegir cuál seleccionar.
+Propiedades rápidas | QPMODE | Al seleccionar un objeto aparece un recuadro con sus propiedades principales.
+Monitor de anotaciones | ANNOMONITOR | Avisa con un icono cuando una cota pierde su asociación con la geometría.
+Aislar objetos | ISOLATEOBJECTS / HIDEOBJECTS / UNISOLATEOBJECTS | Muestra solo los objetos seleccionados u oculta los seleccionados, de forma temporal.
+Aceleración por hardware | GRAPHICSCONFIG | Activa el uso de la tarjeta gráfica y ajusta la calidad de visualización.
+Parámetros de dibujo | DSETTINGS (DS) | Cuadro con pestañas para forzado y rejilla, rastreo polar, referencias 2D y 3D, entrada dinámica, propiedades rápidas y ciclo de selección.
+## Referencias a objetos (OSNAP, F3)
+> Las referencias a objetos enganchan el cursor a puntos exactos de la geometría. Se pueden dejar activas (OSNAP) o usar una sola vez con Shift + clic derecho.
+Punto final | END | Extremo de una línea, arco o segmento.
+Punto medio | MID | Mitad de un segmento o arco.
+Centro | CEN | Centro de un círculo, arco o elipse.
+Centro geométrico | GCE | Centro de gravedad de una polilínea cerrada o spline.
+Nodo | NOD | Objeto punto, puntos de DIVIDE y MEASURE, y puntos de definición de cotas.
+Cuadrante | QUA | Puntos a 0, 90, 180 y 270 grados de un círculo o arco.
+Intersección | INT | Cruce entre dos objetos.
+Extensión | EXT | Punto en la prolongación imaginaria de una línea o arco.
+Inserción | INS | Punto de inserción de bloques, textos y atributos.
+Perpendicular | PER | Punto que forma 90 grados con el objeto.
+Tangente | TAN | Punto de tangencia sobre un círculo o arco.
+Cercano | NEA | El punto del objeto más próximo al cursor.
+Intersección ficticia | APP | Donde dos objetos se cruzarían visualmente aunque estén a distinta altura en 3D.
+Paralelo | PAR | Dibuja paralelo a una línea existente.
+Desde | FROM | Toma un punto de referencia y luego indica un desplazamiento desde él.
+Punto medio entre 2 puntos | M2P | Punto central entre dos puntos cualesquiera.
+Rastreo temporal | TT | Crea un punto de rastreo provisional para alinear.
+## Entrada de coordenadas
+Absolutas | x,y | Posición medida desde el origen 0,0 (con entrada dinámica se escribe #x,y).
+Relativas | @x,y | Desplazamiento desde el último punto.
+Polares | @distancia<ángulo | Distancia y ángulo desde el último punto, por ejemplo @100<30.
+Cilíndricas y esféricas | @d<ángulo,z / @d<ángulo<ángulo | Equivalentes 3D de las polares.
+Distancia directa | — | Con orto o polar activo, se señala la dirección con el cursor y se escribe solo la distancia.
+Filtros de puntos | .X / .Y / .Z | Construye un punto tomando la X de un punto y la Y (o Z) de otro.
+
+# 13. Selección de objetos
+> Casi todos los comandos piden seleccionar objetos. Saber seleccionar rápido es una de las habilidades que más tiempo ahorra.
+Clic directo | — | Selecciona el objeto bajo el cursor.
+Ventana | — | Rectángulo de izquierda a derecha (azul): selecciona solo lo que queda completamente dentro.
+Captura | — | Rectángulo de derecha a izquierda (verde): selecciona todo lo que esté dentro o lo toque.
+Lazo | — | Manteniendo pulsado y arrastrando se dibuja una forma libre; la barra espaciadora alterna ventana, captura y borde.
+Borde | F (Fence) | Línea quebrada: selecciona lo que cruza.
+Polígono ventana y captura | WP / CP | Como ventana o captura, pero con forma poligonal.
+Todo, Último y Previo | ALL / L / P | Todos los objetos, el último creado o la selección anterior.
+Añadir y eliminar | A / R (o Shift+clic) | Pasa a añadir o quitar objetos de la selección.
+Subobjetos | Ctrl+clic | Selecciona caras, aristas o vértices de sólidos, o un objeto dentro de un grupo.
+Filtros de selección | FILTER (FI) | Crea filtros guardables por tipo, propiedad o coordenadas.
+Variables de selección | PICKADD / PICKFIRST / PICKDRAG / PICKBOX | Controlan si la selección se acumula, si se puede seleccionar antes del comando, si hace falta arrastrar y el tamaño del cuadro.
+Vista previa de selección | SELECTIONPREVIEW | Resalta los objetos al pasar el cursor por encima.
+
+# 14. Configuración del dibujo
+> Antes de empezar un proyecto conviene fijar unidades, estilos y propiedades, normalmente guardándolo todo en una plantilla.
+Unidades | UNITS (UN) | Longitud: decimal, científica, ingeniería, arquitectura o fraccionaria. Ángulos: grados decimales, grados/minutos/segundos, centesimales, radianes o unidades topográficas. Precisión, dirección del 0 grados, sentido horario y unidades de inserción de bloques.
+Límites | LIMITS | Define un rectángulo de trabajo; se usa para la rejilla y para imprimir por límites.
+Escala de tipo de línea | LTSCALE (LTS) | Escala global de los trazos de todos los tipos de línea. CELTSCALE es la escala propia de cada objeto.
+Cargar tipos de línea | LINETYPE (LT) | Carga tipos desde acad.lin o acadiso.lin, o desde archivos propios.
+Propiedades por defecto | CLAYER / CECOLOR / CELTYPE / CELWEIGHT / CETRANSPARENCY | Capa, color, tipo de línea, grosor y transparencia con que se crean los nuevos objetos.
+Plantillas | .dwt | Archivo de partida con capas, estilos, presentaciones, cajetín y configuración de impresión ya preparados. Se crea guardando un dibujo como .dwt.
+Sistemas de coordenadas geográficas | — | Ver sección 4.
+
+# 15. Cuadro Opciones (OPTIONS, OP)
+> Es el panel central de configuración de AutoCAD. Se abre también con clic derecho en el área de dibujo > Opciones.
+## Archivos
+Rutas de soporte | — | Carpetas donde AutoCAD busca fuentes, menús, tipos de línea, patrones, bloques y programas.
+Rutas de confianza | TRUSTEDPATHS | Carpetas desde las que se pueden cargar programas sin aviso de seguridad.
+Archivos de personalización | — | Archivo .cuix principal y empresarial.
+Ayuda y diccionarios | — | Ubicación de la ayuda y diccionario ortográfico.
+Fuentes | — | Fuente alternativa y archivo de asignación de fuentes cuando falta una.
+Impresión | — | Rutas de configuraciones de trazador (.pc3) y tablas de estilos.
+Guardado automático y temporales | — | Carpeta donde se guardan los archivos .sv$ y temporales.
+Plantillas | — | Plantilla por defecto para QNEW y carpeta de plantillas.
+Paletas y bloques | — | Ubicación de paletas de herramientas y bibliotecas de bloques.
+## Visualización
+Esquema de color | — | Interfaz oscura o clara.
+Elementos de ventana | — | Barras de desplazamiento, tamaño de iconos, información de herramientas y su retardo.
+Colores | — | Color de fondo del modelo y presentación, cursor, rejilla, línea de comandos y demás elementos.
+Elementos de presentación | — | Pestañas, área imprimible, fondo y sombra del papel.
+Resolución | VIEWRES | Suavidad con que se dibujan arcos y círculos, segmentos de polilíneas curvas y objetos renderizados.
+Rendimiento | FILLMODE / QTEXTMODE | Muestra o no los rellenos, el texto solo como contorno y las imágenes ráster.
+Tamaño del cursor | CURSORSIZE | Longitud de la cruz del cursor (del 1 al 100 % de la pantalla).
+Desvanecimiento | — | Atenuación de referencias externas y de lo no editado durante una edición in situ.
+## Abrir y guardar
+Formato de guardado | — | Versión de DWG o DXF por defecto al guardar.
+Guardado automático | SAVETIME | Cada cuántos minutos se guarda una copia de seguridad.
+Copias de seguridad | ISAVEBAK | Crea un archivo .bak con la versión anterior en cada guardado.
+Guardado incremental | ISAVEPERCENT | Porcentaje que acelera el guardado escribiendo solo los cambios.
+Archivos recientes | — | Número de archivos que aparecen en la lista de recientes.
+Referencias externas | XLOADCTL / VISRETAIN | Carga bajo demanda y conservación de los cambios de capas de las referencias.
+ObjectARX y proxys | — | Cómo cargar aplicaciones y mostrar objetos creados por programas no instalados.
+## Trazar y publicar
+Dispositivo por defecto | — | Impresora que se usa por defecto.
+Segundo plano | — | Permite seguir trabajando mientras imprime o publica.
+Registro | — | Guarda un archivo de registro de cada impresión.
+Estilos de trazado | — | Elige si los dibujos nuevos usan estilos por color (CTB) o con nombre (STB).
+## Sistema
+Rendimiento gráfico | — | Acceso a la aceleración por hardware.
+Dispositivo señalador | — | Ratón o tableta digitalizadora.
+Opciones generales | — | Avisos, sonidos, cuadros ocultos y comportamiento de la página de inicio.
+Ayuda e información | — | Ayuda en línea o local, notificaciones del InfoCenter.
+Seguridad | — | Nivel de seguridad al cargar archivos ejecutables.
+## Preferencias de usuario
+Clic derecho | — | Decide si el botón derecho abre menús contextuales o hace de Intro (clic rápido para Intro y largo para menú).
+Unidades de inserción | — | Unidades de origen y destino al insertar bloques o arrastrar desde DesignCenter.
+Campos | — | Resaltado gris de campos y cuándo se actualizan.
+Prioridad de coordenadas | — | Si manda la referencia a objeto o lo que se escribe con el teclado.
+Cotas asociativas | DIMASSOC | Que las cotas nuevas queden ligadas a la geometría.
+Deshacer | — | Combina zooms y encuadres consecutivos en un solo deshacer.
+Grosor de línea | — | Unidades, valor por defecto y escala de visualización de grosores.
+Escalas | — | Restablecer la lista de escalas métricas o imperiales.
+## Dibujo
+AutoSnap | — | Marcador, imán, información de herramienta, color y tamaño del marcador de referencia.
+AutoTrack | — | Vectores de rastreo polar, rastreo a pantalla completa e información de herramienta.
+Apertura | APERTURE | Tamaño del área en que el cursor detecta un punto de referencia.
+Adquisición | — | Si los puntos de rastreo se adquieren solos o pulsando Shift.
+## Modelado 3D
+Cursor 3D | — | Muestra los ejes Z y etiquetas en el cursor.
+ViewCube e icono SCP | — | En qué estilos visuales aparecen.
+Isolíneas | ISOLINES | Número de líneas para representar superficies curvas en estructura alámbrica.
+Mallas | — | Opciones de primitivas y teselación (conversión a malla).
+Navegación 3D | — | Velocidad de paseo y vuelo, animación e inversión de la rueda.
+Historial de sólidos | — | Guarda cómo se creó un sólido para poder editar sus partes. Opción para borrar o conservar la geometría de origen.
+## Selección
+Cuadro de selección | PICKBOX | Tamaño del cuadrado del cursor al seleccionar.
+Pinzamientos | GRIPSIZE | Tamaño, colores, pinzamientos en bloques, sugerencias y límite de objetos con pinzamientos visibles.
+Vista previa | — | Resaltado y efectos al pasar el cursor.
+Modos | — | Seleccionar antes del comando, arrastrar, Shift para añadir, lazo y grupos.
+Cinta contextual | — | Si al seleccionar se abren las pestañas contextuales.
+## Perfiles y conexión
+Perfiles | — | Guarda toda la configuración en un perfil. Se pueden crear, copiar, exportar e importar (.arg) y restablecer.
+Restablecer configuración | Reset Settings | Programa externo (menú Inicio de Windows) que devuelve AutoCAD a su configuración de fábrica.
+Conexión | — | Cuenta de Autodesk y sincronización de ajustes.
+
+# 16. Modelado 3D
+> Para trabajar en 3D conviene activar el espacio de trabajo Modelado 3D y la plantilla acadiso3D.dwt. Hay tres tipos de objetos 3D: sólidos (macizos, con volumen y masa), superficies (pieles sin espesor) y mallas (caras facetadas que se pueden suavizar y esculpir).
+## Sólidos primitivos
+Prisma rectangular | BOX | Caja por esquinas y altura, por centro o como cubo.
+Cilindro | CYLINDER (CYL) | Cilindro circular o elíptico.
+Cono | CONE | Cono, también truncado (con radio superior).
+Esfera | SPHERE | Esfera por centro y radio, por 2 o 3 puntos o tangente a objetos.
+Pirámide | PYRAMID (PYR) | Pirámide de 3 a 32 lados, también truncada.
+Cuña | WEDGE (WE) | Prisma triangular en rampa.
+Toroide | TORUS (TOR) | Forma de rosquilla por radio del anillo y del tubo.
+Polisólido | POLYSOLID | Dibuja un muro sólido como una polilínea con altura y anchura.
+## Sólidos a partir de 2D
+Extrusión | EXTRUDE (EXT) | Da altura a un perfil cerrado. Admite dirección, trayectoria y ángulo de inclinación.
+Revolución | REVOLVE (REV) | Gira un perfil alrededor de un eje para crear piezas de revolución (vasos, ejes, tornillos).
+Barrido | SWEEP | Desplaza un perfil a lo largo de una trayectoria (tuberías, pasamanos, resortes con una hélice).
+Solevación | LOFT | Crea un sólido o superficie que pasa por varias secciones, con guías o trayectoria opcionales.
+Pulsar y tirar | PRESSPULL | Extruye dinámicamente un área cerrada o una cara arrastrando con el ratón.
+Engrosar | THICKEN | Da espesor a una superficie para convertirla en sólido.
+Convertir en sólido | CONVTOSOLID | Convierte polilíneas con grosor, mallas cerradas o superficies estancas en sólidos.
+## Edición de sólidos
+Unión | UNION (UNI) | Fusiona varios sólidos o regiones en uno.
+Diferencia | SUBTRACT (SU) | Resta unos sólidos de otros (agujeros, vaciados).
+Intersección | INTERSECT (IN) | Deja solo el volumen común.
+Interferencia | INTERFERE | Detecta dónde se solapan sólidos y puede crear el volumen de choque.
+Corte | SLICE (SL) | Corta un sólido con un plano y conserva una o ambas mitades.
+Empalme de aristas | FILLETEDGE | Redondea aristas de un sólido.
+Chaflán de aristas | CHAMFEREDGE | Bisela aristas de un sólido.
+Editar sólidos: caras | SOLIDEDIT | Extruir, desplazar, girar, desfasar, inclinar, suprimir, copiar o cambiar el color de caras.
+Editar sólidos: aristas | SOLIDEDIT | Copiar aristas como geometría o cambiarles el color.
+Editar sólidos: cuerpo | SOLIDEDIT | Estampar (marcar geometría sobre una cara), separar sólidos, funda (vaciar con espesor de pared), limpiar y comprobar.
+Estampar | IMPRINT | Graba una curva sobre una cara para dividirla y poder extruirla por separado.
+Extraer aristas | XEDGES | Crea líneas y curvas a partir de las aristas de un sólido.
+Historial de sólidos | SOLIDHIST | Conserva las primitivas originales de un sólido compuesto para poder editarlas con Ctrl+clic.
+Plano de sección | SECTIONPLANE | Coloca un plano que corta el modelo en vivo (LIVESECTION) y permite generar secciones o alzados 2D o 3D como bloque.
+Vista plana | FLATSHOT | Crea un dibujo 2D de la vista actual del modelo 3D, con líneas ocultas opcionales.
+## Superficies
+Superficie plana | PLANESURF | Superficie plana rectangular o a partir de un contorno cerrado.
+Red | SURFNETWORK | Superficie a través de una red de curvas en dos direcciones.
+Transición | SURFBLEND | Superficie que une suavemente dos superficies.
+Parche | SURFPATCH | Cierra un hueco con una superficie que se ajusta a los bordes.
+Desfase | SURFOFFSET | Copia paralela de una superficie a una distancia.
+Empalme | SURFFILLET | Redondeo entre dos superficies.
+Extensión | SURFEXTEND | Prolonga el borde de una superficie.
+Recortar y deshacer recorte | SURFTRIM / SURFUNTRIM | Recorta una superficie con curvas u otras superficies, o lo deshace.
+Esculpir | SURFSCULPT | Convierte un conjunto de superficies que encierran un volumen en un sólido.
+Proyectar geometría | PROJECTGEOMETRY | Proyecta curvas sobre superficies o sólidos (a SCP, a vista o en una dirección).
+Vértices de control NURBS | CVSHOW / CVHIDE / CVADD / CVREMOVE / CVREBUILD | Muestran, añaden, quitan o reconstruyen los vértices que controlan una superficie NURBS.
+Barra de edición 3D | 3DEDITBAR | Modifica la forma de una NURBS arrastrando un punto y su tangente.
+Análisis | ANALYSISZEBRA / ANALYSISCURVATURE / ANALYSISDRAFT | Rayas de cebra para ver continuidad, mapa de curvatura y ángulo de desmoldeo.
+Convertir | CONVTOSURFACE / CONVTONURBS | Convierte objetos en superficies o superficies en NURBS.
+## Mallas
+Primitivas de malla | MESH | Caja, cono, cilindro, pirámide, esfera, cuña y toroide formados por caras.
+Superficie reglada | RULESURF | Malla entre dos curvas.
+Superficie tabulada | TABSURF | Malla al desplazar una curva en una dirección.
+Superficie de revolución | REVSURF | Malla al girar un perfil alrededor de un eje.
+Superficie definida por lados | EDGESURF | Malla entre cuatro bordes que se tocan.
+Cara 3D | 3DFACE | Cara plana de 3 o 4 lados.
+Suavizar | MESHSMOOTHMORE / MESHSMOOTHLESS | Aumenta o reduce el redondeo de la malla.
+Refinar | MESHREFINE | Multiplica el número de caras para editar con más detalle.
+Plegar | MESHCREASE / MESHUNCREASE | Marca aristas que no se suavizan (bordes vivos) o lo deshace.
+Dividir, extruir y fusionar caras | MESHSPLIT / MESHEXTRUDE / MESHMERGE | Divide una cara, la extruye o une varias.
+Cerrar agujero | MESHCAP | Crea una cara para tapar un hueco.
+Girar arista | MESHSPIN | Cambia la diagonal que separa dos caras triangulares.
+Convertir a malla | MESHSMOOTH | Convierte sólidos y superficies en malla.
+Opciones de malla | MESHOPTIONS / MESHPRIMITIVEOPTIONS | Controlan la densidad y forma de la conversión y de las primitivas.
+## Modificación en 3D
+Desplazar, girar y escalar 3D | 3DMOVE / 3DROTATE / 3DSCALE | Con gizmos (manipuladores) que restringen el movimiento a un eje o plano.
+Alinear 3D | 3DALIGN | Coloca un objeto sobre otro haciendo coincidir caras o puntos.
+Simetría 3D | MIRROR3D | Refleja respecto a un plano.
+Matriz 3D | 3DARRAY | Matriz rectangular o polar con niveles en Z.
+Filtros de subobjeto | — | Limita la selección con Ctrl a vértices, aristas, caras o historial.
+## Visualización y renderizado
+Explorador de materiales | MATBROWSEROPEN | Biblioteca de materiales (madera, metal, vidrio, hormigón) para aplicar a objetos o capas.
+Editor de materiales | MATEDITOROPEN | Crea o modifica materiales: color, reflexión, transparencia, relieve.
+Asignar por capa | MATERIALATTACH | Asigna un material a todos los objetos de una capa.
+Mapeado | MATERIALMAP | Ajusta cómo se proyecta la textura: plana, de caja, esférica o cilíndrica.
+Luces | POINTLIGHT / SPOTLIGHT / DISTANTLIGHT / WEBLIGHT | Luz puntual (bombilla), foco, luz distante (rayos paralelos) y red fotométrica (datos reales de luminarias).
+Lista de luces | LIGHTLIST | Lista y gestiona las luces del dibujo.
+Sol y cielo | SUNPROPERTIES | Luz solar según ubicación geográfica, fecha y hora.
+Renderizar | RENDER (RR) | Genera una imagen fotorrealista. RPREF ajusta calidad, tiempo, tamaño y destino.
+Entorno y exposición | RENDERENVIRONMENT / RENDEREXPOSURE | Fondos e iluminación basada en imágenes (IBL), y exposición.
+Cámaras | CAMERA | Coloca cámaras con posición y objetivo para vistas guardadas.
+Animación por trayectoria | ANIPATH | Crea un vídeo moviendo la cámara a lo largo de un recorrido.
+Sombras | — | Sin sombras, sombras en el suelo o sombras completas en el estilo visual.
+Planos de corte | 3DCLIP | Oculta lo que queda delante o detrás de un plano en la vista.
+Perspectiva | PERSPECTIVE | Alterna entre proyección paralela y perspectiva.
+
+# 17. Bloques dinámicos (Editor de bloques, BEDIT)
+> Un bloque dinámico cambia de forma o tamaño sin crear bloques nuevos: una puerta que se estira al ancho del vano, una silla que gira o una tuerca que elige su tamaño de una lista.
+## Parámetros
+Punto | — | Define una posición X,Y que se puede mover.
+Lineal | — | Define una distancia que se puede estirar.
+Polar | — | Distancia y ángulo.
+XY | — | Distancias horizontal y vertical a la vez.
+Rotación | — | Ángulo de giro.
+Alineación | — | Hace que el bloque se alinee con otros objetos al insertarlo.
+Inversión | — | Permite reflejar el bloque.
+Visibilidad | — | Crea estados que muestran u ocultan partes del bloque (por ejemplo, distintas vistas de un mismo mueble).
+Consulta | — | Lista desplegable de valores predefinidos.
+Punto base | — | Fija el punto de inserción del bloque.
+## Acciones
+Desplazar, escalar y estirar | — | Asociadas a un parámetro, mueven, escalan o estiran parte de la geometría.
+Estirar polar | — | Estira y gira a la vez.
+Girar e invertir | — | Giran o reflejan la geometría.
+Matriz | — | Repite elementos al estirar (por ejemplo, sillas a lo largo de una mesa).
+Consulta | — | Aplica valores de una tabla.
+## Herramientas del editor
+Tabla de propiedades | BTABLE | Tabla de combinaciones de valores (tamaños normalizados) controladas por restricciones.
+Estados de visibilidad | BVSTATE | Crea y gestiona estados de visibilidad.
+Orden de atributos | BATTORDER | Define el orden en que se piden los atributos.
+Probar bloque | BTESTBLOCK | Prueba el comportamiento dinámico sin cerrar el editor.
+Guardar y cerrar | BSAVE / BSAVEAS / BCLOSE | Guarda la definición y vuelve al dibujo.
+Paletas de creación | BAUTHORPALETTE | Muestra las paletas de parámetros, acciones, conjuntos y restricciones.
+Opciones del bloque | — | Anotativo, escalar uniformemente y permitir descomponer.
+
+# 18. Consulta y análisis
+Lista | LIST (LI) | Datos completos de los objetos seleccionados.
+Lista de la base de datos | DBLIST | Datos de todos los objetos del dibujo.
+Medir geometría | MEASUREGEOM | Distancia, radio, ángulo, área, volumen y medición rápida.
+Propiedades físicas | MASSPROP | Propiedades de masa de regiones y sólidos; se pueden guardar en archivo.
+Tiempo | TIME | Fecha de creación, última modificación y tiempo total de edición del dibujo.
+Variables del sistema | SETVAR / SYSVARMONITOR | Consulta o cambia variables y vigila que algunas no se modifiquen sin querer.
+Contar | COUNT | Recuento de bloques.
+Comparar | COMPARE | Diferencias entre dos dibujos.
+
+# 19. Mantenimiento y reparación
+> Hábitos que evitan perder trabajo y mantienen los archivos ligeros.
+Auditar y recuperar | AUDIT / RECOVER | Corrigen errores internos y reparan archivos dañados.
+Limpiar | PURGE | Elimina lo que no se usa.
+Eliminar duplicados | OVERKILL | Limpia geometría repetida.
+Copias de seguridad | .bak | Versión anterior al último guardado; para usarla se le cambia la extensión a .dwg.
+Guardado automático | .sv$ | Copias periódicas en la carpeta temporal; también se recuperan cambiando la extensión a .dwg.
+Archivos de bloqueo | .dwl / .dwl2 | Indican que un archivo está abierto por alguien. Si quedan tras un cierre inesperado, se pueden borrar.
+Reconstruir con WBLOCK | WBLOCK | Copiar todo el dibujo a un archivo nuevo elimina mucha información dañada o sobrante.
+Restablecer configuración | Reset Settings | Devuelve AutoCAD a su estado inicial si la interfaz se ha desconfigurado.
+
+# 20. Personalización y programación
+CUI | CUI | Personaliza toda la interfaz (ver sección 8).
+Alias | acad.pgp | Alias de comandos.
+Paletas de herramientas | TOOLPALETTES | Arrastrar bloques, sombreados o comandos con propiedades preconfiguradas.
+Scripts | SCRIPT / RSCRIPT / DELAY | Archivos de texto con comandos. RSCRIPT repite el script y DELAY introduce pausas.
+Macros de acciones | .actm | Grabaciones de la grabadora de acciones.
+AutoLISP | — | Lenguaje de programación propio de AutoCAD, el más usado para crear comandos personalizados.
+VBA, .NET, ObjectARX y JavaScript | — | Lenguajes para aplicaciones más complejas: VBA para macros, .NET (C#) y ObjectARX (C++) para aplicaciones profesionales.
+Diesel | — | Pequeño lenguaje de expresiones para macros y la barra de estado.
+Autodesk App Store | — | Tienda de complementos gratuitos y de pago.
+Core Console | accoreconsole.exe | AutoCAD sin interfaz para procesar dibujos por lotes con scripts.
+
+# 21. Express Tools
+> Herramientas extra que vienen con AutoCAD (pestaña Express Tools). Resuelven tareas que los comandos normales no hacen o hacen con más pasos.
+## Bloques
+Listar anidados | XLIST | Muestra datos de un objeto dentro de un bloque o referencia.
+Copiar anidados | NCOPY | Copia objetos que están dentro de un bloque sin descomponerlo.
+Explotar atributos | BURST | Descompone bloques convirtiendo los atributos en texto con su valor.
+Exportar e importar atributos | ATTOUT / ATTIN | Lleva los atributos a un archivo de texto para editarlos en Excel y los devuelve.
+## Texto
+Texto en arco | ARCTEXT | Escribe texto siguiendo un arco.
+Ajustar texto | TEXTFIT | Estira o comprime un texto entre dos puntos.
+Máscara de texto | TEXTMASK / TEXTUNMASK | Pone un fondo opaco detrás de un texto.
+Cambiar mayúsculas | TCASE | Mayúsculas, minúsculas, tipo título u oración.
+Numeración automática | TCOUNT | Numera textos en secuencia.
+Orientar texto | TORIENT | Gira textos para que se lean bien.
+Encerrar texto | TCIRCLE | Rodea textos con círculo, rectángulo o ranura.
+Explotar texto | TXTEXP | Convierte texto en líneas y arcos.
+## Modificar y dibujo
+Recortar y alargar extendido | EXTRIM | Recorta todo lo que cruza un contorno cerrado de una vez.
+Editar varias polilíneas | MPEDIT | Aplica PEDIT a muchos objetos a la vez.
+Aplanar | FLATTEN | Lleva objetos 3D a Z = 0 (útil con planos importados con alturas erróneas).
+Mover, copiar y girar | MOCORO | Desplaza, copia, gira y escala en un solo comando.
+Estirar múltiple | MSTRETCH | Estira con varias ventanas a la vez.
+Super sombreado | SUPERHATCH | Rellena áreas con una imagen, bloque o referencia como patrón.
+Línea de rotura | BREAKLINE | Dibuja una línea con el símbolo de rotura en zigzag.
+## Utilidades
+Redirigir rutas | REDIR | Cambia rutas de referencias, imágenes y fuentes en bloque.
+Editor de variables | SYSVDLG | Cuadro para ver, editar, guardar y restaurar variables del sistema.
+Combinar presentaciones | LAYOUTMERGE | Une varias presentaciones en una.
+Alinear espacio | ALIGNSPACE | Ajusta escala y posición de una ventana alineando puntos del modelo con puntos del papel.
+Exportar e importar estilos de cota | DIMEX / DIMIM | Pasa estilos de cota entre dibujos mediante archivo.
+Hipervínculos | SHOWURLS / CHURLS | Muestra y cambia los hipervínculos del dibujo.
+
+# 22. Novedades recientes (2023 a 2026)
+Bloques inteligentes | — | Colocación sugerida, reemplazo, búsqueda y conversión de geometría en bloques, y detección de objetos con IA.
+Información de actividad | ACTIVITYINSIGHTS | Historial de quién modificó el dibujo y cuándo.
+Importación y asistente de marcas | MARKUPIMPORT | Revisión de correcciones hechas a mano o en PDF, con reconocimiento automático.
+Contar | COUNT | Recuento automático de bloques con tabla.
+Trazo | TRACE | Capa de comentarios colaborativos.
+Mis datos y Analizador de macros | — | Consejos de uso y detección de tareas repetitivas.
+Ventanas flotantes | — | Dibujos en ventanas separadas o en varios monitores.
+Comparar mejorado | COMPARE | Comparación también de referencias externas.
+Asistente de Autodesk | — | Ayudante con IA para preguntas y tareas (2026).
+Página de inicio renovada | — | Acceso rápido a archivos, nube y aprendizaje.
+Integración con la nube | — | Autodesk Docs, Construction Cloud y archivos de soporte conectados.
+Mapas base ESRI | — | Mapas de fondo de mayor calidad en la ubicación geográfica.
+
+# 23. Conjuntos de herramientas especializados
+> La suscripción "AutoCAD including specialized toolsets" añade versiones de AutoCAD para cada disciplina.
+Architecture | — | Objetos arquitectónicos inteligentes: muros, puertas, ventanas, escaleras, cubiertas, espacios y estilos de construcción.
+Mechanical | — | Piezas normalizadas (tornillos, rodamientos), cálculos, listas de materiales y capas mecánicas.
+Electrical | — | Esquemas eléctricos, PLC, paneles y numeración automática de cables.
+Map 3D | — | Sistemas de información geográfica (SIG), conexión con bases de datos espaciales y análisis.
+MEP | — | Instalaciones mecánicas, eléctricas y de fontanería en edificios.
+Plant 3D | — | Diseño de plantas industriales: tuberías, P&ID e isométricos.
+Raster Design | — | Edición de imágenes escaneadas y conversión de ráster a vectores.
+
+# 24. Atajos de teclado
+## Teclas de función
+F1 | HELP | Ayuda.
+F2 | TEXTSCR | Historial de texto ampliado.
+F3 | OSNAP | Activa o desactiva las referencias a objetos.
+F4 | 3DOSNAP | Referencias a objetos 3D.
+F5 | ISOPLANE | Cambia de plano isométrico.
+F6 | UCSDETECT | SCP dinámico.
+F7 | GRID | Rejilla.
+F8 | ORTHO | Modo orto.
+F9 | SNAP | Forzado de cursor.
+F10 | POLAR | Rastreo polar.
+F11 | AUTOTRACK | Rastreo de referencias a objetos.
+F12 | DYNMODE | Entrada dinámica.
+## Combinaciones
+Ctrl+N / Ctrl+O / Ctrl+S | — | Nuevo, abrir y guardar.
+Ctrl+Shift+S | — | Guardar como.
+Ctrl+P | — | Trazar (imprimir).
+Ctrl+Z / Ctrl+Y | — | Deshacer y rehacer.
+Ctrl+C / Ctrl+X / Ctrl+V | — | Copiar, cortar y pegar.
+Ctrl+Shift+C / Ctrl+Shift+V | — | Copiar con punto base y pegar como bloque.
+Ctrl+A | — | Seleccionar todo.
+Ctrl+1 | — | Paleta Propiedades.
+Ctrl+2 / Ctrl+3 / Ctrl+4 | — | DesignCenter, paletas de herramientas y conjunto de planos.
+Ctrl+7 / Ctrl+8 / Ctrl+9 | — | Marcas, calculadora rápida y línea de comandos.
+Ctrl+0 | — | Limpiar pantalla.
+Ctrl+Shift+P | — | Propiedades rápidas.
+Ctrl+Tab | — | Cambiar entre dibujos abiertos.
+Ctrl+Re Pág / Av Pág | — | Cambiar entre presentaciones.
+Esc | — | Cancelar el comando o deseleccionar.
+Intro o barra espaciadora | — | Confirmar, terminar un comando o repetir el último.
+Rueda del ratón | — | Girar: zoom. Pulsar y arrastrar: encuadre. Doble clic: zoom extensión. Shift + pulsar: órbita.
+
+# 25. Variables de sistema más usadas
+> Las variables de sistema guardan ajustes de AutoCAD. Se cambian escribiendo su nombre en la línea de comandos y el nuevo valor, o con SETVAR.
+FILEDIA | 0 / 1 | Si vale 0, los comandos de archivos piden el nombre en la línea de comandos en lugar de abrir un cuadro. Si los cuadros de abrir y guardar dejan de aparecer, hay que ponerla en 1.
+CMDDIA / ATTDIA / ATTREQ | 0 / 1 | Controlan cuadros de diálogo de comandos y si se piden atributos al insertar bloques.
+OSMODE | número | Guarda qué referencias a objetos están activas (suma de códigos).
+ORTHOMODE / SNAPMODE / GRIDMODE | 0 / 1 | Estado de orto, forzado y rejilla.
+PICKBOX / APERTURE / GRIPSIZE | número | Tamaños del cuadro de selección, apertura de referencias y pinzamientos.
+CURSORSIZE | 1 a 100 | Tamaño del cursor en cruz.
+LTSCALE / PSLTSCALE / MSLTSCALE | número / 0-1 | Escalas de tipo de línea.
+MIRRTEXT | 0 / 1 | Con 0 el texto no se invierte al aplicar simetría.
+PEDITACCEPT | 0 / 1 | Con 1, PEDIT convierte líneas en polilíneas sin preguntar.
+DIMSCALE / DIMASSOC | número / 0-2 | Escala global de cotas y asociatividad.
+SAVETIME / ISAVEBAK | minutos / 0-1 | Guardado automático y copias de seguridad.
+ZOOMFACTOR / ZOOMWHEEL | 3-100 / 0-1 | Cuánto acerca cada giro de rueda y en qué sentido.
+MENUBAR | 0 / 1 | Muestra la barra de menús clásica.
+PICKFIRST / PICKADD / SELECTIONPREVIEW | — | Comportamiento de la selección.
+VISRETAIN / XLOADCTL | — | Capas y carga de referencias externas.
+TEXTFILL / FILLMODE | 0 / 1 | Relleno de fuentes TrueType y de sólidos.
+HPASSOC / HPGAPTOL | 0-1 / número | Sombreados asociativos y tolerancia de huecos.
+INSUNITS / MEASUREMENT | código / 0-1 | Unidades de inserción y sistema métrico (1) o imperial (0).
+UCSFOLLOW / UCSICON | — | Si la vista sigue al SCP y cómo se muestra su icono.
+DYNMODE / DYNPROMPT | — | Entrada dinámica y avisos junto al cursor.
+ISOLINES / FACETRES / VIEWRES | número | Calidad de visualización de curvas y sólidos.
+TRIMEXTENDMODE | 0 / 1 | Recortar y alargar en modo estándar (0) o rápido (1).
+LAYLOCKFADECTL | -90 a 90 | Atenuación de las capas bloqueadas.
