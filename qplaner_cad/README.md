@@ -14,7 +14,7 @@ Tiene dos objetivos:
    aprende aquí sirve después en AutoCAD.
 
 La cinta y la ayuda (F1) se generan a partir de la guía de AutoCAD incluida
-(`data/guia.txt` y `data/Guia_AutoCAD_explicada.pdf`). Ninguna herramienta de la guía queda
+(`data/guia.txt` y `data/Guia_comandos_CAD.pdf`). Ninguna herramienta de la guía queda
 fuera: cada una aparece con su estado real en QPlaner-CAD.
 
 | Estado | Cantidad | Qué significa |

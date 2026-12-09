@@ -242,7 +242,7 @@ def ABOUT(ctx):
 def PDFGUIDE(ctx):
     from qgis.PyQt.QtGui import QDesktopServices
     from qgis.PyQt.QtCore import QUrl
-    p = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'Guia_AutoCAD_explicada.pdf')
+    p = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'Guia_comandos_CAD.pdf')
     QDesktopServices.openUrl(QUrl.fromLocalFile(p))
 
 
