@@ -110,7 +110,7 @@ RIBBON = [
            ['XLINE', 'RAY'], ['POINT', 'DIVIDE', 'MEASURE']], [(3, 'Panel Dibujo')]),
         P('Modificar', 'MOVE', [], ['MOVE', 'COPY', 'STRETCH', 'ROTATE', 'MIRROR', 'SCALE', ['TRIM', 'EXTEND'],
                                     ['FILLET', 'CHAMFER', 'BLEND'], ['ARRAYRECT', 'ARRAYPATH', 'ARRAYPOLAR'], 'ERASE', 'EXPLODE',
-                                    'OFFSET'], [(3, 'Panel Modificar')]),
+                                    'OFFSET', 'JUSTCUT'], [(3, 'Panel Modificar')]),
         P('Anotación', 'MTEXT', [['MTEXT', 'TEXT'], 'DIM'], [DIM_FAMILY, ['MLEADER', 'MLEADEREDIT', 'MLEADERALIGN'], 'TABLE'],
           [(3, 'Panel Anotación')]),
         P('Capas', 'LAYER', ['LAYER'], ['LAYMCUR', 'LAYMCH', 'LAYISO', 'LAYUNISO', 'LAYOFF', 'LAYFRZ', 'LAYLCK', 'LAYON',
@@ -433,6 +433,9 @@ class RibbonPanel(QFrame):
         return m
 
     def _fill_all(self, m):
+        # clear() borra las acciones pero no los submenús hijos: se acumulaban cada vez que se abría el menú
+        for sub in m.findChildren(QMenu):
+            sub.deleteLater()
         m.clear()
         if self.spec['kind']:
             self.r.fill_kind_menu(self.spec['kind'], m)
@@ -924,10 +927,9 @@ class Ribbon(QDockWidget):
         name = self.layer_cb.itemData(i)
         sel = self.engine.selection
         if sel and self.engine.gen is None:
-            doc.begin('CAPA')            # como en AutoCAD: con objetos designados, cambia su capa
-            for e in sel:
-                doc.update(e, None, capa=name)
-            doc.end()
+            with doc.transaction('CAPA'):            # como en AutoCAD: con objetos designados, cambia su capa
+                for e in sel:
+                    doc.update(e, None, capa=name)
             self.engine.set_selection([])
         else:
             doc.set_meta('capa_actual', name, undo=False)
@@ -952,10 +954,9 @@ class Ribbon(QDockWidget):
             v = aci_hex(int(v))
         sel = self.engine.selection
         if sel and self.engine.gen is None:
-            doc.begin('PROPIEDADES')
-            for e in sel:
-                doc.update(e, None, **{field: v})
-            doc.end()
+            with doc.transaction('PROPIEDADES'):
+                for e in sel:
+                    doc.update(e, None, **{field: v})
             self.engine.set_selection([])
         else:
             doc.set_var(var, v)

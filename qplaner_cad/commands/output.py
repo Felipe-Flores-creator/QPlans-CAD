@@ -36,8 +36,9 @@ def Qgis_mm():
 def _scale_den(s):
     try:
         a, b = str(s).split(':')
-        return float(b) / float(a)
-    except ValueError:
+        k = float(b) / float(a)
+        return k if k > 0 else None
+    except (ValueError, ZeroDivisionError):
         return None
 
 
@@ -184,8 +185,10 @@ def quick_export(ctx, path):
     st['area'] = 'Pantalla'
     st['cajetin'] = False
     lay, _ = build_layout(ctx, st, 'QPlaner - exportación')
-    export_layout(ctx, lay, path, st)
-    QgsProject.instance().layoutManager().removeLayout(lay)
+    try:
+        export_layout(ctx, lay, path, st)
+    finally:
+        QgsProject.instance().layoutManager().removeLayout(lay)
 
 
 @command('PLOT', ['PRINT', 'TRAZAR', 'IMPRIMIR', 'PLOTTERMANAGER'], undo=False, es='TRAZAR',
@@ -253,15 +256,28 @@ def PUBLISH(ctx):
     if not path:
         return
     st = page_settings(ctx.doc)
+    temp = []      # hojas creadas solo para publicar: se quitan del proyecto al terminar
     if str(k) == 'VISTAS':
         ensure(vistas, 'No hay vistas guardadas: créelas con VIEW > Guardar.')
+        mgr = QgsProject.instance().layoutManager()
+        for n, v in vistas.items():
+            name = 'QPlaner - %s' % n
+            if mgr.layoutByName(name) is None:
+                temp.append(name)
         lays = [build_layout(ctx, st, 'QPlaner - %s' % n, QgsRectangle(*v['r']))[0] for n, v in vistas.items()]
     else:
         lays = list(QgsProject.instance().layoutManager().printLayouts())
     ensure(lays, 'No hay hojas que publicar.')
     s = QgsLayoutExporter.PdfExportSettings()
     s.dpi = int(st.get('dpi', 300))
-    res, err = _multi_pdf(lays, path, s)
+    try:
+        res, err = _multi_pdf(lays, path, s)
+    finally:
+        mgr = QgsProject.instance().layoutManager()
+        for name in temp:
+            lay = mgr.layoutByName(name)
+            if lay is not None:
+                mgr.removeLayout(lay)
     ctx.msg('Publicadas %d hojas en %s' % (len(lays), path) if res else 'Error al publicar: %s' % err)
 
 

@@ -256,7 +256,9 @@ def PRESSPULL(ctx):
         from ..engine import selection as SEL
         hit = SEL.pick_at(ctx.doc, p, ctx.tol(), filt=lambda e: e.kind == 'SOLID3D')
         if hit is None:
-            for e in ctx.doc.entities(keys=('pol',)):
+            from qgis.core import QgsRectangle
+            t = ctx.tol()
+            for e in ctx.doc.entities(keys=('pol',), rect=QgsRectangle(p[0] - t, p[1] - t, p[0] + t, p[1] + t)):
                 if e.kind == 'SOLID3D' and e.geom.contains(QgsGeometry.fromPointXY(QgsPointXY(*p))):
                     hit = e
                     break
@@ -289,21 +291,26 @@ def _bool(ctx, op):
     res = geoms[0][1]
     for _, g in geoms[1:]:
         res = res.combine(g) if op == 'union' else (res.intersection(g) if op == 'inter' else res.combine(g))
+    used_others = []
     if op == 'sub':
+        mine = {e.uid for e, _ in geoms}
         for e in others:
             g = poly_from_closed(e)
-            if g is not None:
+            if g is not None and e.uid not in mine:
                 res = res.difference(g)
+                used_others.append(e)
     first = geoms[0][0]
-    if res.isEmpty():
-        ctx.msg('El resultado es vacío; no se crea nada.')
-    else:
-        solid = any(e.kind == 'SOLID3D' for e, _ in geoms)
-        h = max([e.a.get('altura_3d') or 0 for e, _ in geoms] or [0])
-        kind = 'SOLID3D' if solid else 'REGION'
-        ctx.add(kind, res, capa=first.a['capa'], color=first.a['color'], altura_3d=h if solid else 0.0,
-                elev=first.a.get('elev') or 0.0)
-    ctx.delete([e for e, _ in geoms] + list(others))
+    if res.isEmpty() or res.area() <= 1e-12:
+        # antes se borraban igual los objetos originales y se perdían
+        ctx.msg('El resultado es vacío: no se cambia nada.')
+        return
+    solid = any(e.kind == 'SOLID3D' for e, _ in geoms)
+    h = max([e.a.get('altura_3d') or 0 for e, _ in geoms] or [0])
+    kind = 'SOLID3D' if solid else 'REGION'
+    ctx.add(kind, res, capa=first.a['capa'], color=first.a['color'], altura_3d=h if solid else 0.0,
+            elev=first.a.get('elev') or 0.0)
+    # solo se borran los objetos que entraron en la operación (los abiertos se dejan)
+    ctx.delete([e for e, _ in geoms] + used_others)
 
 
 @command('UNION', ['UNI', 'UNIÓN'], es='UNIÓN', note='En planta; la altura del resultado es la mayor.')
@@ -355,6 +362,7 @@ def SLICE(ctx):
     p1 = yield GetPoint('Precise primer punto del plano de corte')
     p2 = yield GetPoint('Precise segundo punto del plano de corte', base=p1)
     k = yield GetPoint('Precise un punto en el lado deseado o', options=['Conservar ambos lados'], default='Conservar ambos lados')
+    ensure(not G.same(p1, p2), 'Los dos puntos del plano de corte deben ser distintos.')
     big = 1e7
     u = G.norm(G.sub(p2, p1))
     n = G.perp(u)
@@ -364,7 +372,11 @@ def SLICE(ctx):
     keep_side = None
     if isinstance(k, tuple):
         keep_side = 1 if G.dot(G.sub(k, p1), n) > 0 else -1
+    skipped = 0
     for e in ents:
+        if e.a.get('inst'):
+            skipped += 1        # piezas de muros, casas o bloques: se cortan con RECORTEJUSTO
+            continue
         attrs = {kk: v for kk, v in e.a.items() if kk not in ('uid', 'orden', 'entidad')}
         attrs['_key'] = 'pol'
         parts = []
@@ -376,6 +388,8 @@ def SLICE(ctx):
                 parts.append((e.kind, g, dict(attrs)))
         ctx.delete([e])
         ctx.add_many(parts)
+    if skipped:
+        ctx.msg('%d objeto(s) de elementos urbanos o bloques omitidos: use RECORTEJUSTO.' % skipped)
 
 
 @command('SOLIDEDIT', ['EDITSOLIDO', 'EDITSÓLIDO'], status=PARTIAL, es='EDITSÓLIDO', note='Cara > Extruir/Desfasar (cambia altura o contorno), Cuerpo > Separar.')
@@ -392,7 +406,9 @@ def SOLIDEDIT(ctx):
             ctx.update(e, None, altura_3d=h)
         elif str(k2) == 'DESFASAR':
             d = yield GetDist('Precise distancia de desfase')
-            ctx.update(e, e.geom.buffer(d, 8))
+            g = e.geom.buffer(d, 8)
+            ensure(not g.isEmpty() and g.area() > 1e-12, 'Con ese desfase el sólido desaparece.')
+            ctx.update(e, g)
         else:
             from ..ui.colors import pick_color
             c = pick_color(ctx.dialog_parent(), e.a['color'])

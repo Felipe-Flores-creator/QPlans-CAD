@@ -6,6 +6,7 @@ Un dibujo es un GeoPackage con:
                                          bloques, estilos, variables, vistas...
 Todos los cambios pasan por add/update/delete para poder deshacerlos.
 """
+import contextlib
 import copy
 import datetime
 import getpass
@@ -181,7 +182,7 @@ class CadDocument(QObject):
                 'trazar': True, 'descripcion': ''}
 
     # ------------------------------------------------------------ carga
-    def load(self):
+    def load(self, write=True):
         for key, table in TABLES.items():
             lyr = QgsVectorLayer('%s|layername=%s' % (self.path, table), '%s' % TABLE_TITLES[key], 'ogr')
             if not lyr.isValid():
@@ -189,7 +190,8 @@ class CadDocument(QObject):
             lyr.setCustomProperty('qplaner/role', key)
             lyr.setCustomProperty('qplaner/doc', self.path)
             self.layers[key] = lyr
-        self._ensure_indexes()
+        if write:
+            self._ensure_indexes()
         self.meta_layer = QgsVectorLayer('%s|layername=%s' % (self.path, META_TABLE), META_TABLE, 'ogr')
         if not self.meta_layer.isValid():
             raise IOError('Falta la tabla de ajustes %s' % META_TABLE)
@@ -209,7 +211,61 @@ class CadDocument(QObject):
         doc.load()
         crs = QgsCoordinateReferenceSystem(doc.meta.get('crs') or doc.layers['lin'].crs().authid())
         doc._init_meta(crs)
+        doc.prune_records()
         return doc
+
+    def used_insts(self):
+        """Valores de "inst" presentes en el dibujo (solo se lee ese campo, sin geometrías)."""
+        out = set()
+        for lyr in self.layers.values():
+            req = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
+            req.setSubsetOfAttributes(['inst'], lyr.fields())
+            req.setFilterExpression('"inst" IS NOT NULL AND "inst" <> \'\'')
+            for f in lyr.dataProvider().getFeatures(req):
+                out.add(f['inst'])
+        return out
+
+    def prune_records(self):
+        """Quita los registros de elementos urbanos e inserciones cuyo objeto ya no existe. Se acumulaban al
+        borrar y cada cambio volvía a escribirlos todos, así que el dibujo se ponía más lento con el uso.
+        Se hace al abrir, cuando aún no hay nada que deshacer que pudiera necesitarlos."""
+        if self.undo_stack or self.redo_stack:
+            return 0
+        try:
+            used = self.used_insts()
+        except Exception:
+            return 0
+        n = 0
+        for key in ('urbanos', 'inserciones'):
+            recs = self.meta.get(key)
+            if not isinstance(recs, dict) or not recs:
+                continue
+            keep = {k: v for k, v in recs.items() if k in used}
+            if len(keep) != len(recs):
+                n += len(recs) - len(keep)
+                self.set_meta(key, keep, undo=False)
+        return n
+
+    @classmethod
+    @contextlib.contextmanager
+    def reading(cls, path):
+        """Abre otro dibujo solo para leerlo y lo cierra al terminar. CadDocument.open le escribía los ajustes
+        por defecto (fallaba con archivos de solo lectura) y sus capas dejaban el GeoPackage abierto."""
+        doc = cls(path)
+        try:
+            doc.load(write=False)
+            yield doc
+        finally:
+            doc.close()
+
+    def close(self):
+        """Suelta las conexiones al archivo de un dibujo que no está en el proyecto."""
+        prj = QgsProject.instance()
+        for lyr in list(self.layers.values()) + [self.meta_layer]:
+            if lyr is not None and not prj.mapLayer(lyr.id()):
+                lyr.deleteLater()
+        self.layers = {}
+        self.meta_layer = None
 
     def _ensure_indexes(self):
         """Índices de atributos en el GeoPackage: buscar las piezas de un muro, bloque o grupo
@@ -248,7 +304,14 @@ class CadDocument(QObject):
 
     # ------------------------------------------------------------ ajustes
     def set_meta(self, key, value, undo=True):
-        before = copy.deepcopy(self.meta.get(key))
+        log = undo and self._tx is not None
+        prev_i = None
+        if log:
+            # misma clave ya cambiada en esta transacción (p. ej. 'urbanos' al colocar varios elementos en un
+            # comando): se conserva el "antes" original y solo se actualiza el "después". Antes cada cambio
+            # guardaba dos copias completas del diccionario y la memoria crecía con cada elemento colocado.
+            prev_i = self._tx.setdefault('meta_at', {}).get(key)
+        before = copy.deepcopy(self.meta.get(key)) if log and prev_i is None else None
         self.meta[key] = value
         txt = json.dumps(value, ensure_ascii=False)
         prov = self.meta_layer.dataProvider()
@@ -262,8 +325,13 @@ class CadDocument(QObject):
             ok, out = prov.addFeatures([f])
             if ok and out:
                 self._meta_fid[key] = out[0].id()
-        if undo and self._tx is not None:
-            self._tx['ops'].append(('meta', key, before, copy.deepcopy(value)))
+        if log:
+            ops = self._tx['ops']
+            if prev_i is not None:
+                ops[prev_i] = ('meta', key, ops[prev_i][2], copy.deepcopy(value))
+            else:
+                self._tx['meta_at'][key] = len(ops)
+                ops.append(('meta', key, before, copy.deepcopy(value)))
         self.metaChanged.emit(key)
 
     def var(self, name, default=None):
@@ -329,6 +397,16 @@ class CadDocument(QObject):
                 self.redo_stack = []
             self.refresh()
 
+    @contextlib.contextmanager
+    def transaction(self, name):
+        """with doc.transaction('NOMBRE'): ...  La transacción se cierra aunque haya un error: abierta para
+        siempre, todo lo que se hiciera después se acumularía en ella (memoria creciente, deshacer roto)."""
+        self.begin(name)
+        try:
+            yield self
+        finally:
+            self.end()
+
     def undo(self):
         if self._tx is not None:
             self.end()
@@ -338,6 +416,7 @@ class CadDocument(QObject):
         for op in reversed(tx['ops']):
             self._apply_op(op, reverse=True)
         self.redo_stack.append(tx)
+        self._sync_block_edit(tx)
         self.refresh()
         return tx['name']
 
@@ -348,8 +427,23 @@ class CadDocument(QObject):
         for op in tx['ops']:
             self._apply_op(op, reverse=False)
         self.undo_stack.append(tx)
+        self._sync_block_edit(tx)
         self.refresh()
         return tx['name']
+
+    def _sync_block_edit(self, tx):
+        """Deshacer o rehacer la apertura o el cierre del editor de bloques también debe mostrar u ocultar
+        el resto del dibujo; si no, el dibujo quedaba oculto (o el bloque a la vista) después de deshacer."""
+        if not any(op[0] == 'meta' and op[1] == 'bedit' for op in tx['ops']):
+            return
+        st = self.meta.get('bedit')
+        if not st:
+            self.isolated = None
+            return
+        tag = 'BEDIT:' + st.get('name', '')
+        order = st.get('order', 10 ** 12)
+        self.isolated = {e.uid for e in self.entities(visible_only=False)
+                         if e.a.get('grupo') == tag or (e.a.get('orden', 0) > order and not e.a.get('inst'))}
 
     def _apply_op(self, op, reverse):
         kind = op[0]
@@ -414,6 +508,10 @@ class CadDocument(QObject):
             for ent in ents:
                 self._log(('add', key, ent.uid, QgsGeometry(ent.geom), dict(ent.a)))
             result.extend(ents)
+        if self.isolated is not None:
+            # con objetos aislados (AISLAROBJETOS, editor de bloques) lo que se dibuja debe verse: antes quedaba
+            # oculto porque no estaba en la lista de aislados
+            self.isolated |= {e.uid for e in result}
         return result
 
     def _raw_add(self, key, lst):
@@ -541,6 +639,54 @@ class CadDocument(QObject):
         for f in self.layers[key].dataProvider().getFeatures(QgsFeatureRequest(fid)):
             return self._to_entity(key, f)
         return None
+
+    def get_many(self, ents):
+        """Versión actual de varias entidades (una consulta por tabla); omite las que ya no existen."""
+        by_key = {}
+        for e in ents:
+            by_key.setdefault(e.key, []).append(e.uid)
+        found = {}
+        for key, uids in by_key.items():
+            fids = [f for f in (self.fid_of(key, u) for u in uids) if f is not None]
+            if not fids:
+                continue
+            for f in self.layers[key].dataProvider().getFeatures(QgsFeatureRequest().setFilterFids(fids)):
+                ent = self._to_entity(key, f)
+                found[(key, ent.uid)] = ent
+        return [found[(e.key, e.uid)] for e in ents if (e.key, e.uid) in found]
+
+    def by_attr(self, field, value, visible_only=False):
+        """Entidades con field = value (inst, grupo, bloque...). La consulta usa el índice del GeoPackage:
+        antes se leía el dibujo entero con sus geometrías para encontrar las piezas de una cota o un bloque."""
+        if value in (None, ''):
+            return []
+        return list(self.entities(expr='"%s" = %s' % (field, QgsExpression.quotedValue(value)),
+                                  visible_only=visible_only))
+
+    def layer_counts(self):
+        """Número de objetos por capa CAD, leyendo solo el campo "capa" (sin geometrías)."""
+        counts = {}
+        for key in TABLES:
+            lyr = self.layers[key]
+            req = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
+            req.setSubsetOfAttributes(['capa'], lyr.fields())
+            for f in lyr.dataProvider().getFeatures(req):
+                c = _attr(f['capa'], '0')
+                counts[c] = counts.get(c, 0) + 1
+        return counts
+
+    def undo_in_command(self, name):
+        """Opción Deshacer dentro de un comando (RECORTA, EMPALME...): deshace solo lo hecho en el comando
+        en curso, nunca un comando anterior. True si había algo que deshacer."""
+        if self._tx is None or not self._tx['ops']:
+            return False
+        depth = self._tx_depth
+        self._tx_depth = 1
+        self.end()
+        self.undo()
+        self.begin(name)
+        self._tx_depth = depth
+        return True
 
     def entities(self, rect=None, keys=E.LAYER_KEYS, expr=None, visible_only=True):
         """Itera las entidades (por defecto solo las de capas visibles)."""

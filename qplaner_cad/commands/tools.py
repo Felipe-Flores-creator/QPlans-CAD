@@ -152,8 +152,22 @@ def VLISP(ctx):
 
 # ------------------------------------------------------------------ normas CAD
 def _load_standard(ctx, path):
+    """Copia de las capas y ajustes del dibujo de normas (el archivo se cierra enseguida)."""
     from ..core.document import CadDocument
-    return CadDocument.open(path)
+    with CadDocument.reading(path) as std:
+        return _StdSnapshot(std.meta)
+
+
+class _StdSnapshot:
+    def __init__(self, meta):
+        import copy
+        self.meta = copy.deepcopy(meta)
+
+    def cad_layers(self):
+        return self.meta.get('capas', [])
+
+    def cad_layer(self, name):
+        return next((l for l in self.cad_layers() if l.get('nombre') == name), None)
 
 
 @command('STANDARDS', ['NORMAS'], undo=True, es='NORMAS', note='Asocia un dibujo de normas (.gpkg) con capas, estilos y tipos de línea de referencia.')
@@ -210,7 +224,7 @@ def LAYTRANS(ctx):
     n = 0
     for v in pairs.values():
         ctx.doc.ensure_layer(v)
-    for e in ctx.doc.entities(visible_only=False):
+    for e in list(ctx.doc.entities(visible_only=False)):
         if e.a['capa'] in pairs:
             ctx.update(e, None, capa=pairs[e.a['capa']])
             n += 1

@@ -64,7 +64,7 @@ def LAYER_CMD(ctx):
             new = yield GetString('Indique nombre nuevo para la capa')
             if old and new and ctx.doc.cad_layer(old) and not ctx.doc.cad_layer(new) and old != '0':
                 _set_layers(ctx, [old], nombre=new)
-                for e in ctx.doc.entities(expr='"capa" = %s' % QgsExpression.quotedValue(old), visible_only=False):
+                for e in list(ctx.doc.entities(expr='"capa" = %s' % QgsExpression.quotedValue(old), visible_only=False)):
                     ctx.update(e, None, capa=new)
                 if ctx.doc.meta.get('capa_actual') == old:
                     ctx.doc.set_meta('capa_actual', new)
@@ -510,7 +510,7 @@ def UNGROUP(ctx):
     if not r:
         return
     gid = r[0].a['grupo']
-    for e in [e for e in ctx.doc.entities(visible_only=False) if e.a.get('grupo') == gid]:
+    for e in [e for e in ctx.doc.by_attr('grupo', gid)]:
         ctx.update(e, None, grupo='')
     groups = {k: v for k, v in (ctx.doc.meta.get('grupos') or {}).items() if v.get('id') != gid}
     ctx.doc.set_meta('grupos', groups)
@@ -531,8 +531,10 @@ def GROUPEDIT(ctx):
     elif str(k).startswith('E'):
         old = ctx.var('PICKSTYLE', 1)
         ctx.set_var('PICKSTYLE', 0)
-        ents = yield from ctx.select('Designe objetos que desea quitar del grupo', pickfirst=False)
-        ctx.set_var('PICKSTYLE', old)
+        try:
+            ents = yield from ctx.select('Designe objetos que desea quitar del grupo', pickfirst=False)
+        finally:
+            ctx.set_var('PICKSTYLE', old)      # también si se cancela con Esc (si no, quedaba en 0 para siempre)
         for e in ents:
             if e.a.get('grupo') == gid:
                 ctx.update(e, None, grupo='')

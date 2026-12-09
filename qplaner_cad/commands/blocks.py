@@ -67,17 +67,32 @@ class _Tmp:
         return self._d
 
 
+_LINES_CACHE = {}
+
+
+def block_lines(bdef):
+    """Contornos de la definición de un bloque (en sus coordenadas), leídos una sola vez: las vistas previas
+    se llaman en cada movimiento del ratón y antes interpretaban el WKT de cada pieza cada vez."""
+    ents = bdef.get('ents') or []
+    hit = _LINES_CACHE.get(id(ents))
+    if hit is not None and hit[0] is ents:
+        return hit[1]
+    lines = []
+    for it in ents[:300]:
+        t = _Tmp(it)
+        lines.extend(E.geom_lines(t.geom) if t.key != 'pto' else [[E.point_of(t.geom)] * 2])
+    if len(_LINES_CACHE) > 64:
+        _LINES_CACHE.clear()
+    _LINES_CACHE[id(ents)] = (ents, lines)      # se guarda la lista para que su id no se reutilice
+    return lines
+
+
 def block_preview(ctx, name, p, sx=1.0, sy=1.0, rot=0.0):
-    bdef = blocks(ctx.doc).get(name)
+    bdef = (ctx.doc.meta.get('bloques') or {}).get(name)
     if not bdef:
         return []
     M = insert_matrix(p, sx, sy, rot)
-    out = []
-    for it in bdef['ents'][:300]:
-        t = _Tmp(it)
-        for part in (E.geom_lines(t.geom) if t.key != 'pto' else [[E.point_of(t.geom)] * 2]):
-            out.append([M.apply(q) for q in part])
-    return out
+    return [[M.apply(q) for q in part] for part in block_lines(bdef)]
 
 
 def insert_block(ctx, name, p, sx=1.0, sy=1.0, rot=0.0, attrs=None, ask_attrs=False, inst=None, layer=None):
@@ -121,8 +136,7 @@ def insert_block(ctx, name, p, sx=1.0, sy=1.0, rot=0.0, attrs=None, ask_attrs=Fa
 
 
 def instance_attrs(ctx, inst):
-    return {e.d.get('tag', ''): e.a['texto'] for e in ctx.doc.entities(visible_only=False)
-            if e.a.get('inst') == inst and e.kind == 'ATTRIB'}
+    return {e.d.get('tag', ''): e.a['texto'] for e in ctx.doc.by_attr('inst', inst) if e.kind == 'ATTRIB'}
 
 
 def reinsert(ctx, inst, new_name=None):
@@ -130,7 +144,7 @@ def reinsert(ctx, inst, new_name=None):
     if not ins:
         return False
     vals = instance_attrs(ctx, inst)
-    ctx.delete([e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst])
+    ctx.delete([e for e in ctx.doc.by_attr('inst', inst)])
     insert_block(ctx, new_name or ins['name'], tuple(ins['p']), ins['sx'], ins['sy'], ins['rot'], vals, inst=inst,
                  layer=ins.get('capa'))
     return True
@@ -204,24 +218,27 @@ def WBLOCK(ctx):
         a.update(ch)
         a['_key'] = e.key
         items.append((e.kind, g, a))
-    nd.begin('WBLOCK')
-    nd.add_many(items)
-    nd.end()
+    with nd.transaction('WBLOCK'):
+        nd.add_many(items)
     ctx.msg('Se han escrito %d objetos en %s' % (len(items), path))
 
 
 def load_file_as_block(ctx, path):
     from ..core.document import CadDocument
-    other = CadDocument.open(path)
+    ensure(os.path.normcase(os.path.abspath(path)) != os.path.normcase(os.path.abspath(ctx.doc.path)),
+           'No se puede insertar un dibujo dentro de sí mismo.')
     name = os.path.splitext(os.path.basename(path))[0]
-    ents = list(other.entities(visible_only=False))
+    with CadDocument.reading(path) as other:
+        ents = list(other.entities(visible_only=False))
+        other_blocks = other.meta.get('bloques') or {}
+        other_layers = list(other.cad_layers())
     # traer también sus bloques
     b = blocks(ctx.doc)
-    for k, v in (other.meta.get('bloques') or {}).items():
+    for k, v in other_blocks.items():
         b.setdefault(k, v)
     ctx.doc.set_meta('bloques', b)
-    for l in other.cad_layers():
-        ctx.doc.ensure_layer(l['nombre'], l['color'])
+    for l in other_layers:
+        ctx.doc.ensure_layer(l['nombre'], l.get('color', '#ffffff'))
     define_block(ctx, name, (0.0, 0.0), ents)
     return name
 
@@ -392,7 +409,7 @@ def EATTEDIT(ctx):
     inst = yield from _pick_instance(ctx)
     if not inst:
         return
-    for e in [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst and e.kind == 'ATTRIB']:
+    for e in [e for e in ctx.doc.by_attr('inst', inst) if e.kind == 'ATTRIB']:
         v = yield GetString('%s' % e.d.get('prompt') or e.d.get('tag'), default=e.a['texto'], spaces=True)
         if v is not None:
             ctx.update(e, None, texto=v)
@@ -468,8 +485,10 @@ def _start_edit(ctx, name):
 def _edit_ents(ctx):
     st = ctx.doc.meta.get('bedit') or {}
     tag = EDIT_TAG + st.get('name', '')
-    return [e for e in ctx.doc.entities(visible_only=False)
-            if e.a.get('grupo') == tag or (e.a.get('orden', 0) > st.get('order', 10 ** 12) and not e.a.get('inst'))]
+    from qgis.core import QgsExpression
+    expr = '"grupo" = %s OR ("orden" > %d AND coalesce("inst", \'\') = \'\')' % (
+        QgsExpression.quotedValue(tag), int(st.get('order', 10 ** 12)))
+    return list(ctx.doc.entities(expr=expr, visible_only=False))
 
 
 @command('BSAVE', ['GUARDARBLOQUE'], es='GUARDARBLOQUE')

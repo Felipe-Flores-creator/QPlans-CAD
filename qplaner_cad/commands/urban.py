@@ -791,11 +791,10 @@ def grip_preview(doc, ent, tagidx, p, base):
 
 # ---- pinzamiento de tamaño de los símbolos (bloques URB_)
 def symbol_radius(doc, name):
-    bdef = blocks(doc).get(name) or {}
-    r = 0.0
-    for it in bdef.get('ents', []):
-        for q in QgsGeometry.fromWkt(it['wkt']).vertices():     # el punto del dibujo más alejado del centro
-            r = max(r, math.hypot(q.x(), q.y()))
+    from .blocks import block_lines
+    bdef = (doc.meta.get('bloques') or {}).get(name) or {}
+    # el punto del dibujo más alejado del centro
+    r = max((math.hypot(q[0], q[1]) for part in block_lines(bdef) for q in part), default=0.0)
     return r or 1.0
 
 
@@ -818,13 +817,13 @@ def symbol_scale(ctx, inst, p):
 
 
 def symbol_preview(doc, ins, p):
-    from .blocks import _Tmp, insert_matrix
-    bdef = blocks(doc).get(ins['name'])
+    from .blocks import block_lines, insert_matrix
+    bdef = (doc.meta.get('bloques') or {}).get(ins['name'])
     if not bdef:
         return []
     s = max(G.dist(tuple(ins['p']), p) / symbol_radius(doc, ins['name']), 0.01)
     M = insert_matrix(tuple(ins['p']), s, s, ins.get('rot', 0.0))
-    return [[M.apply(q) for q in part] for it in bdef['ents'][:300] for part in E.geom_lines(_Tmp(it).geom)]
+    return [[M.apply(q) for q in part] for part in block_lines(bdef)]
 
 
 # ------------------------------------------------------------------ trazado del eje

@@ -46,7 +46,7 @@ def BURST(ctx):
     ents = yield from ctx.select(filt=lambda e: bool(e.a.get('bloque')))
     insts = {e.a['inst'] for e in ents if e.a.get('inst')}
     n = 0
-    for e in ctx.doc.entities(visible_only=False):
+    for e in list(ctx.doc.entities(visible_only=False)):
         if e.a.get('inst') in insts:
             ch = {'bloque': '', 'inst': ''}
             if e.kind == 'ATTRIB':
@@ -109,7 +109,7 @@ def ATTIN(ctx):
     for row in data[1:]:
         inst = row[0].lstrip("'")
         vals = dict(zip(tags, row[2:]))
-        for e in ctx.doc.entities(visible_only=False, expr='"inst" = \'%s\'' % inst.replace("'", "''")):
+        for e in list(ctx.doc.entities(visible_only=False, expr='"inst" = \'%s\'' % inst.replace("'", "''"))):
             if e.kind == 'ATTRIB' and e.d.get('tag') in vals and vals[e.d['tag']] != e.a['texto']:
                 ctx.update(e, None, texto=vals[e.d['tag']])
                 n += 1
@@ -175,7 +175,7 @@ def TEXTUNMASK(ctx):
     ents = yield from ctx.select(keys=('pto',), filt=lambda e: e.kind in TXT)
     for e in ents:
         p = QgsGeometry.fromPointXY(QgsPointXY(*E.point_of(e.geom)))
-        for w in ctx.doc.entities(rect=e.geom.buffer(1, 1).boundingBox(), keys=('pol',)):
+        for w in list(ctx.doc.entities(rect=e.geom.buffer(1, 1).boundingBox(), keys=('pol',))):
             if w.kind == 'WIPEOUT' and w.geom.contains(p):
                 ctx.delete([w])
 
@@ -364,7 +364,7 @@ def REPURLS(ctx):
     a = yield GetString('Texto que se busca en las URL', spaces=True)
     b = yield GetString('Reemplazar por', spaces=True, default='')
     n = 0
-    for e in ctx.doc.entities():
+    for e in list(ctx.doc.entities()):
         if e.a.get('url') and a and a in e.a['url']:
             ctx.update(e, None, url=e.a['url'].replace(a, b))
             n += 1

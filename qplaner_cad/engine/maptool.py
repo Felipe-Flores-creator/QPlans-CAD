@@ -11,7 +11,7 @@
 """
 import math
 
-from qgis.PyQt.QtCore import Qt, QPoint, QTimer
+from qgis.PyQt.QtCore import QEvent, Qt, QPoint, QTimer
 from qgis.PyQt.QtGui import QColor, QCursor
 from qgis.PyQt.QtWidgets import QMenu
 from qgis.core import QgsGeometry, QgsPointXY, QgsWkbTypes, Qgis
@@ -71,29 +71,101 @@ class CadMapTool(QgsMapTool):
         self._acq_timer.setSingleShot(True)
         self._acq_timer.timeout.connect(self._acquire)
         self._pending_acq = None
+        self._flash_timer = QTimer()
+        self._flash_timer.setSingleShot(True)
+        self._flash_timer.timeout.connect(lambda: self.rb_flash.reset(Qgis.GeometryType.Polygon))
+        self._active = False
         self.setCursor(QCursor(Qt.CursorShape.BlankCursor))
-        engine.selectionChanged.connect(self.update_selection)
-        engine.highlightChanged.connect(self.update_selection)
-        engine.requestChanged.connect(self._request_changed)
-        canvas.extentsChanged.connect(self._sync_items)
+        self._conns = [(engine.selectionChanged, self.update_selection),
+                       (engine.highlightChanged, self.update_selection),
+                       (engine.requestChanged, self._request_changed),
+                       (canvas.extentsChanged, self._sync_items)]
         if hasattr(canvas, 'rotationChanged'):
-            canvas.rotationChanged.connect(self._sync_items)
+            self._conns.append((canvas.rotationChanged, self._sync_items))
+        for sig, slot in self._conns:
+            sig.connect(slot)
+        # al salir el cursor del lienzo (hacia la línea de comandos, la cinta...) se borran la mira y la marca
+        canvas.viewport().installEventFilter(self)
+        self.grid.setVisible(False)
+        self.overlay.setVisible(False)
         self._sync_items()
 
     # ------------------------------------------------------------ ciclo de vida
     def activate(self):
         super().activate()
+        self._active = True
+        self.grid.setVisible(True)
+        self.overlay.setVisible(True)
         self.canvas_.setFocus()
         self._sync_items()
+        self.update_selection()
 
     def deactivate(self):
+        # con otra herramienta de QGIS no debe quedar nada del modo CAD en pantalla: rejilla, icono SCP,
+        # mira, marca de referencia, pinzamientos ni contornos de la selección
+        self._active = False
+        self.hot = None
+        self.grip_copy = False
         self.clear_temp()
-        self.overlay.cursor = None
-        self.overlay.update()
-        self.dyn.hide()
+        self._clear_pointer()
+        self.overlay.acquired = []
+        self.overlay.grips = []
+        self.rb_sel.reset(Qgis.GeometryType.Line)
+        self.rb_flash.reset(Qgis.GeometryType.Polygon)
+        self._flash_timer.stop()
+        self.grid.setVisible(False)
+        self.overlay.setVisible(False)
         super().deactivate()
 
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t == QEvent.Type.Leave and self._active:
+            # Windows también avisa "salida" cuando aparece un globo de ayuda u otra ventana bajo el cursor:
+            # solo se borra la mira si el ratón de verdad dejó el mapa
+            vp = self.canvas_.viewport()
+            if not vp.rect().contains(vp.mapFromGlobal(QCursor.pos())):
+                self._clear_pointer()
+        elif t == QEvent.Type.Resize:
+            # el lienzo cambió de tamaño (paneles, cinta, línea de comandos): el área de dibujo se recalcula
+            for it in (self.overlay, self.grid):
+                if it is not None:
+                    it.sync()
+        return False
+
+    def _clear_pointer(self):
+        """Quita lo que sigue al cursor: mira, marca de referencia, círculo de alcance, rastreo,
+        resaltado bajo el cursor, cotas dinámicas y la etiqueta de entrada dinámica."""
+        self._acq_timer.stop()
+        self._pending_acq = None
+        ov = self.overlay
+        ov.cursor = None
+        ov.snap = None
+        ov.aperture = None
+        ov.track = []
+        ov.dims = []
+        ov.labels = []
+        self.last_raw = None
+        self.rb_hover.reset(Qgis.GeometryType.Line)
+        self._hover_uid = None
+        if self.win_first is None:
+            self.rb_prev.reset(Qgis.GeometryType.Line)
+        self.dyn.hide()
+        ov.update()
+
     def remove_items(self):
+        self._active = False
+        self._acq_timer.stop()
+        self._flash_timer.stop()
+        for sig, slot in self._conns:
+            try:
+                sig.disconnect(slot)
+            except (TypeError, RuntimeError):
+                pass
+        self._conns = []
+        try:
+            self.canvas_.viewport().removeEventFilter(self)
+        except RuntimeError:
+            pass
         for rb in (self.rb_prev, self.rb_base, self.rb_win, self.rb_sel, self.rb_hover, self.rb_flash):
             rb.reset()
             self.canvas_.scene().removeItem(rb)
@@ -111,17 +183,25 @@ class CadMapTool(QgsMapTool):
         self.rb_base.reset(Qgis.GeometryType.Line)
         self.rb_win.reset(Qgis.GeometryType.Polygon)
         self.rb_hover.reset(Qgis.GeometryType.Line)
+        self._hover_uid = None
         self.win_first = None
         self.overlay.snap = None
+        self.overlay.aperture = None
         self.overlay.track = []
         self.overlay.dims = []
         self.overlay.labels = []
+        self.overlay.update()
 
     def _request_changed(self, req):
         self.rb_prev.reset(Qgis.GeometryType.Line)
         self.rb_base.reset(Qgis.GeometryType.Line)
         self.rb_win.reset(Qgis.GeometryType.Polygon)
+        # el resaltado bajo el cursor se recalcula: el objeto pudo moverse, borrarse o deshacerse
+        self.rb_hover.reset(Qgis.GeometryType.Line)
+        self._hover_uid = None
         self.win_first = None
+        self.overlay.snap = None
+        self.overlay.track = []
         self.overlay.dims = []
         self.overlay.labels = []
         if req is None:
@@ -593,6 +673,8 @@ class CadMapTool(QgsMapTool):
 
     # ------------------------------------------------------------ pinzamientos
     def update_selection(self):
+        if not self._active:
+            return
         doc = self.engine.doc
         sel = self.engine.selection if self.engine.gen is None else []
         hl = list(self.engine.highlight) + (list(self.engine.selection) if self.engine.gen is not None else [])
@@ -698,6 +780,7 @@ class CadMapTool(QgsMapTool):
         a.triggered.connect(lambda v: setattr(self, 'grip_copy', bool(v)))
         m.addAction('Salir').triggered.connect(self.cancel_grip)
         m.exec(event_pos_global(e))
+        m.deleteLater()        # cada clic derecho creaba un menú que nunca se liberaba
 
     def _set_grip_mode(self, i):
         self.grip_mode = i
@@ -722,6 +805,7 @@ class CadMapTool(QgsMapTool):
         m.addSeparator()
         m.addAction('Parámetros de referencia a objetos...').triggered.connect(lambda: self.engine.run_command('DSETTINGS'))
         m.exec(event_pos_global(e))
+        m.deleteLater()        # cada clic derecho creaba un menú que nunca se liberaba
 
     def _one_shot(self, code):
         self.engine.snap_override = code
@@ -756,6 +840,7 @@ class CadMapTool(QgsMapTool):
             m.addAction('Calculadora rápida').triggered.connect(lambda: eng.run_command('QUICKCALC'))
             m.addAction('Opciones...').triggered.connect(lambda: eng.run_command('OPTIONS'))
         m.exec(event_pos_global(e))
+        m.deleteLater()        # cada clic derecho creaba un menú que nunca se liberaba
 
     # ------------------------------------------------------------ teclado
     def keyPressEvent(self, e):
@@ -766,7 +851,7 @@ class CadMapTool(QgsMapTool):
 
     def flash(self, geom):
         self.rb_flash.setToGeometry(geom, None)
-        QTimer.singleShot(2500, lambda: self.rb_flash.reset(Qgis.GeometryType.Polygon))
+        self._flash_timer.start(2500)       # un solo temporizador: un destello nuevo no lo corta otro viejo
 
 
 def event_pos_global(e):

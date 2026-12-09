@@ -19,6 +19,11 @@ OK_CANCEL = QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton
 
 
 class Base(QDialog):
+    # diálogos ya cerrados que todavía no se destruyen: el comando que abrió el último puede seguir leyendo sus
+    # valores después de run(); se destruye cuando se cierra el siguiente. Antes ninguno se destruía y cada
+    # apertura dejaba un diálogo completo vivo como hijo de la ventana de QGIS.
+    _finished = []
+
     def __init__(self, parent, title, help_cmd=None):
         super().__init__(parent)
         self.setWindowTitle(title)
@@ -40,7 +45,16 @@ class Base(QDialog):
         self.accept()
 
     def run(self):
-        return accepted(exec_dialog(self))
+        try:
+            return accepted(exec_dialog(self))
+        finally:
+            for d in Base._finished:
+                if d is not self:
+                    try:
+                        d.deleteLater()
+                    except RuntimeError:
+                        pass
+            Base._finished = [self]
 
 
 def dspin(v, lo=-1e9, hi=1e9, dec=4, step=1.0):
@@ -422,10 +436,9 @@ class FindDialog(Base):
         self._search()
         rx = self._rx()
         doc = self.ctx.doc
-        doc.begin('BUSCAR')
-        for e in self.hits:
-            doc.update(e, None, texto=rx.sub(self.repl.text(), e.a['texto']))
-        doc.end()
+        with doc.transaction('BUSCAR'):
+            for e in self.hits:
+                doc.update(e, None, texto=rx.sub(self.repl.text(), e.a['texto']))
         self.ctx.msg('%d textos cambiados.' % len(self.hits))
         self._search()
 
@@ -770,20 +783,19 @@ class GroupManagerDialog(Base):
     def _hl(self):
         n, gid = self._gid()
         if gid:
-            self.ctx.engine.set_selection([e for e in self.ctx.doc.entities() if e.a.get('grupo') == gid])
+            self.ctx.engine.set_selection([e for e in self.ctx.doc.by_attr('grupo', gid, visible_only=True)])
 
     def _ungroup(self):
         n, gid = self._gid()
         if not gid:
             return
         doc = self.ctx.doc
-        doc.begin('DESAGRUPAR')
-        for e in [e for e in doc.entities(visible_only=False) if e.a.get('grupo') == gid]:
-            doc.update(e, None, grupo='')
-        g = dict(doc.meta.get('grupos') or {})
-        g.pop(n, None)
-        doc.set_meta('grupos', g)
-        doc.end()
+        with doc.transaction('DESAGRUPAR'):
+            for e in [e for e in doc.by_attr('grupo', gid)]:
+                doc.update(e, None, grupo='')
+            g = dict(doc.meta.get('grupos') or {})
+            g.pop(n, None)
+            doc.set_meta('grupos', g)
         self._fill()
 
     def _ren(self):

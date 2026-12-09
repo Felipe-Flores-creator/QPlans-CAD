@@ -20,6 +20,10 @@ class _FullItem(QgsMapCanvasItem):
         self.setZValue(z)
 
     def sync(self):
+        # boundingRect depende del tamaño del lienzo: sin avisar del cambio, al agrandarse el lienzo (se
+        # oculta la línea de comandos, se minimiza la cinta...) la franja nueva no se repintaba y quedaban
+        # restos de la mira o de la marca de referencia
+        self.prepareGeometryChange()
         self.setRect(self.canvas.extent())
         self.update()
 
@@ -28,8 +32,13 @@ class _FullItem(QgsMapCanvasItem):
         return QPointF(q.x() - self.pos().x(), q.y() - self.pos().y())
 
     def boundingRect(self):
-        s = self.canvas.size()
-        return QRectF(-2, -2, s.width() + 4, s.height() + 4)
+        # Debe cubrir siempre TODA la zona visible del mapa. Antes partía de la posición del elemento (la esquina
+        # del encuadre del mapa): con la vista girada (PLANTA, SCP, vistas guardadas) o tras cambiar el tamaño
+        # del lienzo esa esquina no coincide con la de la pantalla, y la mira se cortaba en la parte de abajo.
+        vp = self.canvas.viewport()
+        w, h = max(vp.width(), self.canvas.width()), max(vp.height(), self.canvas.height())
+        p = self.pos()
+        return QRectF(-p.x() - 2, -p.y() - 2, w + 4, h + 4)
 
 
 class GridItem(_FullItem):
@@ -41,6 +50,7 @@ class GridItem(_FullItem):
     def paint(self, painter, option=None, widget=None):
         if not self.visible_on:
             return
+        painter.setClipRect(self.boundingRect())
         st = self.engine.settings
         dx = float(st.get('GRIDUNIT_X') or 10.0)
         dy = float(st.get('GRIDUNIT_Y') or dx)
@@ -124,6 +134,8 @@ class OverlayItem(_FullItem):
         self.labels = []            # [(punto, texto)] rótulos dinámicos (áreas)
 
     def paint(self, painter, option=None, widget=None):
+        # nada se pinta fuera del área que la escena sabe repintar (si no, quedan rastros de la mira)
+        painter.setClipRect(self.boundingRect())
         st = self.engine.settings
         fg = QColor(st.get('CROSSHAIRCOLOR') or '#ffffff')
         bg = QColor(self.engine.plugin.background_color())
@@ -177,7 +189,7 @@ class OverlayItem(_FullItem):
             pct = max(1, min(100, int(st.get('CURSORSIZE') or 100)))
             painter.setPen(QPen(fg, 1))
             if pct >= 100:
-                hx, hy = size.width() * 2, size.height() * 2
+                hx, hy = size.width() + size.height(), size.width() + size.height()
             else:
                 hx = hy = max(size.width(), size.height()) * pct / 200.0
             ang = self.engine.ucs.angle - math.radians(self.canvas.rotation())

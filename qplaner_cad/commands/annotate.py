@@ -41,7 +41,7 @@ def TEXT(ctx):
                     p1 = yield GetPoint('Precise primer punto final de la línea base del texto')
                     p2 = yield GetPoint('Precise segundo punto final de la línea base del texto', base=p1)
                     txt = yield GetString('Indique texto', spaces=True)
-                    if txt:
+                    if txt and not G.same(p1, p2):
                         w, _ = E.text_size(txt, 1.0)
                         h = G.dist(p1, p2) / max(w, 1e-9) if str(j) == 'ALINEAR' else float(ctx.var('TEXTSIZE', 2.5))
                         ctx.add_text(p1, txt, h, math.degrees(G.angle_of(p1, p2)), 'BL')
@@ -200,8 +200,12 @@ def SCALETEXT(ctx):
     h = yield GetDist('Precise nueva altura del modelo', options=['Coincidir objeto', 'Factor de escala'],
                       default=float(ctx.var('TEXTSIZE', 2.5)))
     if is_kw(h, 'COINCIDIR OBJETO'):
-        r = yield from ctx.entity('Designe un objeto de texto con la altura deseada', keys=('pto',))
-        h = r[0].a['altura'] if r else None
+        r = yield from ctx.entity('Designe un objeto de texto con la altura deseada', keys=('pto',),
+                                  filt=lambda e: e.kind in TEXT_EDITABLE)
+        h = r[0].a.get('altura') if r else None
+        if not h:      # antes se escribía altura vacía en todos los textos y desaparecían
+            ctx.msg('No se designó un texto con altura.')
+            return
         for e in ents:
             ctx.update(e, None, altura=h)
         return
@@ -229,6 +233,9 @@ def TEXTALIGN(ctx):
     dist_mode = is_kw(q, 'DISTRIBUIR')
     if dist_mode:
         q = yield GetPoint('Precise segundo punto', base=ref)
+    if G.same(q, ref):
+        ctx.msg('El segundo punto debe ser distinto del texto de referencia.')
+        return
     d = G.norm(G.sub(q, ref))
     others = [e for e in ents if e.uid != r[0].uid]
     others.sort(key=lambda e: G.dot(G.sub(E.point_of(e.geom), ref), d))
@@ -406,7 +413,7 @@ def MLEADEREDIT(ctx):
     if not r:
         return
     inst = r[0].a['inst']
-    parts = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst]
+    parts = [e for e in ctx.doc.by_attr('inst', inst)]
     leaders = [e for e in parts if e.kind == 'LEADER']
     k = yield GetKeyword('Indique una opción', options=['Añadir directriz', 'Eliminar directriz'], default='Añadir directriz')
     if str(k).startswith('E'):
@@ -434,14 +441,14 @@ def MLEADERALIGN(ctx):
     r = yield from ctx.entity('Designe directriz múltiple con la que alinear', filt=lambda e: e.a.get('inst'))
     if not r or not texts:
         return
-    ref = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == r[0].a['inst'] and e.kind == 'MTEXT']
+    ref = [e for e in ctx.doc.by_attr('inst', r[0].a['inst']) if e.kind == 'MTEXT']
     if not ref:
         return
     x = E.point_of(ref[0].geom)[0]
     for t in texts:
         p = E.point_of(t.geom)
         dx = x - p[0]
-        for part in [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == t.a['inst']]:
+        for part in [e for e in ctx.doc.by_attr('inst', t.a['inst'])]:
             if part.kind == 'MTEXT':
                 ctx.update(part, QgsGeometry.fromPointXY(QgsPointXY(p[0] + dx, p[1])))
             elif part.kind == 'LEADER':
@@ -511,7 +518,7 @@ def _lookup(cells, col, row, depth):
 
 def build_table(ctx, inst, meta):
     """(Re)crea líneas y textos de una tabla a partir de sus datos."""
-    old = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst]
+    old = [e for e in ctx.doc.by_attr('inst', inst)]
     if old:
         ctx.delete(old)
     x0, y0 = meta['ins']
@@ -585,7 +592,7 @@ def TABLEDIT(ctx):
     if not r:
         return
     inst = r[0].a['inst']
-    head = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst and e.kind == 'TABLE' and e.d.get('cells')]
+    head = [e for e in ctx.doc.by_attr('inst', inst) if e.kind == 'TABLE' and e.d.get('cells')]
     if not head:
         ctx.msg('No es una tabla.')
         return
@@ -610,7 +617,7 @@ def TABLEEXPORT(ctx):
     r = yield from ctx.entity('Designe una tabla', filt=lambda e: e.a.get('inst') and e.kind in ('TABLE', 'TEXT'))
     if not r:
         return
-    head = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == r[0].a['inst'] and e.d.get('cells')]
+    head = [e for e in ctx.doc.by_attr('inst', r[0].a['inst']) if e.d.get('cells')]
     if not head:
         return
     from qgis.PyQt.QtWidgets import QFileDialog
@@ -633,15 +640,17 @@ def CANNOSCALE(ctx):
     cur = ctx.var('CANNOSCALE', '1:1')
     ctx.msg('Escalas disponibles: ' + ', '.join(ctx.doc.meta.get('escalas') or []))
     v = yield GetString('Indique nuevo valor para CANNOSCALE', default=cur)
-    if v and ':' in v:
-        ctx.set_var('CANNOSCALE', v)
+    if v and v.count(':') == 1:
         a, b = v.split(':')
         try:
             k = float(b) / float(a)
+            if k <= 0:
+                raise ValueError
+            ctx.set_var('CANNOSCALE', v)
             ctx.set_var('DIMSCALE', k)
             ctx.msg('CANNOSCALE = %s. DIMSCALE ajustado a %s para cotas y directrices nuevas.' % (v, ctx.fmt(k)))
-        except ValueError:
-            pass
+        except (ValueError, ZeroDivisionError):
+            ctx.msg('Escala no válida: %s' % v)
 
 
 @command('SCALELISTEDIT', ['EDITARLISTAESCALAS'], undo=True, es='EDITARLISTAESCALAS')

@@ -52,6 +52,8 @@ def ZOOM(ctx):
         elif k == 'CENTRO':
             q = yield GetPoint('Precise punto central')
             h = yield GetDist('Indique altura o factor de ampliación', base=q, default=c.extent().height())
+            if not h or h <= 0:
+                return
             r = QgsRectangle(q[0] - h * c.extent().width() / c.extent().height() / 2, q[1] - h / 2,
                              q[0] + h * c.extent().width() / c.extent().height() / 2, q[1] + h / 2)
             _canvas_zoom(ctx, r, 0)
@@ -89,6 +91,9 @@ def _zoom_factor(ctx, t):
             f = float(t)
     except ValueError:
         ctx.msg('Factor no válido.')
+        return
+    if f <= 0:
+        ctx.msg('El factor debe ser mayor que cero.')
         return
     ctx.engine.plugin.push_view()
     ctx.canvas.zoomByFactor(1.0 / f if f else 1.0)
@@ -338,8 +343,7 @@ def VSCURRENT(ctx):
     wire = str(k).startswith('ESTRUCTURA')
     ctx.set_var('FILLMODE', 0 if wire else 1)
     ctx.doc.dirty_style = True
-    if str(k) == 'RAYOS X':
-        ctx.set_var('XRAY', 1)
+    ctx.set_var('XRAY', 1 if str(k) == 'RAYOS X' else 0)     # antes quedaba encendido para siempre
     ctx.doc.refresh()
 
 
@@ -372,6 +376,16 @@ def _to_clip(ctx, ents, base=None):
     data = {'base': list(base or (0.0, 0.0)),
             'ents': [{'key': e.key, 'kind': e.kind, 'wkt': e.geom.asWkt(),
                       'a': {k: v for k, v in e.a.items() if k not in ('uid', 'orden')}} for e in ents]}
+    # registros de elementos urbanos e inserciones de bloque, y las definiciones de esos bloques: sin ellos lo
+    # pegado quedaba como piezas sueltas (no se editaban por medidas, BEDIT y CONTAR no las veían)
+    insts = {e.a.get('inst') for e in ents if e.a.get('inst')}
+    urb = ctx.doc.meta.get('urbanos') or {}
+    ins = ctx.doc.meta.get('inserciones') or {}
+    data['urbanos'] = {i: urb[i] for i in insts if i in urb}
+    data['inserciones'] = {i: ins[i] for i in insts if i in ins}
+    names = {r.get('name') for r in data['inserciones'].values()} | {e.a.get('bloque') for e in ents if e.a.get('bloque')}
+    bdefs = ctx.doc.meta.get('bloques') or {}
+    data['bloques'] = {n: bdefs[n] for n in names if n in bdefs}
     md = QMimeData()
     txt = json.dumps(data, default=str)
     md.setData(_CLIP_MIME, txt.encode('utf-8'))
@@ -418,10 +432,42 @@ def CUTCLIP(ctx):
         ctx.delete(ents)
 
 
-def _paste_items(data, M):
+def _paste_records(ctx, data, inst_map, M):
+    """Crea los registros (urbanos, inserciones y bloques que falten) de lo pegado."""
+    from ._util import transform_insertions
+    from . import urban
+    bdefs = ctx.doc.meta.get('bloques') or {}
+    missing = {n: v for n, v in (data.get('bloques') or {}).items() if n not in bdefs}
+    if missing:
+        nb = dict(bdefs)
+        nb.update(missing)
+        ctx.doc.set_meta('bloques', nb)
+    for key in ('urbanos', 'inserciones'):
+        src = data.get(key) or {}
+        recs = {new: src[old] for old, new in inst_map.items() if old in src}
+        if not recs:
+            continue
+        cur = dict(ctx.doc.meta.get(key) or {})
+        cur.update(recs)
+        ctx.doc.set_meta(key, cur)
+        pairs = [(n, n) for n in recs]
+        if key == 'urbanos':
+            urban.transform_records(ctx, pairs, M)
+        else:
+            transform_insertions(ctx, pairs, M)
+
+
+def _paste(ctx, data, M):
+    inst_map = {}
+    ents = ctx.add_many(_paste_items(data, M, inst_map))
+    _paste_records(ctx, data, inst_map, M)
+    return ents
+
+
+def _paste_items(data, M, inst_map=None):
     from ._util import new_id as nid
     items = []
-    inst_map = {}
+    inst_map = {} if inst_map is None else inst_map
 
     class T:
         pass
@@ -463,7 +509,7 @@ def PASTECLIP(ctx):
     p = yield GetPoint('Precise punto de inserción', preview=prev)
     if p is None:
         return
-    ents = ctx.add_many(_paste_items(data, G.Affine.translate(p[0] - base[0], p[1] - base[1])))
+    ents = _paste(ctx, data, G.Affine.translate(p[0] - base[0], p[1] - base[1]))
     ctx.engine.set_selection(ents)
 
 
@@ -471,7 +517,7 @@ def PASTECLIP(ctx):
 def PASTEORIG(ctx):
     data = _from_clip(ctx)
     if data and data.get('ents'):
-        ctx.add_many(_paste_items(data, G.Affine.translate(0, 0)))
+        _paste(ctx, data, G.Affine.translate(0, 0))
 
 
 @command('PASTEBLOCK', ['PEGARBLOQUE'], es='PEGARBLOQUE', note='Ctrl+Mayús+V: pega como bloque con nombre automático.')

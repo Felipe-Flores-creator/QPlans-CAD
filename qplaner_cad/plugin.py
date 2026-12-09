@@ -878,6 +878,8 @@ class QPlanerCadPlugin:
             self.message('Dibujo actual: %s' % doc.name)
             if self.active():
                 self._apply_canvas_color()
+        # el aviso AISLADO es de cada dibujo: no debe quedar encendido al pasar a otro
+        self.set_isolation_flag(bool(doc is not None and (doc.isolated is not None or doc.hidden)))
         self.refresh_ui()
 
     def save_document(self, doc):

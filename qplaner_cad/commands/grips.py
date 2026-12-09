@@ -139,11 +139,7 @@ def _stretch(ctx, ent, kind, idx, p, base):
     if kind == 'm':
         group = ctx.doc.related(ent)
         M = G.Affine.translate(p[0] - base[0], p[1] - base[1])
-        apply_transform(ctx, group, M)
-        ins = dict(ctx.doc.meta.get('inserciones') or {})
-        if ent.a.get('inst') in ins:
-            ins[ent.a['inst']]['p'] = [ins[ent.a['inst']]['p'][0] + p[0] - base[0], ins[ent.a['inst']]['p'][1] + p[1] - base[1]]
-            ctx.doc.set_meta('inserciones', ins)
+        apply_transform(ctx, group, M)      # también actualiza el registro de la inserción
         return
     if kind == 't':
         from .dims import rebuild

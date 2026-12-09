@@ -54,6 +54,7 @@ def apply_transform(ctx, ents, M, copy=False):
         pairs = [(o, n) for o, n in inst_map.items() if o in urb]
         if pairs:
             urban.transform_records(ctx, pairs, M)   # la copia también es paramétrica
+        transform_insertions(ctx, list(inst_map.items()), M)
         return out
     for e in ents:
         g, ch = E.transform_entity(e, M, mirr)
@@ -61,7 +62,35 @@ def apply_transform(ctx, ents, M, copy=False):
     insts = {e.a.get('inst') for e in ents if e.a.get('inst') in urb}
     if insts:
         urban.transform_records(ctx, [(i, i) for i in insts], M)   # el eje y las medidas siguen al objeto
+    moved = {e.a.get('inst') for e in ents if e.a.get('inst')}
+    transform_insertions(ctx, [(i, i) for i in moved], M)
     return ents
+
+
+def transform_insertions(ctx, pairs, M):
+    """El registro de una inserción de bloque (punto, giro, escala) sigue al bloque al desplazarlo, girarlo,
+    escalarlo, reflejarlo o copiarlo. Sin esto, al redefinir el bloque (BEDIT, ATTSYNC, escala de un símbolo)
+    la inserción volvía a su posición original, y las copias quedaban sin registro (ni BEDIT ni CONTAR las veían)."""
+    allins = ctx.doc.meta.get('inserciones') or {}
+    pairs = [(o, n) for o, n in pairs if o in allins]
+    if not pairs:
+        return
+    allins = dict(allins)
+    k = M.scale
+    for old, new in pairs:
+        ins = dict(allins[old])
+        ins['p'] = list(M.apply(tuple(ins['p'][:2])))
+        rot = float(ins.get('rot', 0.0) or 0.0)
+        sx, sy = float(ins.get('sx', 1.0) or 1.0), float(ins.get('sy', 1.0) or 1.0)
+        if M.mirrored:
+            # M = R(θ)·F  =>  M·R(rot)·S(sx, sy) = R(θ - rot)·S(sx, -sy)
+            ins['rot'] = M.rotation - rot
+            ins['sx'], ins['sy'] = sx * k, -sy * k
+        else:
+            ins['rot'] = rot + M.rotation
+            ins['sx'], ins['sy'] = sx * k, sy * k
+        allins[new] = ins
+    ctx.doc.set_meta('inserciones', allins)
 
 
 def new_id():

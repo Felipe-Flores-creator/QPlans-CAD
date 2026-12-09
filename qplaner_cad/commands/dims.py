@@ -191,11 +191,12 @@ def build_dim(ctx, data, inst=None):
         items.append(('DIM', E.geom_from_points(box + [box[0]]), dict(common)))
     ctx.add_many(items)
     ctx.engine.last_dim = data
+    ctx.engine.last_dim_ref = (ctx.doc, inst)     # para comprobar que sigue existiendo (y en este dibujo)
     return inst
 
 
 def dim_parts(ctx, inst):
-    return [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst]
+    return [e for e in ctx.doc.by_attr('inst', inst)]
 
 
 def dim_data(ctx, ent):
@@ -482,29 +483,52 @@ def DIMORDINATE(ctx):
     build_dim(ctx, {'tipo': 'ord', 'p': list(p), 'q': list(q), 'axis': axis, 'o': list(ctx.ucs.origin)})
 
 
-def _chain(ctx, baseline):
+def _last_linear_dim(ctx):
+    """Última cota lineal creada, solo si todavía existe en el dibujo actual (pudo borrarse, deshacerse o ser
+    de otro dibujo: antes se continuaba desde ella igual)."""
     last = getattr(ctx.engine, 'last_dim', None)
-    if not last or last.get('tipo') not in ('lin', 'ali'):
-        r = yield from ctx.entity('Designe cota lineal de referencia', filt=_is_dim)
-        if not r:
-            return
-        _, last = dim_data(ctx, r[0])
-        if not last or last.get('tipo') not in ('lin', 'ali'):
-            ctx.msg('La cota de referencia debe ser lineal o alineada.')
+    ref = getattr(ctx.engine, 'last_dim_ref', None)
+    if not last or last.get('tipo') not in ('lin', 'ali') or not ref or ref[0] is not ctx.doc:
+        return None
+    return last if ctx.doc.by_attr('inst', ref[1]) else None
+
+
+def _pick_linear_dim(ctx, prompt):
+    r = yield from ctx.entity(prompt, filt=_is_dim)
+    if not r:
+        return None
+    _, data = dim_data(ctx, r[0])
+    if not data or data.get('tipo') not in ('lin', 'ali'):
+        ctx.msg('La cota de referencia debe ser lineal o alineada.')
+        return None
+    return data
+
+
+def _chain(ctx, baseline):
+    last = _last_linear_dim(ctx)
+    if last is None:
+        last = yield from _pick_linear_dim(ctx, 'Designe cota lineal de referencia')
+        if last is None:
             return
     d = dvars(ctx)
     base = dict(last)
+    made = []          # (inst, base anterior): para la opción Deshacer
     while True:
         p = yield GetPoint('Precise origen de la segunda línea de referencia', options=['Seleccionar', 'Deshacer'],
                            allow_none=True)
         if p is None:
             return
         if is_kw(p, 'SELECCIONAR'):
-            r = yield from ctx.entity('Designe cota de referencia', filt=_is_dim)
-            if r:
-                _, base = dim_data(ctx, r[0])
+            picked = yield from _pick_linear_dim(ctx, 'Designe cota de referencia')
+            if picked is not None:
+                base = picked
             continue
         if is_kw(p, 'DESHACER'):
+            if made:
+                inst, base = made.pop()
+                ctx.delete(dim_parts(ctx, inst))
+            else:
+                ctx.msg('No hay cotas que deshacer en este comando.')
             continue
         ang = base.get('ang', 0.0) if base['tipo'] == 'lin' else G.angle_of(tuple(base['p1']), tuple(base['p2']))
         n = G.perp((math.cos(ang), math.sin(ang)))
@@ -516,11 +540,8 @@ def _chain(ctx, baseline):
             nd = {'tipo': 'lin', 'ang': ang, 'p1': base['p1'], 'p2': list(p), 'pd': list(newpd)}
         else:
             nd = {'tipo': 'lin', 'ang': ang, 'p1': base['p2'], 'p2': list(p), 'pd': list(pd)}
-        build_dim(ctx, nd)
-        if not baseline:
-            base = nd
-        else:
-            base = dict(nd)
+        made.append((build_dim(ctx, nd), base))
+        base = dict(nd)
 
 
 @command('DIMBASELINE', ['DBA', 'ACOLINEABASE'], es='ACOLINEABASE')
@@ -599,6 +620,9 @@ def QDIM(ctx):
     for e in ents:
         for s in E.entity_segs(e):
             pts += [G.seg_start(s), G.seg_end(s)]
+    if len(pts) < 2:
+        ctx.msg('Los objetos designados no tienen extremos que acotar.')
+        return
     mode = 'CONTINUA'
     while True:
         p = yield GetPoint('Precise posición de línea de cota', options=['Continua', 'Línea base', 'Escalonada'])
@@ -629,6 +653,9 @@ def DIMSPACE(ctx):
     if not r:
         return
     _, base = dim_data(ctx, r[0])
+    if not base or base.get('tipo') not in ('lin', 'ali'):
+        ctx.msg('La cota base debe ser lineal o alineada.')
+        return
     others = yield from ctx.select('Designe cotas que desea espaciar', filt=_is_dim, pickfirst=False)
     v = yield GetDist('Indique valor o', options=['Auto'], default='Auto')
     step = dvars(ctx)['txt'] * 2 if (is_kw(v, 'AUTO') or v == 'Auto') else v
@@ -639,10 +666,17 @@ def DIMSPACE(ctx):
     ang = base.get('ang', 0.0) if base['tipo'] == 'lin' else G.angle_of(tuple(base['p1']), tuple(base['p2']))
     n = G.perp((math.cos(ang), math.sin(ang)))
     side = 1 if G.dot(G.sub(tuple(base['pd']), tuple(base['p1'])), n) >= 0 else -1
-    for i, inst in enumerate(insts):
-        ent = [e for e in dim_parts(ctx, inst) if e.kind == 'DIMTEXT'][0]
-        newpd = G.add(tuple(base['pd']), G.mul(n, side * step * (i + 1)))
-        rebuild(ctx, ent, pd=list(newpd), tp=None)
+    moved = 0
+    for inst in insts:
+        parts = dim_parts(ctx, inst)
+        _, data = dim_data(ctx, parts[0]) if parts else (None, None)
+        if not data or data.get('tipo') not in ('lin', 'ali'):
+            continue        # solo cotas lineales y alineadas (las angulares quedarían lejos de su vértice)
+        moved += 1          # se cuenta aparte: una cota omitida no deja un hueco en la serie
+        newpd = G.add(tuple(base['pd']), G.mul(n, side * step * moved))
+        rebuild(ctx, parts[0], pd=list(newpd), tp=None)
+    if moved < len(insts):
+        ctx.msg('%d cota(s) no lineales omitidas.' % (len(insts) - moved))
 
 
 @command('DIMBREAK', ['INTERRUPCIONCOTA'], status=INFO, es='INTERRUPCIÓNCOTA',
@@ -669,7 +703,8 @@ def DIMINSPECT(ctx):
             continue
         done.add(e.a['inst'])
         _, data = dim_data(ctx, e)
-        rebuild(ctx, e, inspect=not data.get('inspect'))
+        if data:
+            rebuild(ctx, e, inspect=not data.get('inspect'))
 
 
 @command('TOLERANCE', ['TOL', 'TOLERANCIA'], status=PARTIAL, es='TOLERANCIA',
@@ -775,7 +810,7 @@ def DIMTEDIT(ctx):
         return rebuild(ctx, r[0], trot=math.degrees(a))
     if is_kw(p, 'IZQUIERDA', 'DERECHA'):
         _, data = dim_data(ctx, r[0])
-        if data.get('tipo') in ('lin', 'ali'):
+        if data and data.get('tipo') in ('lin', 'ali'):
             t = 0.2 if str(p) == 'IZQUIERDA' else 0.8
             ang = data.get('ang', 0.0) if data['tipo'] == 'lin' else G.angle_of(tuple(data['p1']), tuple(data['p2']))
             n = G.perp((math.cos(ang), math.sin(ang)))
@@ -796,7 +831,7 @@ def DIMREASSOCIATE(ctx):
     if not r:
         return
     _, data = dim_data(ctx, r[0])
-    if data.get('tipo') not in ('lin', 'ali'):
+    if not data or data.get('tipo') not in ('lin', 'ali'):
         ctx.msg('Solo cotas lineales y alineadas.')
         return
     p1 = yield GetPoint('Precise origen de la primera línea de referencia')

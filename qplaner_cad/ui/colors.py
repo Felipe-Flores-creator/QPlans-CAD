@@ -76,4 +76,7 @@ class ColorDialog(QDialog):
 
 def pick_color(parent, current='PorCapa'):
     d = ColorDialog(parent, current)
-    return d.value if accepted(exec_dialog(d)) else None
+    try:
+        return d.value if accepted(exec_dialog(d)) else None
+    finally:
+        d.deleteLater()       # 255 botones de muestra por cada apertura quedaban vivos en la ventana de QGIS

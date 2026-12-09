@@ -78,9 +78,8 @@ class LayerManager(_Dock):
             return
         cur = doc.current_layer
         f = self.filter.text().lower()
-        counts = {}
-        for e in doc.entities(visible_only=False):
-            counts[e.a.get('capa')] = counts.get(e.a.get('capa'), 0) + 1
+        # solo el campo "capa", sin geometrías: antes se leía el dibujo entero tras cada comando
+        counts = doc.layer_counts()
         for l in doc.cad_layers():
             if f and f not in l['nombre'].lower():
                 continue
@@ -110,9 +109,8 @@ class LayerManager(_Dock):
 
     def _upd(self, name, **ch):
         doc = self.engine.doc
-        doc.begin('CAPA')
-        doc.update_layer(name, **ch)
-        doc.end()
+        with doc.transaction('CAPA'):
+            doc.update_layer(name, **ch)
         doc.refresh()
         self.refresh()
         self.plugin.refresh_ui()
@@ -181,13 +179,12 @@ class LayerManager(_Dock):
                 self.plugin.message('No se puede cambiar el nombre (ya existe o es la capa 0).')
                 self.refresh()
                 return
-            doc.begin('RENOMBRAR CAPA')
-            doc.update_layer(name, nombre=new)
-            for e in doc.entities(expr='"capa" = %s' % _q(name), visible_only=False):
-                doc.update(e, None, capa=new)
-            if doc.current_layer == name or doc.meta.get('capa_actual') == name:
-                doc.set_meta('capa_actual', new)
-            doc.end()
+            with doc.transaction('RENOMBRAR CAPA'):
+                doc.update_layer(name, nombre=new)
+                for e in list(doc.entities(expr='"capa" = %s' % _q(name), visible_only=False)):
+                    doc.update(e, None, capa=new)
+                if doc.current_layer == name or doc.meta.get('capa_actual') == name:
+                    doc.set_meta('capa_actual', new)
             doc.refresh()
             self.refresh()
             self.plugin.refresh_ui()
@@ -201,9 +198,8 @@ class LayerManager(_Dock):
         i = 1
         while doc.cad_layer('Capa%d' % i):
             i += 1
-        doc.begin('CAPA NUEVA')
-        doc.ensure_layer('Capa%d' % i)
-        doc.end()
+        with doc.transaction('CAPA NUEVA'):
+            doc.ensure_layer('Capa%d' % i)
         doc.dirty_style = True
         doc.refresh()
         self.refresh()
@@ -216,16 +212,15 @@ class LayerManager(_Dock):
         doc = self.engine.doc
         names = [n for n in self._selected() if n]
         caps = copy.deepcopy(doc.cad_layers())
-        used = {e.a.get('capa') for e in doc.entities(visible_only=False)}
+        used = set(doc.layer_counts())
         blocked = [n for n in names if n == '0' or n == doc.current_layer or n in used]
         if blocked:
             self.plugin.message('No se suprimen: %s (capa 0, actual o con objetos; use LAYDEL para borrar con objetos).'
                                 % ', '.join(blocked))
         names = [n for n in names if n not in blocked]
         if names:
-            doc.begin('SUPRIMIR CAPA')
-            doc.set_meta('capas', [l for l in caps if l['nombre'] not in names])
-            doc.end()
+            with doc.transaction('SUPRIMIR CAPA'):
+                doc.set_meta('capas', [l for l in caps if l['nombre'] not in names])
             self.refresh()
             self.plugin.refresh_ui()
 
@@ -242,12 +237,11 @@ class LayerManager(_Dock):
             return
         doc = self.engine.doc
         caps = copy.deepcopy(doc.cad_layers())
-        doc.begin('LAYISO')
-        doc.set_meta('layiso_prev', copy.deepcopy(caps))
-        for l in caps:
-            l['activada'] = l['nombre'] in names
-        doc.set_meta('capas', caps)
-        doc.end()
+        with doc.transaction('LAYISO'):
+            doc.set_meta('layiso_prev', copy.deepcopy(caps))
+            for l in caps:
+                l['activada'] = l['nombre'] in names
+            doc.set_meta('capas', caps)
         doc.dirty_style = True
         doc.refresh()
         self.refresh()
@@ -258,9 +252,8 @@ class LayerManager(_Dock):
         for l in caps:
             l['activada'] = True
             l['inutilizada'] = False
-        doc.begin('LAYON')
-        doc.set_meta('capas', caps)
-        doc.end()
+        with doc.transaction('LAYON'):
+            doc.set_meta('capas', caps)
         doc.dirty_style = True
         doc.refresh()
         self.refresh()

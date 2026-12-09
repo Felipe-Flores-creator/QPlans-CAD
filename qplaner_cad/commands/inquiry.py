@@ -253,6 +253,9 @@ def MEASUREGEOM(ctx):
         if r:
             e = r[0]
             g = poly_from_closed(e) if e.key == 'lin' else e.geom
+            if g is None or g.isEmpty():
+                ctx.msg('El objeto no es cerrado: no tiene volumen.')
+                return
             h = e.a.get('altura_3d') or 0
             if not h:
                 h = yield GetDist('Precise altura', default=1.0)
@@ -438,12 +441,12 @@ def COMPARE(ctx):
     if not path:
         return
     from ..core.document import CadDocument
-    other = CadDocument.open(path)
 
     def sig(e):
         return (e.kind, e.geom.asWkt(6), e.a.get('texto'), e.a['capa'])
     mine = {sig(e): e for e in ctx.doc.entities(visible_only=False)}
-    theirs = {sig(e): e for e in other.entities(visible_only=False)}
+    with CadDocument.reading(path) as other:
+        theirs = {sig(e): e for e in other.entities(visible_only=False)}
     added = [e for k, e in mine.items() if k not in theirs]
     removed = [e for k, e in theirs.items() if k not in mine]
     ctx.msg('Comparación con %s:' % path)

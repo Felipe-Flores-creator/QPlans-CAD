@@ -334,8 +334,13 @@ class CommandEngine(QObject):
         return U.parse_length(text, IP.parse_number, names, self.doc)
 
     def set_doc(self, doc):
-        if self.gen:
-            self.cancel()
+        if self.gen is not None:
+            if inspect.getgeneratorstate(self.gen) == inspect.GEN_RUNNING:
+                # un comando (DIBUJOS, ABRE...) cambia de dibujo mientras se ejecuta: no se puede cerrar un
+                # generador en marcha; se cierra la transacción en el dibujo anterior y el comando sigue
+                self._close_tx()
+            else:
+                self.cancel()
         self.doc = doc
         self.selection = []
         self.highlight = []
@@ -355,6 +360,21 @@ class CommandEngine(QObject):
         self.selection = []
         self.selectionChanged.emit()
         return [e for e in ents if e]
+
+    def _revalidate_selection(self):
+        """Relee del dibujo los objetos designados; quita los que ya no existen."""
+        if not self.selection:
+            return
+        if self.doc is None:
+            self.selection = []
+            self.selectionChanged.emit()
+            return
+        try:
+            fresh = self.doc.get_many(self.selection)
+        except Exception:
+            fresh = []
+        self.selection = fresh
+        self.selectionChanged.emit()
 
     def set_selection(self, ents):
         self.selection = list(ents)
@@ -413,9 +433,10 @@ class CommandEngine(QObject):
         self._painted_ops = 0
         self.commandStarted.emit(name)
         # la transacción se abre antes de llamar: así los comandos sin preguntas también se deshacen
-        self._tx_open = bool(self.doc and cdef.undo)
-        if self._tx_open:
-            self.doc.begin(name)
+        # se recuerda en qué dibujo se abrió: si el comando cambia de dibujo, se cierra en ese mismo
+        self._tx_doc = self.doc if (self.doc is not None and cdef.undo) else None
+        if self._tx_doc is not None:
+            self._tx_doc.begin(name)
         try:
             res = cdef.func(ctx)
         except CommandError as e:
@@ -473,6 +494,18 @@ class CommandEngine(QObject):
         last = tb.strip().splitlines()[-1]
         self.message.emit('Error en %s: %s (detalle en el registro de mensajes de QGIS)' % (self.cmd_name, last))
 
+    def _close_tx(self):
+        """Cierra la transacción de deshacer del comando en el dibujo donde se abrió. True si había una."""
+        tx_doc = getattr(self, '_tx_doc', None)
+        self._tx_doc = None
+        if tx_doc is None:
+            return False
+        try:
+            tx_doc.end()
+        except Exception:
+            self._error()
+        return True
+
     def _finish(self):
         name = self.cmd_name
         self.gen = None
@@ -482,14 +515,14 @@ class CommandEngine(QObject):
         self.snap_override = None
         self._from_state = None
         self._m2p = None
+        self._dist_first = None
         self.highlight = []
+        if not self._close_tx() and self.doc is not None:
+            self.doc.refresh()
+        # la selección guarda copias de los objetos: tras deshacer, mover o borrar quedarían
+        # pinzamientos y contornos "pegados" en la posición vieja; se releen del dibujo
+        self._revalidate_selection()
         self.highlightChanged.emit()
-        if self.doc is not None:
-            if getattr(self, '_tx_open', False):
-                self.doc.end()
-                self._tx_open = False
-            else:
-                self.doc.refresh()
         self.requestChanged.emit(None)
         self.promptChanged.emit('Comando:')
         self.commandEnded.emit(name or '')

@@ -658,9 +658,8 @@ def _trim_extend(ctx, mode):
                 else:
                     edges = None
             elif k == 'DESHACER':
-                ctx.doc.end()
-                ctx.doc.undo()
-                ctx.doc.begin(ctx.name)
+                if not ctx.doc.undo_in_command(ctx.name):
+                    ctx.msg('Nada que deshacer en este comando.')
             elif k == 'BORDE':
                 pts = []
                 while True:
@@ -874,9 +873,8 @@ def _fillet_chamfer(ctx, op):
             elif k == 'MÚLTIPLE':
                 multiple = True
             elif k == 'DESHACER':
-                ctx.doc.end()
-                ctx.doc.undo()
-                ctx.doc.begin(ctx.name)
+                if not ctx.doc.undo_in_command(ctx.name):
+                    ctx.msg('Nada que deshacer en este comando.')
             elif k == 'POLILÍNEA':
                 pr = yield from ctx.entity('Designe polilínea 2D', keys=('lin',), filt=lambda e: e.kind in ('PLINE', 'MLINE'),
                                            axis=True)
@@ -1143,9 +1141,8 @@ def OFFSET(ctx):
         if r is None or is_kw(r, 'SALIR'):
             return
         if is_kw(r, 'DESHACER'):
-            ctx.doc.end()
-            ctx.doc.undo()
-            ctx.doc.begin(ctx.name)
+            if not ctx.doc.undo_in_command(ctx.name):
+                ctx.msg('Nada que deshacer en este comando.')
             continue
         ent = r[0]
         if through:
@@ -1367,7 +1364,7 @@ def ARRAYEDIT(ctx):
         return
     inst = r[0].a['inst']
     meta = (ctx.doc.meta.get('matrices') or {})[inst]
-    members = [e for e in ctx.doc.entities(visible_only=False) if e.a.get('inst') == inst]
+    members = [e for e in ctx.doc.by_attr('inst', inst)]
     src = [e for e in members if e.uid in meta['src']]
     copies = [e for e in members if e.uid not in meta['src']]
     if meta['tipo'] == 'rect':
@@ -1800,9 +1797,8 @@ def PEDIT(ctx):
                 ctx.msg('El patrón de tipo de línea se dibuja siempre de forma continua a lo largo de la polilínea.')
                 break
             elif k == 'DESHACER':
-                ctx.doc.end()
-                ctx.doc.undo()
-                ctx.doc.begin(ctx.name)
+                if not ctx.doc.undo_in_command(ctx.name):
+                    ctx.msg('Nada que deshacer en este comando.')
                 break
 
 

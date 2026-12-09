@@ -165,6 +165,12 @@ HOWTO = {
     'BREAK': ('Corta un objeto en dos quitando un trozo entre dos puntos.',
               ['Haga clic sobre el objeto (ese es el primer punto de corte).', 'Haga clic en el segundo punto de corte.'],
               'Escriba P para indicar otro primer punto distinto del clic de selección.'),
+    'JUSTCUT': ('Traza una línea de corte: cada objeto que atraviesa queda en dos objetos con su medida exacta '
+                '(una casa cortada por la mitad queda como dos casas).',
+                ['Haga clic en un punto a un lado del objeto.', 'Haga clic en un punto al otro lado: el objeto queda partido.',
+                 'Siga trazando cortes o pulse Intro para terminar.'],
+                'Con un corte paralelo a un lado, una casa o edificio queda como dos casas paramétricas; '
+                'muros, veredas y calles quedan como dos elementos con las mismas medidas.'),
     'BREAKATPOINT': ('Parte un objeto en dos en un punto, sin quitar nada.',
                      ['Haga clic sobre el objeto.', 'Haga clic en el punto donde partirlo.'], ''),
     'LENGTHEN': ('Cambia la longitud de líneas y arcos.',

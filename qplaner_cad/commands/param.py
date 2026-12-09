@@ -28,6 +28,7 @@ def pick_seg(ent, p):
 
 def set_line(ctx, ent, idx, p0, p1):
     """Cambia los extremos del segmento recto idx de una línea o polilínea."""
+    _check_free(ent)
     if ent.kind == 'LINE':
         ctx.update(ent, E.geom_from_points([p0, p1]))
         return
@@ -44,7 +45,16 @@ def set_line(ctx, ent, idx, p0, p1):
     raise CommandError('Solo líneas y segmentos de polilínea.')
 
 
+def _check_free(ent):
+    # RGFIJA marcaba el objeto como fijo pero ninguna restricción lo comprobaba
+    if ent.d.get('fijo'):
+        raise CommandError('El objeto está fijado con RGFIJA: suprima esa restricción (SUPRESTRICCIÓN) para cambiarlo.')
+
+
 def set_circle(ctx, ent, c=None, r=None):
+    _check_free(ent)
+    if r is not None and r <= 0:
+        raise CommandError('El radio debe ser mayor que cero.')
     d = dict(ent.d)
     if c is not None:
         d['c'] = list(c)
@@ -195,6 +205,9 @@ def GCSYMMETRIC(ctx):
     ax = yield from _line_pick(ctx, 'Designe línea de simetría')
     if not (r1 and r2 and ax):
         return
+    ensure(r1[0].kind == r2[0].kind and r1[0].uid != r2[0].uid,
+           'Los dos objetos deben ser distintos y del mismo tipo.')
+    _check_free(r2[0])
     M = G.Affine.mirror(ax[2][1], ax[2][2])
     g, ch = E.transform_entity(r1[0], M)
     ctx.update(r2[0], g, **ch)
@@ -296,10 +309,19 @@ def apply_param(ctx, name, value):
         ref = ctx.doc.get('lin', p.get('ref', ''))
         if ref is None:
             return
-        rs = E.entity_segs(ref)[p.get('refseg', 0)]
+        rsegs = E.entity_segs(ref)
+        if p.get('refseg', 0) >= len(rsegs):
+            return
+        rs = rsegs[p.get('refseg', 0)]
         base = G.angle_of(rs[1], rs[2])
-        q = G.polar(a, base + math.radians(value) * p.get('sg', 1), G.dist(a, b))
-        set_line(ctx, ent, i, a, q)
+        if p.get('fin'):        # el giro es alrededor del extremo final del segmento
+            q = G.polar(b, base + math.radians(value) * p.get('sg', 1), G.dist(a, b))
+            set_line(ctx, ent, i, q, b)
+        else:
+            q = G.polar(a, base + math.radians(value) * p.get('sg', 1), G.dist(a, b))
+            set_line(ctx, ent, i, a, q)
+        return
+    if value <= 0:
         return
     if t == 'hor':
         q = (a[0] + math.copysign(value, b[0] - a[0] or 1), b[1])
@@ -308,6 +330,14 @@ def apply_param(ctx, name, value):
     else:
         q = G.polar(a, G.angle_of(a, b), value)
     set_line(ctx, ent, i, a, q)
+
+
+def _eval_value(ctx, v):
+    from ..engine.inputparse import safe_eval
+    try:
+        return float(safe_eval(v, evaluate_all(ctx.doc)))
+    except Exception:
+        raise CommandError('Expresión no válida.')
 
 
 def _store(ctx, name, data):
@@ -321,15 +351,13 @@ def _dc_line(ctx, tipo, prefix):
     if not r:
         return
     ent, i, s, pk = r
+    _check_free(ent)        # antes de preguntar y guardar: si no, la restricción quedaba guardada igual
     cur = {'hor': abs(s[2][0] - s[1][0]), 'ver': abs(s[2][1] - s[1][1])}.get(tipo, G.dist(s[1], s[2]))
     name = _new_name(ctx.doc, prefix)
     v = yield GetString('Cota = %s=%s. Indique valor o expresión (puede usar otros parámetros)' % (name, ctx.fmt(cur)),
                         default=ctx.fmt(cur))
-    from ..engine.inputparse import safe_eval
-    try:
-        val = float(safe_eval(v, evaluate_all(ctx.doc)))
-    except Exception:
-        raise CommandError('Expresión no válida.')
+    val = _eval_value(ctx, v)
+    ensure(val > 0, 'El valor debe ser mayor que cero.')
     _store(ctx, name, {'expr': v, 'valor': val, 'uid': ent.uid, 'seg': i, 'tipo': tipo})
     apply_param(ctx, name, val)
     ctx.msg('Restricción %s = %s' % (name, ctx.fmt(val)))
@@ -360,11 +388,12 @@ def _dc_circle(ctx, tipo):
     r = yield from ctx.entity('Designe arco o círculo', keys=('lin',), filt=lambda e: e.kind in ('CIRCLE', 'ARC'))
     if not r:
         return
+    _check_free(r[0])
     cur = r[0].d['r'] * (2 if tipo == 'dia' else 1)
     name = _new_name(ctx.doc, 'rad' if tipo == 'rad' else 'dia')
     v = yield GetString('Cota = %s=%s. Indique valor o expresión' % (name, ctx.fmt(cur)), default=ctx.fmt(cur))
-    from ..engine.inputparse import safe_eval
-    val = float(safe_eval(v, evaluate_all(ctx.doc)))
+    val = _eval_value(ctx, v)
+    ensure(val > 0, 'El valor debe ser mayor que cero.')
     _store(ctx, name, {'expr': v, 'valor': val, 'uid': r[0].uid, 'tipo': tipo})
     apply_param(ctx, name, val)
 
@@ -387,19 +416,20 @@ def DCANGULAR(ctx):
     if not (a and b):
         return
     ent, i, s, pk = b
-    if G.dist(s[2], a[2][1]) + G.dist(s[2], a[2][2]) < G.dist(s[1], a[2][1]) + G.dist(s[1], a[2][2]):
-        set_line(ctx, ent, i, s[2], s[1])
-        s = ('L', s[2], s[1])
+    _check_free(ent)
+    # se gira alrededor del extremo más cercano a la primera línea. Antes se invertía el segmento en el dibujo,
+    # lo que en una polilínea movía sus vértices y deformaba los tramos vecinos
+    fin = G.dist(s[2], a[2][1]) + G.dist(s[2], a[2][2]) < G.dist(s[1], a[2][1]) + G.dist(s[1], a[2][2])
+    piv, other = (s[2], s[1]) if fin else (s[1], s[2])
     base = G.angle_of(a[2][1], a[2][2])
-    cur = G.norm_ang(G.angle_of(s[1], s[2]) - base)
+    cur = G.norm_ang(G.angle_of(piv, other) - base)
     sg = 1 if cur <= math.pi else -1
     cur_deg = math.degrees(cur if sg > 0 else G.TAU - cur)
     name = _new_name(ctx.doc, 'ang')
     v = yield GetString('Cota = %s=%s. Indique valor (grados) o expresión' % (name, G.fmt(cur_deg, 4)), default=G.fmt(cur_deg, 4))
-    from ..engine.inputparse import safe_eval
-    val = float(safe_eval(v, evaluate_all(ctx.doc)))
+    val = _eval_value(ctx, v)
     _store(ctx, name, {'expr': v, 'valor': val, 'uid': ent.uid, 'seg': i, 'tipo': 'ang', 'ref': a[0].uid,
-                       'refseg': a[1], 'sg': sg})
+                       'refseg': a[1], 'sg': sg, 'fin': fin})
     apply_param(ctx, name, val)
 
 
@@ -445,7 +475,11 @@ def PARAMETERS(ctx):
             vals = evaluate_all(ctx.doc)
             for n2 in params(ctx.doc):
                 if n2 in vals:
-                    apply_param(ctx, n2, vals[n2])
+                    try:
+                        apply_param(ctx, n2, vals[n2])
+                    except CommandError as ex:
+                        # objeto fijado, radio no válido...: se avisa y se siguen aplicando los demás
+                        ctx.msg('%s no se aplicó: %s' % (n2, ex))
         elif k == 'RENOMBRAR':
             old = yield GetString('Nombre actual')
             new = yield GetString('Nombre nuevo')

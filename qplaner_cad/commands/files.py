@@ -233,11 +233,14 @@ def open_any(ctx, path):
     doc = plugin.new_document(target, QgsProject.instance().crs() if QgsProject.instance().crs().isValid()
                               else QgsCoordinateReferenceSystem('EPSG:3857'))
     eng = ctx.engine
-    doc.begin('ABRIR')
     from ..engine.engine import CommandContext
     c2 = CommandContext(eng, 'IMPORT')
-    n = import_dxf(c2, src)
-    doc.end()
+    doc.begin('ABRIR')
+    try:
+        n = import_dxf(c2, src)
+    finally:
+        # si la importación falla, la transacción no puede quedar abierta para siempre en el dibujo nuevo
+        doc.end()
     doc.undo_stack = []
     plugin.zoom_extents()
     ctx.msg('%s convertido a %s: %d objetos.' % (os.path.basename(path), os.path.basename(target), n))
@@ -456,7 +459,7 @@ def AUDIT(ctx):
     names = {l['nombre'] for l in ctx.doc.cad_layers()}
     ins = ctx.doc.meta.get('inserciones') or {}
     live = set()
-    for e in ctx.doc.entities(visible_only=False):
+    for e in list(ctx.doc.entities(visible_only=False)):
         if e.a.get('inst'):
             live.add(e.a['inst'])
         if e.geom is None or e.geom.isEmpty():
@@ -604,17 +607,17 @@ def _style_xref(path, lyrs):
     try:
         from ..core.document import CadDocument
         from ..core import styling
-        other = CadDocument.open(path)
-        styling.apply(other)
         roles = {'QP_Poligonos': 'pol', 'QP_Lineas': 'lin', 'QP_Puntos': 'pto'}
-        for l in lyrs:
-            for t, key in roles.items():
-                if t in l.source():
-                    l.setRenderer(other.layers[key].renderer().clone())
-                    if other.layers[key].labeling():
-                        l.setLabeling(other.layers[key].labeling().clone())
-                        l.setLabelsEnabled(True)
-                    l.setOpacity(0.7)
+        with CadDocument.reading(path) as other:
+            styling.apply(other)
+            for l in lyrs:
+                for t, key in roles.items():
+                    if t in l.source():
+                        l.setRenderer(other.layers[key].renderer().clone())
+                        if other.layers[key].labeling():
+                            l.setLabeling(other.layers[key].labeling().clone())
+                            l.setLabelsEnabled(True)
+                        l.setOpacity(0.7)
     except Exception:
         pass
 
@@ -656,21 +659,26 @@ def XATTACH(ctx):
         ensure(ext in ('.dxf', '.dwg', '.gpkg'), 'Solo se pueden unir dibujos.')
         if ext == '.gpkg':
             from ..core.document import CadDocument
-            other = CadDocument.open(ref['path'])
             items = []
-            for e in other.entities(visible_only=False):
-                a = {kk: v for kk, v in e.a.items() if kk not in ('uid', 'orden')}
-                a['_key'] = e.key
-                items.append((e.kind, e.geom, a))
-            for l in other.cad_layers():
+            with CadDocument.reading(ref['path']) as other:
+                for e in other.entities(visible_only=False):
+                    a = {kk: v for kk, v in e.a.items() if kk not in ('uid', 'orden')}
+                    a['_key'] = e.key
+                    items.append((e.kind, e.geom, a))
+                other_layers = list(other.cad_layers())
+            for l in other_layers:
                 ctx.doc.ensure_layer(l['nombre'], l['color'])
             ctx.doc.begin('UNIR')
-            ctx.add_many(items)
-            ctx.doc.end()
+            try:
+                ctx.add_many(items)
+            finally:
+                ctx.doc.end()
         else:
             ctx.doc.begin('UNIR')
-            import_dxf(ctx, ref['path'] if ext == '.dxf' else convert_dwg(ref['path'], 'DXF'))
-            ctx.doc.end()
+            try:
+                import_dxf(ctx, ref['path'] if ext == '.dxf' else convert_dwg(ref['path'], 'DXF'))
+            finally:
+                ctx.doc.end()
         for lid in ref.get('capas', []):
             if prj.mapLayer(lid):
                 prj.removeMapLayer(lid)
@@ -687,12 +695,14 @@ def ADCENTER(ctx):
     if not path:
         return
     from ..core.document import CadDocument
-    other = CadDocument.open(path)
+    with CadDocument.reading(path) as other:     # se lee todo antes de preguntar: el archivo no queda abierto
+        other_layers = list(other.cad_layers())
+        other_meta = {key: dict(other.meta.get(key) or {}) for key in ('bloques', 'estilos_texto', 'tipos_linea')}
     k = yield GetKeyword('¿Qué desea traer?', options=['Capas', 'Bloques', 'Estilos de texto', 'Tipos de línea', 'Todo'], default='Todo')
     k = str(k)
     n = 0
     if k in ('CAPAS', 'TODO'):
-        for l in other.cad_layers():
+        for l in other_layers:
             if not ctx.doc.cad_layer(l['nombre']):
                 caps = list(ctx.doc.cad_layers()) + [dict(l)]
                 ctx.doc.set_meta('capas', caps)
@@ -700,7 +710,7 @@ def ADCENTER(ctx):
     for key, cond in (('bloques', 'BLOQUES'), ('estilos_texto', 'ESTILOS DE TEXTO'), ('tipos_linea', 'TIPOS DE LÍNEA')):
         if k in (cond, 'TODO'):
             cur = dict(ctx.doc.meta.get(key) or {})
-            for name, v in (other.meta.get(key) or {}).items():
+            for name, v in other_meta[key].items():
                 if name not in cur:
                     cur[name] = v
                     n += 1
@@ -722,11 +732,13 @@ def GEOGRAPHICLOCATION(ctx):
         from ..compat import exec_dialog, accepted
         dlg = QgsProjectionSelectionDialog(ctx.dialog_parent())
         dlg.setCrs(ctx.doc.crs)
-        if accepted(exec_dialog(dlg)):
+        ok, crs = accepted(exec_dialog(dlg)), dlg.crs()
+        dlg.deleteLater()
+        if ok:
             for lyr in ctx.doc.layers.values():
-                lyr.setCrs(dlg.crs())
-            ctx.doc.set_meta('crs', dlg.crs().authid())
-            ctx.msg('SRC asignado (sin reproyectar coordenadas): %s' % dlg.crs().authid())
+                lyr.setCrs(crs)
+            ctx.doc.set_meta('crs', crs.authid())
+            ctx.msg('SRC asignado (sin reproyectar coordenadas): %s' % crs.authid())
 
 
 def add_basemap():

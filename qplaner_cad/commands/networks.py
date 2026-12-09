@@ -71,7 +71,7 @@ def _labels(pts, text, h, layer, closed=False, side=1.0):
     total = U._length(seq)
     if total <= 0:
         return []
-    n = max(1, int(total // 50.0))
+    n = min(max(1, int(total // 50.0)), 200)     # tope: una red de muchos km no genera miles de textos
     out = []
     for i in range(n):
         p, u = U._point_at(seq, total * (i + 0.5) / n)
@@ -88,7 +88,7 @@ def _arrows(pts, size, layer, closed=False, step=20.0):
     total = U._length(seq)
     if total <= 0 or size <= 0:
         return []
-    n = max(1, int(total // step))
+    n = min(max(1, int(total // step)), 500)
     out = []
     for i in range(n):
         tip, u = U._point_at(seq, total * (i + 0.5) / n + size / 2)
