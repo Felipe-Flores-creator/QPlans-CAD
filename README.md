@@ -12,7 +12,7 @@ La interfaz y la ayuda están en español. Los dibujos se guardan como GeoPackag
 
 - **Desde QGIS:** *Complementos > Administrar e instalar complementos*, buscar **QPlans-CAD**.
 - **Con el zip:** descargue `QPlans-CAD.zip` desde
-  [Releases](https://github.com/Felipe-Flores-creator/QPlaner-CAD/releases) y use
+  [Releases](https://github.com/Felipe-Flores-creator/QPlans-CAD/releases) y use
   *Complementos > Administrar e instalar complementos > Instalar a partir de ZIP*.
 - **Desde el código (Windows):**
   `powershell -ExecutionPolicy Bypass -File instalar.ps1` (agregue `-Qgis 3` para QGIS 3).
@@ -33,7 +33,7 @@ La interfaz y la ayuda están en español. Los dibujos se guardan como GeoPackag
 
 ## Errores y sugerencias
 
-En [Issues](https://github.com/Felipe-Flores-creator/QPlaner-CAD/issues).
+En [Issues](https://github.com/Felipe-Flores-creator/QPlans-CAD/issues).
 
 ## Licencia
 
