@@ -1,4 +1,4 @@
-"""Arma QPlaner-CAD.zip listo para subir a plugins.qgis.org.
+"""Arma QPlans-CAD.zip listo para subir a plugins.qgis.org.
 
 Uso:  python empaquetar.py
 Deja fuera las pruebas, las cachés de Python y los archivos ocultos, y revisa
@@ -10,8 +10,8 @@ import sys
 import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PLUGIN = 'qplaner_cad'
-SALIDA = os.path.join(AQUI, 'QPlaner-CAD.zip')
+PLUGIN = 'qplans_cad'
+SALIDA = os.path.join(AQUI, 'QPlans-CAD.zip')
 EXCLUIR_DIRS = {'__pycache__', 'tests', '.git', '.idea', '.vscode', '__MACOSX'}
 EXCLUIR_EXT = ('.pyc', '.pyo', '.bak', '.orig', '.log', '.gpkg-journal')
 OBLIGATORIOS = ('name', 'qgisMinimumVersion', 'description', 'about', 'version',
