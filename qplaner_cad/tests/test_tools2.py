@@ -106,7 +106,7 @@ check(len(reg) == 1 and abs(reg[0].geom.area() - 96) < 1e-6, 'la diferencia mide
 
 # ---- portapapeles: una casa pegada sigue siendo casa
 clear()
-t('CASA', 'R', '0,0', '10,0', '')
+t('CASA', '0,0', '10,0', '')
 inst = next(iter(doc.meta.get('urbanos') or {}))
 eng.set_selection(doc.by_attr('inst', inst))
 t('COPIARPP')
@@ -137,7 +137,7 @@ check(os.path.getmtime(other_path) == mt and os.path.getsize(other_path) == size
 
 # ---- registros huérfanos se limpian al abrir
 clear()
-t('CASA', 'R', '0,0', '10,0', '')
+t('CASA', '0,0', '10,0', '')
 urb = dict(doc.meta.get('urbanos') or {})
 urb['fantasma'] = dict(next(iter(urb.values())))
 doc.set_meta('urbanos', urb, undo=False)

@@ -65,7 +65,7 @@ check('JUSTCUT' in eng.commands and eng.resolve('RECORTEJUSTO') == 'JUSTCUT', 'R
 
 # ---- casa cortada por la mitad, perpendicular a la fachada: dos casas de 5 x 10
 clear()
-t('CASA', 'R', '0,0', '10,0', '')                    # fachada 10 m, fondo 10 m por defecto
+t('CASA', '0,0', '10,0', '')                    # fachada 10 m, fondo 10 m por defecto
 check(len(houses()) == 1, 'una casa dibujada')
 t('RECORTEJUSTO', '5,-2', '5,12', '')
 hs = houses()
@@ -79,7 +79,7 @@ check(len(houses()) == 1, 'deshacer devuelve la casa entera')
 
 # ---- corte paralelo a la fachada: dos casas de 10 x 4 y 10 x 6
 clear()
-t('CASA', 'R', '0,0', '10,0', '')
+t('CASA', '0,0', '10,0', '')
 fondo = houses()[0]['P']['fondo']
 y = 4.0 if fondo > 0 else -4.0
 t('RECORTEJUSTO', '-1,%s' % y, '11,%s' % y, '')
@@ -90,7 +90,7 @@ check(len(hs) == 2 and fs == [4.0, 6.0] and all(abs(width(r) - 10) < 1e-6 for r 
 
 # ---- corte oblicuo: quedan dos casas de planta libre con el área total
 clear()
-t('CASA', 'R', '0,0', '10,0', '')
+t('CASA', '0,0', '10,0', '')
 t('RECORTEJUSTO', '-1,-1', '11,%s' % (11 if fondo > 0 else -11), '')
 urb = list((doc.meta.get('urbanos') or {}).values())
 plans = [r for r in urb if r['tipo'] == 'HOUSE' and r.get('forma') == 'planta']

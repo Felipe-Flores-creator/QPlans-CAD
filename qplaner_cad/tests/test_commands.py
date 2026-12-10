@@ -736,11 +736,11 @@ def move_to_object():
 
     # casas: una algo girada (8°) a la derecha de otra queda paralela y pegada a su muro
     clear()
-    t('CASA', 'R', '0,0', '10,0', '0,10')
+    t('CASA', '0,0', '10,0', '0,10')
     ang = math.radians(8)
     p1 = (16.0, 1.0)
     p2 = (p1[0] + 8 * math.cos(ang), p1[1] + 8 * math.sin(ang))
-    t('CASA', 'R', '%r,%r' % p1, '%r,%r' % p2, '')
+    t('CASA', '%r,%r' % p1, '%r,%r' % p2, '')
     recs = [k for k, r in U.records(doc).items() if r['tipo'] == 'HOUSE']
     check(len(recs) == 2, 'dos casas dibujadas (%d)' % len(recs))
     h1, h2 = (U.entities_of(doc, k) for k in recs)

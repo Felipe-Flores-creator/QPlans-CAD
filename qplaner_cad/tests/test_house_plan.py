@@ -64,7 +64,7 @@ L_SHAPE = ['0,0', '10,0', '10,4', '4,4', '4,10', '0,10']
 
 # ---- casa en L dibujada como polígono (Intro cierra)
 clear()
-t('CASA', *L_SHAPE)
+t('CASA', 'P', *L_SHAPE)
 t('')
 ps = plans()
 check(len(ps) == 1 and len(ps[0][1]['v']) == 6, 'casa en L con 6 vértices (%s)' % [len(r['v']) for _, r in ps])
@@ -79,7 +79,7 @@ check(all(e.a['capa'] == 'URB-EDIFICACION' for e in parts), 'en la capa URB-EDIF
 
 # ---- clic en el primer vértice cierra la planta
 clear()
-t('CASA', '0,0', '8,0', '8,6', '0,6', '0,0')
+t('CASA', 'P', '0,0', '8,0', '8,6', '0,6', '0,0')
 ps = plans()
 check(len(ps) == 1 and len(ps[0][1]['v']) == 4 and eng.gen is None, 'clic en el primer vértice cierra la casa')
 
@@ -90,7 +90,7 @@ check(not doc.count(), 'U deshace la casa (%d objetos)' % doc.count())
 # ---- lados que se cruzan: no se crea
 clear()
 msgs.clear()
-t('CASA', '0,0', '10,10', '10,0', '0,10', '')
+t('CASA', 'P', '0,0', '10,10', '10,0', '0,10', '')
 check(not plans() and not doc.count(), 'una planta con lados cruzados no se crea')
 check(any('no pueden cruzarse' in m for m in msgs), 'y se avisa por qué')
 
@@ -105,7 +105,7 @@ check(not [e for e in doc.entities() if not e.a.get('inst')], 'el contorno origi
 
 # ---- pinzamientos: mover un vértice y agregar uno en un lado
 clear()
-t('CASA', '0,0', '10,0', '10,10', '0,10', '')
+t('CASA', 'P', '0,0', '10,0', '10,10', '0,10', '')
 inst, rec = plans()[0]
 ent = doc.by_attr('inst', inst)[0]
 gr = U.grips(doc, inst, rec)
@@ -125,7 +125,7 @@ doc.end()
 
 # ---- RECORTEJUSTO parte una casa en L en dos casas
 clear()
-t('CASA', *L_SHAPE)
+t('CASA', 'P', *L_SHAPE)
 t('')
 t('RECORTEJUSTO', '2,-1', '2,11', '')
 ps = plans()
@@ -134,7 +134,7 @@ check(len(ps) == 2 and abs(sum(area(r) for _, r in ps) - 64) < 1e-6,
 
 # ---- COPIA: la copia sigue siendo casa de planta libre
 clear()
-t('CASA', *L_SHAPE)
+t('CASA', 'P', *L_SHAPE)
 t('')
 inst = plans()[0][0]
 eng.set_selection(doc.by_attr('inst', inst))
@@ -157,9 +157,44 @@ check(len(pb) == 1 and abs(area(pb[0][1]) - 64) < 1e-9, 'edificio de planta libr
 
 # ---- el modo rectángulo sigue funcionando
 clear()
-t('CASA', 'R', '0,0', '10,0', '')
+t('CASA', '0,0', '10,0', '')
 rects = [r for r in (doc.meta.get('urbanos') or {}).values() if r['tipo'] == 'HOUSE' and not r.get('forma')]
 check(len(rects) == 1 and abs(rects[0]['P']['fondo']) == 10, 'CASA › Rectángulo sigue creando la casa de fachada y fondo')
+
+check(len(rects) == 1 and rects[0]['P'].get('techo') == 'Cuatro aguas', 'por defecto, techo a cuatro aguas como antes')
+
+# ---- diseños de techo: cada uno dibuja algo distinto, sin errores
+from qplaner_cad.commands import urban as U
+seen = {}
+for roof in U.ROOFS:
+    clear()
+    t('CASA', 'T', roof, '0,0', '12,0', '0,8')
+    recs = [r for r in (doc.meta.get('urbanos') or {}).values() if r['tipo'] == 'HOUSE']
+    ents = [e for e in doc.entities(visible_only=False) if e.a.get('inst')]
+    ok = len(recs) == 1 and recs[0]['P']['techo'] == roof and len(ents) >= 2
+    check(ok, 'techo %s: %d objetos' % (roof, len(ents)))
+    seen[roof] = tuple(sorted((round(e.geom.length(), 3), round(e.geom.centroid().asPoint().x(), 3),
+                               round(e.geom.centroid().asPoint().y(), 3)) for e in ents))
+check(len(set(seen.values())) == len(U.ROOFS), 'los %d techos se dibujan distinto' % len(U.ROOFS))
+check(doc.var('URB_HOUSE', {}).get('techo') == U.ROOFS[-1],
+      'la casa siguiente recuerda el último techo elegido')
+
+# ---- cambiar el techo de una casa existente con URBEDIT
+clear()
+t('CASA', 'T', 'Cuatro aguas', '0,0', '10,0', '')
+k = next(iter(doc.meta['urbanos']))
+eng.set_selection([])
+t('URBEDIT')
+eng.input_entity_at((0.0, 5.0))
+t('T', 'Dos aguas', 'S')
+check(doc.meta['urbanos'][k]['P']['techo'] == 'Dos aguas', 'URBEDIT › Techo cambia el diseño')
+t('U')
+check(doc.meta['urbanos'][k]['P']['techo'] == 'Cuatro aguas', 'deshacer vuelve al techo anterior')
+
+# ---- registros antiguos sin 'techo' siguen dibujando cuatro aguas
+cs = [(0, 0), (10, 0), (10, 6), (0, 6)]
+old = U.roof_lines('HOUSE', {'fondo': 6.0}, cs)
+check(len(old) == len(U._hip_roof(cs)), 'casas antiguas sin techo guardado: cuatro aguas')
 
 check(not errors, 'sin errores: %s' % errors)
 plugin.unload()

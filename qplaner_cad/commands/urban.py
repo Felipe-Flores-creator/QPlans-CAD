@@ -53,15 +53,17 @@ TYPES = {
               ('solera', 'Solera', 'dist0'), ('platabanda', 'PLatabanda', 'dist0'), ('vereda', 'Vereda', 'dist0')]),
     'BRIDGE': ('Puente', {'ancho': 8.0, 'baranda': 0.3, 'radio': 0.0},
                [('ancho', 'Ancho', 'dist'), ('radio', 'Radio', 'dist0'), ('baranda', 'Baranda', 'dist0')]),
-    'HOUSE': ('Casa', {'fondo': 10.0}, [('fondo', 'Fondo', 'dist')]),
-    'BUILDING': ('Edificio', {'fondo': 15.0}, [('fondo', 'Fondo', 'dist')]),
+    'HOUSE': ('Casa', {'fondo': 10.0, 'techo': 'Cuatro aguas'}, [('fondo', 'Fondo', 'dist'), ('techo', 'Techo', 'choice')]),
+    'BUILDING': ('Edificio', {'fondo': 15.0, 'techo': 'Plano'}, [('fondo', 'Fondo', 'dist'), ('techo', 'Techo', 'choice')]),
 }
+# diseños de techo de casas y edificios (se ven en planta como en un plano de loteo)
+ROOFS = ['Cuatro aguas', 'Dos aguas', 'Una agua', 'Mansarda', 'Mariposa', 'Plano']
 LINEAR = ['WALL', 'SIDEWALK', 'CURB', 'ROAD', 'BRIDGE']
 LENGTH_KEYS = ['esp', 'ancho', 'pano', 'radio', 'solera', 'platabanda', 'vereda', 'baranda', 'fondo']
 # extensión (redes de agua, electricidad...): otros módulos registran aquí sus tipos
 BUILDERS = {}        # tipo -> función(rec, pts, closed) que devuelve la geometría como build()
 WIDTH_KEYS = {'WALL': 'esp', 'SIDEWALK': 'ancho', 'CURB': 'ancho'}   # tipos con pinzamiento de ancho
-CHOICES = {}         # clave de parámetro -> opciones de una lista (material, tensión...)
+CHOICES = {'techo': ROOFS}   # clave de parámetro -> opciones de una lista (material, tensión, techo...)
 FLOW_TYPES = set()   # tipos con sentido de escurrimiento (se puede invertir)
 SQUARE_TYPES = {'WALL', 'SIDEWALK', 'CURB', 'ROAD'}   # elementos que ofrecen la opción ÁNgulos rectos
 SQUARE_OPT = 'ÁNgulos rectos'
@@ -353,6 +355,102 @@ def _hip_roof(cs):
     return [[r1, r2], [a, r1], [b, r1], [d, r2], [c, r2]]
 
 
+def _lerp(p, q, t):
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+
+def _long_axis(cs):
+    """(m1, m2, ancho): eje medio a lo largo del lado mayor del rectángulo y el ancho (lado menor)."""
+    a, b, c, d = cs
+    la, lb = G.dist(a, b), G.dist(b, c)
+    if la >= lb:
+        return G.mid(a, d), G.mid(b, c), lb, (a, b), (d, c)     # lados largos: a-b y d-c
+    return G.mid(a, b), G.mid(d, c), la, (b, c), (a, d)
+
+
+def _arrow(p, q, size):
+    """Flecha de pendiente de p a q (baja hacia q)."""
+    u = G.norm(G.sub(q, p))
+    n = (-u[1], u[0])
+    back = G.sub(q, G.mul(u, size))
+    return [[p, q], [G.add(back, G.mul(n, size * 0.45)), q, G.sub(back, G.mul(n, size * 0.45))]]
+
+
+def _gable_roof(cs):
+    """Dos aguas: cumbrera a lo largo del lado mayor y flechas de caída hacia los aleros."""
+    m1, m2, w, s1, s2 = _long_axis(cs)
+    if w < 1e-9:
+        return []
+    c = G.mid(m1, m2)
+    sz = min(w * 0.12, 1.0)
+    e1, e2 = G.mid(*s1), G.mid(*s2)
+    return [[m1, m2]] + _arrow(_lerp(c, e1, 0.25), _lerp(c, e1, 0.75), sz) + \
+        _arrow(_lerp(c, e2, 0.25), _lerp(c, e2, 0.75), sz)
+
+
+def _shed_roof(cs):
+    """Una agua: cae desde el fondo hacia la fachada; línea de canal junto a la fachada y flecha."""
+    a, b, c, d = cs
+    if G.dist(a, b) < 1e-9 or G.dist(b, c) < 1e-9:
+        return []
+    depth = G.dist(b, c)
+    off = min(0.4, depth * 0.08)
+    u = G.norm(G.sub(d, a))
+    gut = [G.add(a, G.mul(u, off)), G.add(b, G.mul(u, off))]
+    top, bot = G.mid(d, c), G.mid(a, b)
+    out = [gut]
+    for t in (0.25, 0.5, 0.75):
+        p = _lerp(_lerp(d, c, t), _lerp(a, b, t), 0.2)
+        q = _lerp(_lerp(d, c, t), _lerp(a, b, t), 0.7)
+        out += _arrow(p, q, min(depth * 0.1, 0.9)) if t == 0.5 else [[p, q]]
+    return out
+
+
+def _mansard_roof(cs):
+    """Mansarda: faldones perimetrales empinados y la parte alta (rectángulo interior) casi plana."""
+    a, b, c, d = cs
+    w = min(G.dist(a, b), G.dist(b, c))
+    if w < 1e-9:
+        return []
+    k = min(w * 0.22, 1.5)
+    poly = QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in cs + [cs[0]]]])
+    small = poly.buffer(-k, 1, Qgis.EndCapStyle.Flat, Qgis.JoinStyle.Miter, 5.0)
+    if small is None or small.isEmpty() or small.isMultipart():
+        return _hip_roof(cs)
+    ring = [(q.x(), q.y()) for q in small.asPolygon()[0]][:-1]
+    out = [ring + [ring[0]]]
+    for p in cs:
+        out.append([p, min(ring, key=lambda r: G.dist(r, p))])
+    return out
+
+
+def _butterfly_roof(cs):
+    """Mariposa: dos faldones que caen hacia una limahoya central a lo largo del lado mayor."""
+    m1, m2, w, s1, s2 = _long_axis(cs)
+    if w < 1e-9:
+        return []
+    c = G.mid(m1, m2)
+    sz = min(w * 0.12, 1.0)
+    e1, e2 = G.mid(*s1), G.mid(*s2)
+    return [[m1, m2]] + _arrow(_lerp(e1, c, 0.25), _lerp(e1, c, 0.75), sz) + \
+        _arrow(_lerp(e2, c, 0.25), _lerp(e2, c, 0.75), sz)
+
+
+def roof_lines(tipo, P, cs):
+    t = str(P.get('techo') or ('Cuatro aguas' if tipo == 'HOUSE' else 'Plano')).upper()
+    if t.startswith('DOS'):
+        return _gable_roof(cs)
+    if t.startswith('UNA'):
+        return _shed_roof(cs)
+    if t.startswith('MANS'):
+        return _mansard_roof(cs)
+    if t.startswith('MARI'):
+        return _butterfly_roof(cs)
+    if t.startswith('PLA'):
+        return _flat_roof(cs)
+    return _hip_roof(cs)
+
+
 def _flat_roof(cs):
     poly = QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in cs + [cs[0]]]])
     small = poly.buffer(-0.3, 1, Qgis.EndCapStyle.Flat, Qgis.JoinStyle.Miter, 5.0)
@@ -380,7 +478,7 @@ def plan_polygon(rec):
     return QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in cs + [cs[0]]]])
 
 
-def _plan_house(tipo, cs):
+def _plan_house(tipo, cs, P=None):
     """Planta libre con el aspecto de edificación de un plano urbano: relleno suave, achurado diagonal
     alineado con el lado más largo y contorno marcado (edificio: además el antepecho del techo plano)."""
     lay = 'URB-EDIFICACION'
@@ -391,7 +489,7 @@ def _plan_house(tipo, cs):
     out = [(lay, 'fill', poly, {'patron': 'SOLID', 'transparencia': 80}),
            (lay, 'fill', QgsGeometry(poly), {'patron': 'ANSI31', 'escala_pat': 0.25, 'angulo_pat': ang}),
            (lay, 'ring', cs, {'grosor': 0.5})]
-    if tipo == 'BUILDING':
+    if tipo == 'BUILDING' or str(P.get('techo', '')).upper().startswith('PLA'):
         small = poly.buffer(-0.3, 1, Qgis.EndCapStyle.Flat, Qgis.JoinStyle.Miter, 5.0)
         if small is not None and not small.isEmpty() and not small.isMultipart():
             out.append((lay, 'line', [(q.x(), q.y()) for q in small.asPolygon()[0]], {}))
@@ -415,9 +513,9 @@ def build(rec):
     if tipo in ('HOUSE', 'BUILDING'):
         cs = house_corners(rec)
         if is_plan(rec):
-            return _plan_house(tipo, cs) if len(cs) >= 3 else [('URB-EDIFICACION', 'line', cs, {})]
+            return _plan_house(tipo, cs, P) if len(cs) >= 3 else [('URB-EDIFICACION', 'line', cs, {})]
         out.append(('URB-EDIFICACION', 'ring', cs, {}))
-        for l in (_hip_roof(cs) if tipo == 'HOUSE' else _flat_roof(cs)):
+        for l in roof_lines(tipo, P, cs):
             out.append(('URB-EDIFICACION', 'line', l, {}))
         return out
     pts = axis_points(rec)
@@ -1176,16 +1274,22 @@ def BRIDGE(ctx):
 
 # ------------------------------------------------------------------ CASA / EDIFICIO
 def draw_footprint(ctx, tipo):
-    """Casa o edificio. Casa: por defecto se dibuja su planta como un polígono (cualquier forma);
-    opciones Rectángulo (fachada y fondo) y Objeto (convertir un contorno cerrado)."""
+    """Casa o edificio: dos esquinas de la fachada y el fondo, con el techo elegido (Cuatro aguas, Dos aguas,
+    Una agua, Mansarda, Mariposa, Plano). Opciones Polígono (planta libre) y Objeto (convertir un contorno)."""
     P = current_params(ctx, tipo)
     what = TYPES[tipo][0].lower()
-    shape = 'planta' if tipo == 'HOUSE' else 'rect'
+    shape = 'rect'
     while True:
+        ctx.msg('%s: techo %s, fondo %s.' % (TYPES[tipo][0], P.get('techo'), ctx.fmt_len(abs(P['fondo']))))
         if shape == 'planta':
-            p1 = yield GetPoint('Precise primer vértice de la %s' % what, options=['Rectángulo', 'Objeto'])
+            p1 = yield GetPoint('Precise primer vértice de la %s' % what, options=['Rectángulo', 'Objeto', 'Techo'])
         else:
-            p1 = yield GetPoint('Precise primera esquina de la fachada (%s)' % what, options=['Polígono', 'Objeto'])
+            p1 = yield GetPoint('Precise primera esquina de la fachada (%s)' % what,
+                                options=['Polígono', 'Objeto', 'Techo'])
+        if is_kw(p1, 'TECHO'):
+            yield from ask_param(ctx, tipo, P, p1)
+            save_params(ctx, tipo, P)
+            continue
         if is_kw(p1, 'RECTÁNGULO'):
             shape = 'rect'
             continue
@@ -1221,8 +1325,9 @@ def draw_footprint(ctx, tipo):
     save_params(ctx, tipo, P)
     create(ctx, rec)
     cs = house_corners(rec)
-    ctx.msg('%s de %s × %s = %s. Pinzamientos: esquinas, lados y fondo; doble clic para editar.' % (
-        TYPES[tipo][0], ctx.fmt_len(G.dist(cs[0], cs[1])), ctx.fmt_len(abs(rec['P']['fondo'])),
+    ctx.msg('%s (techo %s) de %s × %s = %s. Pinzamientos: esquinas, lados y fondo; doble clic para cambiar el '
+            'techo o las medidas.' % (
+        TYPES[tipo][0], str(P.get('techo', '')).lower(), ctx.fmt_len(G.dist(cs[0], cs[1])), ctx.fmt_len(abs(rec['P']['fondo'])),
         ctx.fmt_area(abs(G.polygon_area(cs)))))
 
 
@@ -1298,16 +1403,16 @@ def _footprint_from_object(ctx, tipo, P):
 
 
 @command('HOUSE', ['CASA', 'VIVIENDA'], es='CASA',
-         note='Vivienda de cualquier forma: se dibuja su planta como un polígono y queda con relleno, achurado '
-              'y contorno de edificación. Opciones Rectángulo (fachada y fondo, techo a cuatro aguas) y Objeto '
-              '(convierte un contorno cerrado). Paramétrica: pinzamientos en los vértices.')
+         note='Vivienda: dos esquinas de la fachada y el fondo (10 m). Techo a elegir: Cuatro aguas, Dos aguas, '
+              'Una agua, Mansarda, Mariposa o Plano (opción Techo, o doble clic después). Opciones Polígono '
+              '(planta libre con relleno y achurado) y Objeto (convierte un contorno cerrado). Paramétrica.')
 def HOUSE(ctx):
     yield from draw_footprint(ctx, 'HOUSE')
 
 
 @command('BUILDING', ['EDIFICIO', 'EDIFICACION', 'EDIFICACIÓN'], es='EDIFICIO',
-         note='Edificio de techo plano con antepecho: dos puntos de fachada y el fondo (15 m), o Polígono para '
-              'una planta libre. Paramétrico.')
+         note='Edificio: dos puntos de fachada y el fondo (15 m); techo plano con antepecho por defecto, u otro '
+              'diseño con la opción Techo. Polígono para una planta libre. Paramétrico.')
 def BUILDING(ctx):
     yield from draw_footprint(ctx, 'BUILDING')
 
@@ -1362,7 +1467,8 @@ def URBEDIT(ctx):
     if tipo in ('HOUSE', 'BUILDING') and is_plan(rec):
         g = plan_polygon(rec)
         ctx.msg('%s de planta libre: %s, perímetro %s, %d vértices. Se edita con sus pinzamientos (vértices, '
-                'centro de cada lado para agregar un vértice) o con RECORTEJUSTO.' % (
+                'centro de cada lado para agregar un vértice) o con RECORTEJUSTO. Los diseños de techo son para casas '
+                'de fachada y fondo.' % (
                     TYPES[tipo][0], ctx.fmt_area(g.area()), ctx.fmt_len(g.length()), len(rec['v'])))
         return
     while True:

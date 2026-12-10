@@ -5,7 +5,7 @@ qgisMaximumVersion=4.99
 supportsQt6=True
 description=CAD-style technical drafting inside QGIS: command line, command aliases, object snaps, grips and a ribbon familiar to AutoCAD users (Spanish interface).
 about=QPlaner-CAD turns the QGIS map canvas into a CAD drafting workspace. Type L, C, TR, O, F... in the command line and draw with object snaps (F3), ortho (F8), polar tracking (F10), grips, selection windows, layers, blocks, dimensions, hatches with material patterns, texts, tables, constraints, DXF import/export and PDF plotting. A ribbon and built-in help (F1) list every tool and say whether it is complete, partial, a QGIS equivalent or reference only. It also includes parametric urban, hydraulic and electrical elements (walls, streets, sidewalks, curbs, pipes, power lines, trees...). Drawings are stored as GeoPackage (.gpkg). The user interface and help are in Spanish. DWG files can be opened or saved only if the free ODA File Converter is installed separately. AutoCAD is a registered trademark of Autodesk, Inc. This plugin is independent and is not affiliated with or endorsed by Autodesk.
-version=1.3.0
+version=1.4.0
 author=Felipe Flores
 email=felipe.ignacio.geo@gmail.com
 homepage=https://github.com/Felipe-Flores-creator/QPlaner-CAD
@@ -17,7 +17,8 @@ experimental=False
 deprecated=False
 hasProcessingProvider=no
 tags=cad,drafting,drawing,dxf,dwg,command line,snapping,osnap,architecture,construction,urban planning,hatch,spanish
-changelog=1.3.0 "Move to object" in the right-click menu: places the selection right next to the nearest object, parallel to it. Material hatch patterns (concrete, wood, ceramic, pavers, grass...). PTLINE tool. Urban elements can be edited with the Home tools and keep their look. Sidewalks and carriageways snap to a parallel neighbour. Right angles and smooth curves for pipes and streets. Every window can be closed with an X. Faster hatching, snapping and rendering on large drawings.
+changelog=1.4.0 Object profile panel: side view of poles, traffic lights, trees, palms, shrubs, benches and manholes; click a section to edit it, record pruning with history, draw the profile, status marks on the plan and a maintenance CSV report. Associative dimensions, hatches and arrays: they follow the objects they depend on, with a single undo. Annotative scale for texts, dimensions and leaders. ARRAYEDIT now edits path arrays. Fixes in several drawing and editing tools, and the new Just cut command.
+   1.3.0 "Move to object" in the right-click menu: places the selection right next to the nearest object, parallel to it. Material hatch patterns (concrete, wood, ceramic, pavers, grass...). PTLINE tool. Urban elements can be edited with the Home tools and keep their look. Sidewalks and carriageways snap to a parallel neighbour. Right angles and smooth curves for pipes and streets. Every window can be closed with an X. Faster hatching, snapping and rendering on large drawings.
    1.2.0 Hydraulic and Electrical ribbon tabs. Traffic lights, medians, curving segments with grips, right angles on walls, sidewalks and curbs, rotating and scaling texts with grips. The STREET command draws only the carriageway.
    1.1.0 Urban tab: parametric walls, streets, sidewalks, curbs, bridges, houses and buildings; trees, palms, shrubs, benches, poles, bins and cars. Dynamic dimensions while drawing. Length units and suffixes (2km, 15cm). Snap tolerance in pixels or real distance.
    1.0.0 First release: 538 commands (272 complete, 70 partial, 26 QGIS equivalents, 170 reference only).
