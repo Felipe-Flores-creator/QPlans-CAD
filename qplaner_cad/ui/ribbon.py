@@ -26,6 +26,8 @@ LARGE, MEDIUM, SMALL, COLLAPSED = range(4)
 ROW_H = 22
 LARGE_H = 68
 CONTENT_H = 3 * ROW_H + 4
+HEAD_H = 26          # pestañas, búsqueda y botones
+GRIP_H = 8           # tirador inferior: se arrastra para recoger o desplegar la cinta
 
 LABELS = {
     'LINE': 'Línea', 'PTLINE': 'Línea por puntos', 'PLINE': 'Polilínea', 'CIRCLE': 'Círculo', 'ARC': 'Arco', 'RECTANG': 'Rectángulo',
@@ -221,6 +223,7 @@ APP_MENU = [('NEW', None), ('OPEN', None), ('QSAVE', None), ('SAVEAS', None), No
 QSS = """
 QWidget#ribbonRoot { background: #2b3138; }
 QWidget#ribbonHead { background: #22272d; }
+QWidget#ribbonGrip { background: #22272d; }
 QTabBar::tab { background: transparent; color: #b9c1ca; padding: 4px 11px; border: none; }
 QTabBar::tab:selected { color: #ffffff; border-bottom: 2px solid #4aa3ff; }
 QTabBar::tab:hover:!selected { color: #ffffff; background: #2f363e; }
@@ -639,6 +642,61 @@ class RibbonPage(QScrollArea):
         return [p.mode for p in self.panels]
 
 
+class RibbonGrip(QWidget):
+    """Tirador del borde inferior: arrastrarlo hacia arriba recoge la cinta y hacia abajo la despliega;
+    al soltar queda abierta o recogida (lo más cercano). Doble clic alterna."""
+
+    def __init__(self, ribbon):
+        super().__init__()
+        self.ribbon = ribbon
+        self.setObjectName('ribbonGrip')
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setFixedHeight(GRIP_H)
+        self.setCursor(Qt.CursorShape.SizeVerCursor)
+        self.setToolTip('Arrastre hacia arriba para recoger la cinta y ganar espacio, o hacia abajo para '
+                        'desplegarla. Doble clic: recoger / desplegar.')
+        self._y0 = None
+        self._h0 = 0
+
+    def paintEvent(self, ev):
+        p = QPainter(self)
+        p.setPen(QColor('#6c7783'))
+        cx, cy = self.width() // 2, self.height() // 2
+        for dy in (-1, 1):
+            p.drawLine(cx - 14, cy + dy, cx + 14, cy + dy)
+        p.end()
+
+    def _gy(self, ev):
+        try:
+            return ev.globalPosition().y()
+        except AttributeError:
+            return ev.globalPos().y()
+
+    def mousePressEvent(self, ev):
+        if ev.button() == Qt.MouseButton.LeftButton:
+            self._y0 = self._gy(ev)
+            self._h0 = self.ribbon.content_height()
+            ev.accept()
+
+    def mouseMoveEvent(self, ev):
+        if self._y0 is not None:
+            self.ribbon.set_content_height(self._h0 + self._gy(ev) - self._y0)
+            ev.accept()
+
+    def mouseReleaseEvent(self, ev):
+        if self._y0 is not None:
+            moved = abs(self._gy(ev) - self._y0) > 2
+            self._y0 = None
+            if moved:
+                self.ribbon.set_minimized(self.ribbon.content_height() < (CONTENT_H + 22) / 2)
+            ev.accept()
+
+    def mouseDoubleClickEvent(self, ev):
+        self._y0 = None
+        self.ribbon.toggle_minimized()
+        ev.accept()
+
+
 class Ribbon(QDockWidget):
     def __init__(self, plugin, engine, parent=None):
         super().__init__('Cinta de opciones', parent)
@@ -647,7 +705,11 @@ class Ribbon(QDockWidget):
         self.engine = engine
         self.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable | QDockWidget.DockWidgetFeature.DockWidgetMovable)
         self.setTitleBarWidget(QWidget())        # sin barra de título
-        self.minimized = False
+        try:
+            from qgis.core import QgsSettings
+            self.minimized = QgsSettings().value('qplaner_cad/ribbon_minimized', False, type=bool)
+        except Exception:
+            self.minimized = False
         self._make_kind_widgets()
         root = QWidget()
         root.setObjectName('ribbonRoot')
@@ -686,7 +748,8 @@ class Ribbon(QDockWidget):
         hh.addWidget(self.search)
         self.min_btn = QToolButton()
         self.min_btn.setAutoRaise(True)
-        self.min_btn.setToolTip('Minimizar / restaurar la cinta (también doble clic en una pestaña)')
+        self.min_btn.setToolTip('Recoger / desplegar la cinta (también doble clic en una pestaña, o arrastrar el '
+                                'tirador de abajo)')
         self.min_btn.clicked.connect(self.toggle_minimized)
         hh.addWidget(self.min_btn)
         self.close_btn = QToolButton()
@@ -702,6 +765,8 @@ class Ribbon(QDockWidget):
         self.stack.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.stack.setMinimumWidth(10)
         v.addWidget(self.stack)
+        self.grip = RibbonGrip(self)
+        v.addWidget(self.grip)
         self.setWidget(root)
         self.root = root
         self.pages = []
@@ -733,16 +798,37 @@ class Ribbon(QDockWidget):
         self._apply_height()
         self.refresh_props()
 
-    def _apply_height(self):
-        self.stack.setVisible(not self.minimized)
-        h = 26 + (0 if self.minimized else CONTENT_H + 22)
+    def _apply_height(self, content=None):
+        full = CONTENT_H + 22
+        if content is None:
+            content = 0 if self.minimized else full
+        content = int(max(0, min(full, content)))
+        self._content = content
+        self.stack.setVisible(content > 0)
+        self.stack.setFixedHeight(content)
+        h = HEAD_H + content + GRIP_H
         self.root.setFixedHeight(h)
         self.setFixedHeight(h)
         self.min_btn.setText('▾' if self.minimized else '▴')
 
-    def toggle_minimized(self):
-        self.minimized = not self.minimized
+    def content_height(self):
+        return getattr(self, '_content', 0 if self.minimized else CONTENT_H + 22)
+
+    def set_content_height(self, h):
+        """Mientras se arrastra el tirador: la cinta sigue al ratón."""
+        self._apply_height(h)
+
+    def set_minimized(self, value):
+        self.minimized = bool(value)
         self._apply_height()
+        try:
+            from qgis.core import QgsSettings
+            QgsSettings().setValue('qplaner_cad/ribbon_minimized', self.minimized)
+        except Exception:
+            pass
+
+    def toggle_minimized(self):
+        self.set_minimized(not self.minimized)
 
     def _tab_clicked(self, i):
         if self.minimized:

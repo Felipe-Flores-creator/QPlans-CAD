@@ -84,6 +84,34 @@ check(eng.cmd_name == 'CIRCLE', 'botón dividido Círculo > 2 puntos inicia CIRC
 eng.cancel()
 rb.toggle_minimized(); h_min = rb.height(); rb.toggle_minimized()
 check(h_min < rb.height(), 'minimizar la cinta')
+# tirador inferior: arrastrar hacia arriba recoge, hacia abajo despliega; al soltar se ajusta
+from qgis.PyQt.QtCore import QPointF, QEvent
+from qgis.PyQt.QtGui import QMouseEvent
+
+
+def drag_grip(dy):
+    g = rb.grip
+    p0 = QPointF(10, 4)
+    gp0 = QPointF(g.mapToGlobal(p0.toPoint()))
+    mk = lambda typ, gp, btns: QMouseEvent(typ, p0, gp, Qt.MouseButton.LeftButton, btns, Qt.KeyboardModifier.NoModifier)
+    g.mousePressEvent(mk(QEvent.Type.MouseButtonPress, gp0, Qt.MouseButton.LeftButton))
+    mid = QPointF(gp0.x(), gp0.y() + dy / 2)
+    g.mouseMoveEvent(mk(QEvent.Type.MouseMove, mid, Qt.MouseButton.LeftButton))
+    h_mid = rb.height()
+    end = QPointF(gp0.x(), gp0.y() + dy)
+    g.mouseMoveEvent(mk(QEvent.Type.MouseMove, end, Qt.MouseButton.LeftButton))
+    g.mouseReleaseEvent(mk(QEvent.Type.MouseButtonRelease, end, Qt.MouseButton.NoButton))
+    return h_mid
+
+
+from qgis.PyQt.QtCore import Qt
+h_full = rb.height()
+h_mid = drag_grip(-80)
+check(rb.minimized and rb.height() < h_mid < h_full, 'arrastrar el tirador hacia arriba recoge la cinta (sigue al ratón)')
+drag_grip(+80)
+check(not rb.minimized and rb.height() == h_full, 'arrastrarlo hacia abajo la despliega')
+drag_grip(-20)
+check(not rb.minimized and rb.height() == h_full, 'un arrastre corto vuelve a quedar abierta')
 
 
 def type_(*xs):
