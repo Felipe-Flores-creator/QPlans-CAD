@@ -652,6 +652,17 @@ def material_hatch():
         sym = _fill_pattern(doc, n)
         ok = ok and os.path.exists(path) and w > 0 and sym.symbolLayerCount() == 1
     check(ok, 'cada material tiene su mosaico SVG y su símbolo de relleno')
+    syms = [_fill_pattern(doc, n) for n in want]
+    srcs = [sy.symbolLayer(0).svgFilePath() for sy in syms]
+    check(all(s.startswith('base64:') for s in srcs),
+          'los materiales van incrustados en el estilo (no dependen de archivos: sin signos «?»)')
+    from qgis.PyQt.QtCore import QSize
+    from qgis.core import QgsFillSymbol, QgsSVGFillSymbolLayer
+    miss = QgsFillSymbol()
+    miss.changeSymbolLayer(0, QgsSVGFillSymbolLayer(os.path.join(os.sep, 'no', 'existe', 'cesped.svg'), 1.0, 0.0))
+    img_ok = _fill_pattern(doc, 'CESPED').asImage(QSize(96, 96))
+    img_miss = miss.asImage(QSize(96, 96))
+    check(img_ok != img_miss, 'el césped se dibuja con su mosaico, no con el «?» de archivo faltante')
     check(P.canonical('Césped') == 'CESPED' and P.canonical('cerámica') == 'CERAMICA' and P.canonical('pasto') == 'CESPED'
           and P.canonical('adoquín espiga') == 'ADOQUIN-ESPIGA', 'se aceptan nombres con tilde y espacios')
     t('REC', '0,0', '@4,3')

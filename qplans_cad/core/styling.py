@@ -199,8 +199,8 @@ def _fill_pattern(doc, name):
     sym.deleteSymbolLayer(0)
     col = QgsProperty.fromExpression(color_expr(doc))
     if spec[1] == 'svg':
-        path, width = _PAT.svg_path(name)
-        sl = QgsSVGFillSymbolLayer(path, width, 0.0)
+        src, width = _PAT.svg_embedded(name)        # incrustado: nunca falta el archivo
+        sl = QgsSVGFillSymbolLayer(src, width, 0.0)
         sl.setPatternWidthUnit(MU)
         sl.setDataDefinedProperty(QgsSymbolLayer.Property.Width,
                                   QgsProperty.fromExpression('%r * coalesce("escala_pat",1)' % width))

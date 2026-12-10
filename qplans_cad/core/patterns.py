@@ -308,6 +308,21 @@ def svg_path(name):
     return _cache[name]
 
 
+_emb = {}
+
+
+def svg_embedded(name):
+    """('base64:…', ancho del mosaico en metros): el SVG va dentro del propio estilo de la capa.
+
+    Así la simbología no depende de ningún archivo: no aparecen signos «?» si se mueve, renombra o
+    reinstala la carpeta del complemento, ni al abrir el proyecto en otro equipo o sin el complemento."""
+    if name not in _emb:
+        import base64
+        width, text = tile(name)
+        _emb[name] = ('base64:' + base64.b64encode(text.encode('utf-8')).decode('ascii'), width)
+    return _emb[name]
+
+
 def preview_svg(name, color='#e6e6e6', width=1.0):
     """SVG con los parámetros reemplazados (para iconos y vistas previas fuera de QGIS)."""
     text = tile(name)[1]
