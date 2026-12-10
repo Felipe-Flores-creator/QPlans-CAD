@@ -7,7 +7,7 @@ Tabla generada a partir del registro de comandos. Estado:
 - **Equivalente QGIS**: abre la herramienta de QGIS que cumple esa función.
 - **Solo referencia**: muestra qué hace en AutoCAD (texto de la guía) y cómo resolverlo; no dibuja.
 
-Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170 de referencia.
+Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164 de referencia.
 
 ## 1. Interfaz general
 
@@ -61,10 +61,10 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `ARC` | ARCO | A, ARCO | Completo | Los 11 métodos: 3 puntos; Inicio-Centro-Fin/Ángulo/Longitud; Inicio-Fin-Ángulo/Dirección/Radio; Centro-Inicio-Fin/Ángulo/Longitud y Continuar (Intro en el primer punto). |
 | `AREA` | AREA | AA | Completo |  |
 | `ARRAYCLASSIC` | MATRIZCLASICA | MATRIZCLASICA | Parcial | Cuadro de diálogo simplificado; crea copias independientes (no asociativas). |
-| `ARRAYEDIT` | EDITARMATRIZ | EDITARMATRIZ | Parcial | Cambia filas, columnas, intervalos o número de elementos y regenera la matriz. |
+| `ARRAYEDIT` | EDITARMATRIZ | EDITARMATRIZ | Completo | Cambia filas, columnas, intervalos, número de elementos o método y regenera la matriz (también las de trayectoria). Editar el objeto de origen o la curva actualiza la matriz sola. |
 | `ARRAYPATH` | MATRIZTRAYECTORIA | MATRIZTRAYECTORIA | Completo |  |
 | `ARRAYPOLAR` | MATRIZPOLAR | MATRIZPOLAR | Completo |  |
-| `ARRAYRECT` | MATRIZRECT | AR, ARRAY, MATRIZ, MATRIZRECT | Completo | Las copias quedan agrupadas como una matriz (se seleccionan juntas) y se editan con ARRAYEDIT. |
+| `ARRAYRECT` | MATRIZRECT | AR, ARRAY, MATRIZ, MATRIZRECT | Completo | Matriz asociativa: las copias se seleccionan juntas, se editan con ARRAYEDIT y siguen al objeto de origen al modificarlo. ARRAYASSOCIATIVITY = 0 crea copias independientes. |
 | `ATTDEF` | ATRDEF | ATRDEF, ATT, DDATTDEF | Completo | Etiqueta, mensaje, valor por defecto y modo Constante. |
 | `ATTSYNC` | SINCATR | SINCATR | Completo |  |
 | `BATTMAN` | ADMINATR | ADMINATR | Parcial | Cambia mensaje y valor por defecto de los atributos de un bloque. |
@@ -99,7 +99,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `GRADIENT` | DEGRADADO | DEGRADADO, GD | Parcial | Degradado lineal de un color al color de fondo; el ángulo se controla con Ángulo. |
 | `GROUP` | GRUPO | G, GRUPO | Completo |  |
 | `GROUPEDIT` | EDITARGRUPO | EDITARGRUPO | Completo | Añadir objetos, Eliminar objetos y Cambiar nombre. |
-| `HATCH` | SOMBREA | BH, H, SB, SOMBREA | Completo | Detección de contornos por punto interno (con islas) o por objetos. Los patrones ANSI y los más usados se dibujan con simbología QGIS; algunos son aproximados. El sombreado no es asociativo. |
+| `HATCH` | SOMBREA | BH, H, SB, SOMBREA | Completo | Detección de contornos por punto interno (con islas) o por objetos. Los patrones ANSI y los más usados se dibujan con simbología QGIS; algunos son aproximados. Es asociativo (HPASSOC = 1): sigue a su contorno al moverlo, estirarlo o editarlo. |
 | `HATCHEDIT` | EDITSOMB | EDITSOMB, HE | Completo |  |
 | `HELIX` | HÉLICE | HELICE, HÉLICE | Parcial | Se dibuja la proyección en planta (espiral). La altura se guarda en los datos de la entidad. |
 | `ID` | ID | IDENTIFICAR | Completo |  |
@@ -211,10 +211,10 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 
 | Comando | Español | Alias | Estado | Nota |
 |---|---|---|---|---|
-| `ANNOALLVISIBLE` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
-| `ANNOAUTOSCALE` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
-| `ANNORESET` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
-| `CANNOSCALE` | ESCALAANOTACION | ESCALAANOTACION | Completo | Fija la escala de anotación. La altura de textos y cotas nuevas se multiplica por el denominador (1:50 -> 2.5 mm en papel = 125 unidades). |
+| `ANNOALLVISIBLE` |  |  | Solo referencia | Cada objeto anotativo tiene una sola representación (la de la escala actual): siempre está visible. |
+| `ANNOAUTOSCALE` |  |  | Solo referencia | No hace falta: al cambiar CANNOSCALE, todos los objetos anotativos se reajustan solos. |
+| `ANNORESET` | ACTUALIZARANOTATIVOS | ACTUALIZARANOTATIVOS, ANNOUPDATE | Parcial | Vuelve a ajustar todos los objetos anotativos a la escala de anotación actual (textos de cota a su posición inicial). |
+| `CANNOSCALE` | ESCALAANOTACIÓN | ESCALAANOTACION, ESCALAANOTACIÓN | Completo | Escala de anotación (1:50, 1:500...). Los textos, cotas y directrices anotativos se reajustan para medir lo mismo en el papel (2.5 mm a 1:500 = 1.25 m). También fija DIMSCALE para las cotas no anotativas. Un solo deshacer. |
 | `CENTERLINE` | EJE | CL, EJE | Completo |  |
 | `CENTERMARK` | MARCACENTRO | CM, MARCACENTRO | Completo |  |
 | `DIMALIGNED` | ACOALINEADA | ACOALINEADA, DAL, DIMALI | Completo |  |
@@ -224,7 +224,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `DIMBREAK` | INTERRUPCIÓNCOTA | INTERRUPCIONCOTA, INTERRUPCIÓNCOTA | Solo referencia | Las cotas de QPlaner-CAD no se interrumpen automáticamente: use una cobertura (WIPEOUT) para tapar el cruce. |
 | `DIMCONTINUE` | ACOCONTINUA | ACOCONTINUA, DCO | Completo |  |
 | `DIMDIAMETER` | ACODIÁMETRO | ACODIAMETRO, ACODIÁMETRO, DDI, DIMDIA | Completo |  |
-| `DIMDISASSOCIATE` | DISOCIARCOTA | DDA, DISOCIARCOTA | Solo referencia | Las cotas de QPlaner-CAD ya son independientes de la geometría. |
+| `DIMDISASSOCIATE` | DISOCIARCOTA | DDA, DISOCIARCOTA | Completo | Quita la asociación de las cotas designadas: dejan de seguir a sus objetos. |
 | `DIMEDIT` | EDITCOTA | DED, EDITCOTA | Completo | Inicio, Nuevo, Girar y Oblicuo (este último no se dibuja). |
 | `DIMINSPECT` | INSPECCIÓNCOTA | INSPECCIONCOTA, INSPECCIÓNCOTA | Parcial | Enmarca el texto de la cota. |
 | `DIMJOGGED` | ACORADIOQUEBRADO | ACORADIOQUEBRADO, DJO, JOG | Completo |  |
@@ -233,7 +233,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `DIMLINEAR` | ACOLINEAL | ACOLINEAL, DIMLIN, DLI | Completo |  |
 | `DIMORDINATE` | ACOCOORDENADA | ACOCOORDENADA, DOR | Completo | Coordenadas X o Y respecto al origen del SCP actual. |
 | `DIMRADIUS` | ACORADIO | ACORADIO, DIMRAD, DRA | Completo |  |
-| `DIMREASSOCIATE` | REASOCIARCOTA | DRE, REASOCIARCOTA | Parcial | Las cotas no son asociativas: este comando vuelve a medir la cota con dos puntos nuevos. |
+| `DIMREASSOCIATE` | REASOCIARCOTA | DRE, REASOCIARCOTA | Completo | Vuelve a asociar una cota: indique de nuevo sus puntos sobre los objetos. Intro conserva el punto actual. |
 | `DIMSPACE` | ESPACIOACOTACIÓN | ESPACIOACOTACION, ESPACIOACOTACIÓN | Completo |  |
 | `DIMTEDIT` | EDITTEXTOCOTA | DIMTED, EDITTEXTOCOTA | Completo | Nueva ubicación del texto, Inicio y Ángulo. |
 | `FIND` | BUSCAR | BUSCAR | Completo | Buscar y reemplazar en textos, atributos y textos de cota. |
@@ -243,7 +243,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `MLEADERCOLLECT` | RECOPILARDIRECTRIZM | MLC, RECOPILARDIRECTRIZM | Solo referencia | Las directrices con bloques no existen en QPlaner-CAD; use una directriz con texto de varias líneas. |
 | `MLEADEREDIT` | EDITDIRECTRIZM | EDITDIRECTRIZM, MLE | Parcial | Añadir y Eliminar directrices. |
 | `MLEADERSTYLE` | ESTILODIRECTRIZM | ESTILODIRECTRIZM, MLS | Parcial | El tamaño de flecha y la altura del texto se toman del estilo de cota (DIMSTYLE). |
-| `OBJECTSCALE` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
+| `OBJECTSCALE` | ESCALAOBJETO | ESCALAOBJETO | Parcial | Agregar hace anotativos los textos, cotas y directrices designados (a la escala actual); Quitar los deja con tamaño fijo. Cada objeto tiene una sola representación: la de la escala actual. |
 | `ONLINESHARE` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA ONLINESHARE para ver alternativas en QPlaner-CAD y QGIS. |
 | `QDIM` | ACOTARRÁPIDO | ACOTARRAPIDO, ACOTARRÁPIDO | Parcial | Cotas Continuas o en Línea base (horizontales o verticales) entre todos los extremos de los objetos. |
 | `QLEADER` | DIRECTRIZM | LE | Parcial | Se crea como directriz múltiple. |
@@ -378,7 +378,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | Comando | Español | Alias | Estado | Nota |
 |---|---|---|---|---|
 | `3DOSNAP` |  |  | Solo referencia | Las referencias 3D no existen: QPlaner-CAD dibuja en planta. |
-| `ANNOMONITOR` |  |  | Solo referencia | Las cotas no son asociativas: compruébelas con DIMREASSOCIATE tras modificar la geometría. |
+| `ANNOMONITOR` |  |  | Solo referencia | Las cotas asociativas (DIMASSOC = 2) se actualizan solas; DIMREASSOCIATE vuelve a asociar una cota suelta. |
 | `DSETTINGS` | PARAMSDIB | DDOSNAP, DDRMODES, DS, OS, OSNAP, PARAMSDIB, REFENT, SE | Completo | Resolución y rejilla, rastreo polar, referencia a objetos, entrada dinámica y ciclo de selección. |
 | `DYNMODE` | ENTRADADINÁMICA | DYNINPUT, ENTRADADINAMICA, ENTRADADINÁMICA | Completo | F12 |
 | `GRAPHICSCONFIG` |  |  | Equivalente QGIS | QGIS: Configuración > Opciones > Representación (aceleración y suavizado). |
@@ -421,7 +421,7 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 |---|---|---|---|---|
 | `APERTURE` | APERTURA | APERTURA | Completo |  |
 | `CURSORSIZE` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA CURSORSIZE para ver alternativas en QPlaner-CAD y QGIS. |
-| `DIMASSOC` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA DIMASSOC para ver alternativas en QPlaner-CAD y QGIS. |
+| `DIMASSOC` | ASOCCOTA | ASOCCOTA | Completo | 2 = las cotas nuevas se asocian a los objetos y se actualizan al modificarlos (por defecto); 0 o 1 = independientes. |
 | `FILLMODE` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA FILLMODE para ver alternativas en QPlaner-CAD y QGIS. |
 | `GRIPSIZE` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA GRIPSIZE para ver alternativas en QPlaner-CAD y QGIS. |
 | `ISAVEBAK` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA ISAVEBAK para ver alternativas en QPlaner-CAD y QGIS. |
@@ -606,8 +606,8 @@ Totales: 538 comandos — 272 completos, 70 parciales, 26 equivalentes QGIS, 170
 | `-OSNAP` | -REFENT | -OS, -REFENT | Completo | Escriba los modos separados por comas: FIN,MED,CEN,INT... o NIN para ninguno. |
 | `ABOUT` | ACERCADE | ACERCADE | Completo |  |
 | `ACTPLAY` | REPRODUCIRACCIÓN | ACTMANAGER, REPRODUCIRACCION, REPRODUCIRACCIÓN | Completo | Ejecuta una macro grabada. Opción Suprimir y Exportar a .scr. |
-| `AIOBJECTSCALEADD` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
-| `AIOBJECTSCALEREMOVE` |  |  | Solo referencia | QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de crear textos y cotas, o cambie su altura con SCALETEXT. |
+| `AIOBJECTSCALEADD` | AGREGARESCALAOBJETO | AGREGARESCALAOBJETO | Parcial | Hace anotativos los objetos designados a la escala de anotación actual. |
+| `AIOBJECTSCALEREMOVE` | QUITARESCALAOBJETO | QUITARESCALAOBJETO | Parcial | Quita la condición de anotativo a los objetos designados (quedan con su tamaño actual). |
 | `BACTION` |  |  | Solo referencia | QPlaner-CAD no tiene bloques dinámicos. Alternativa: cree un bloque por variante (Puerta80, Puerta90) o use BLOCKREPLACE para cambiar de variante. |
 | `BPARAMETER` |  |  | Solo referencia | QPlaner-CAD no tiene bloques dinámicos. Alternativa: cree un bloque por variante (Puerta80, Puerta90) o use BLOCKREPLACE para cambiar de variante. |
 | `CAL` | CAL | CALCULAR | Completo | Expresiones con + - * / ^, sqrt, sin (grados con d2r), pi... También dentro de otro comando: escriba 'CAL. |

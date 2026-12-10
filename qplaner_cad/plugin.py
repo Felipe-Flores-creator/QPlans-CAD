@@ -109,6 +109,7 @@ class QPlanerCadPlugin:
         from .engine.maptool import CadMapTool
         from .ui.commandline import CommandLine
         from .ui.docks import BlocksPalette, HelpPanel, LayerManager, PropertiesPanel, QuickCalc, Tutorial
+        from .ui.profile import ProfilePanel
         from .ui.ribbon import Ribbon
         mw = self.iface.mainWindow()
         icon = QIcon(os.path.join(HERE, 'icon.png'))
@@ -133,12 +134,14 @@ class QPlanerCadPlugin:
         self.blocks_dock = BlocksPalette(self, mw)
         self.calc_dock = QuickCalc(self, mw)
         self.tutorial_dock = Tutorial(self, mw)
+        self.profile_dock = ProfilePanel(self, mw)
         self.docks = {'cmd': self.cmdline, 'ribbon': self.ribbon, 'layers': self.layers_dock, 'props': self.props_dock,
                       'help': self.help_dock, 'blocks': self.blocks_dock, 'calc': self.calc_dock,
-                      'tutorial': self.tutorial_dock}
+                      'tutorial': self.tutorial_dock, 'profile': self.profile_dock}
         self.iface.addDockWidget(Qt.DockWidgetArea.TopDockWidgetArea, self.ribbon)
         self.iface.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.cmdline)
-        for d in (self.layers_dock, self.props_dock, self.help_dock, self.blocks_dock, self.calc_dock, self.tutorial_dock):
+        for d in (self.layers_dock, self.props_dock, self.help_dock, self.blocks_dock, self.calc_dock, self.tutorial_dock,
+                  self.profile_dock):
             self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, d)
             d.hide()
         self.ribbon.hide()
@@ -313,6 +316,13 @@ class QPlanerCadPlugin:
         u.clicked.connect(lambda _=False: self._lenunit_menu())
         h.addWidget(u)
         self.lenunit_btn = u
+        a = QToolButton()
+        a.setAutoRaise(True)
+        a.setToolTip('Escala de anotación (CANNOSCALE): los textos y cotas anotativos se ajustan a ella. '
+                     'Clic para cambiarla o activar Anotativo.')
+        a.clicked.connect(lambda _=False: self._annoscale_menu())
+        h.addWidget(a)
+        self.annoscale_btn = a
         self.iso_lbl = QLabel('')
         self.iso_lbl.setStyleSheet('color:#e0a030; font-weight:bold;')
         h.addWidget(self.iso_lbl)
@@ -392,6 +402,30 @@ class QPlanerCadPlugin:
             a.triggered.connect(lambda _=False, c=c: self.engine.run_command('LENUNIT ' + c))
         m.exec(self.lenunit_btn.mapToGlobal(self.lenunit_btn.rect().topLeft()))
 
+    def _annoscale_menu(self):
+        from .core import anno as A
+        doc = self.engine.doc
+        if doc is None:
+            return
+        m = QMenu()
+        cur = A.scale_factor(doc.var('CANNOSCALE', '1:1'))
+        for s in doc.meta.get('escalas') or []:
+            f = A.scale_factor(s)
+            if f is None:
+                continue
+            act = m.addAction(s)
+            act.setCheckable(True)
+            act.setChecked(cur is not None and abs(f - cur) < 1e-9)
+            act.triggered.connect(lambda _=False, s=s: self.engine.run_command('CANNOSCALE ' + s))
+        m.addSeparator()
+        on = bool(int(doc.var('ANNOTATIVE', 0)))
+        act = m.addAction('Crear objetos anotativos')
+        act.setCheckable(True)
+        act.setChecked(on)
+        act.triggered.connect(lambda _=False: self.engine.run_command('ANNOTATIVE ' + ('NO' if on else 'SI')))
+        m.addAction('Editar lista de escalas...').triggered.connect(lambda _=False: self.engine.run_command('SCALELISTEDIT'))
+        m.exec(self.annoscale_btn.mapToGlobal(self.annoscale_btn.rect().topLeft()))
+
     def _polar_status_menu(self, pos):
         m = QMenu()
         cur = float(self.settings.get('POLARANG') or 15.0)
@@ -411,6 +445,11 @@ class QPlanerCadPlugin:
         if getattr(self, 'lenunit_btn', None) is not None:
             from .core import units
             self.lenunit_btn.setText(units.abbr(self.engine.doc) if self.engine.doc else 'm')
+        if getattr(self, 'annoscale_btn', None) is not None:
+            doc = self.engine.doc
+            sc = str(doc.var('CANNOSCALE', '1:1')) if doc else '1:1'
+            on = bool(doc and int(doc.var('ANNOTATIVE', 0)))
+            self.annoscale_btn.setText(('▲ ' if on else '') + sc)
         for var, b in self.toggle_btns.items():
             if var == 'LWDISPLAY':
                 doc = self.engine.doc
@@ -602,6 +641,25 @@ class QPlanerCadPlugin:
     def show_tutorial(self):
         self._show_dock(self.tutorial_dock)
 
+    def update_status_marks(self):
+        """Anillos de estado de mantención en la planta (ver MARCASESTADO)."""
+        if self.tool is None:
+            return
+        from .commands.profile import status_marks
+        try:
+            marks = status_marks(self.engine.doc)
+        except Exception as e:      # una ficha dañada no debe impedir dibujar
+            QgsMessageLog.logMessage('Marcas de estado: %s' % e, 'QPlaner-CAD', Qgis.MessageLevel.Warning)
+            marks = []
+        ov = self.tool.overlay
+        if marks or ov.status:
+            ov.status = marks
+            ov.update()
+
+    def show_object_profile(self, inst):
+        self.profile_dock.set_object(inst)
+        self._show_dock(self.profile_dock)
+
     def last_command_for_help(self):
         return self.engine.last_cmd
 
@@ -630,6 +688,9 @@ class QPlanerCadPlugin:
         for d in (self.layers_dock, self.props_dock, self.blocks_dock):
             if d.isVisible():
                 d.refresh()
+        if self.profile_dock.isVisible():
+            self.profile_dock.schedule_refresh()
+        self.update_status_marks()
         self._sync_status()
 
     def _selection_changed(self):
@@ -865,6 +926,10 @@ class QPlanerCadPlugin:
             self._sync_status()
         if key == 'bloques' and self.blocks_dock.isVisible():
             self.blocks_dock.refresh()
+        if key in ('perfiles', 'inserciones') and self.profile_dock.isVisible():
+            self.profile_dock.schedule_refresh()
+        if key == 'perfiles':
+            self.update_status_marks()
         if key == 'vars' and self.settings.get('BACKGROUND_UI') == 'cad' and self.active():
             self._apply_canvas_color()
 

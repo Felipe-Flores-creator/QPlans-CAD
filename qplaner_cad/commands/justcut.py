@@ -225,6 +225,8 @@ def _cut_house(ctx, inst, rec, cut, skipped):
             poly.contains(QgsGeometry.fromPointXY(QgsPointXY(*cut[2]))):
         skipped.append('La línea de corte debe atravesar la %s de lado a lado.' % urban.TYPES[rec['tipo']][0].lower())
         return False
+    if urban.is_plan(rec):
+        return _cut_plan(ctx, inst, rec, poly, cut)
     c = inside.centroid().asPoint()
     m = (c.x(), c.y())
     p1, p2 = tuple(rec['v'][0][:2]), tuple(rec['v'][1][:2])
@@ -252,20 +254,19 @@ def _cut_house(ctx, inst, rec, cut, skipped):
         urban.rebuild(ctx, inst, one)
         urban.create(ctx, two)
         return True
-    # corte oblicuo: la casa deja de ser un rectángulo; quedan dos contornos cerrados en su capa
-    parts = split_polygon(poly, cut)
-    if len(parts) < 2:
+    # corte oblicuo: cada parte deja de ser un rectángulo y queda como casa de planta libre
+    return _cut_plan(ctx, inst, rec, poly, cut)
+
+
+def _cut_plan(ctx, inst, rec, poly, cut):
+    """Parte una edificación por la línea de corte: cada parte queda como edificación de planta libre."""
+    rings = [r[:-1] for g in split_polygon(poly, cut) for r in _outer_rings(g)]
+    if len(rings) < 2:
         return False
-    ctx.doc.delete(urban.entities_of(ctx.doc, inst))
-    urb = dict(ctx.doc.meta.get('urbanos') or {})
-    urb.pop(inst, None)
-    ctx.doc.set_meta('urbanos', urb)
-    for g in parts:
-        for ring in _outer_rings(g):
-            ctx.add_pline([[x, y, 0.0] for x, y in ring[:-1]], True, capa='URB-EDIFICACION')
-    skipped.append('Corte oblicuo: las dos partes quedan como contornos cerrados (sin techo ni medidas '
-                   'paramétricas). Para dos %ss paramétricas, corte paralelo a un lado.' %
-                   urban.TYPES[rec['tipo']][0].lower())
+    recs = [urban.plan_rec(rec['tipo'], r, rec['P'], rec) for r in rings]
+    urban.rebuild(ctx, inst, recs[0])
+    for r in recs[1:]:
+        urban.create(ctx, r)
     return True
 
 

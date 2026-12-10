@@ -295,6 +295,9 @@ def transform_data(kind, d, M):
     for key in ('p1', 'p2', 'pd', 'c', 'pt', 'ins', 'base', 'v1', 'v2'):
         if key in d and isinstance(d[key], list) and len(d[key]) == 2:
             d[key] = _tp(M, d[key])
+    ha = d.get('hassoc')
+    if isinstance(ha, dict) and isinstance(ha.get('pt'), list) and len(ha['pt']) == 2:
+        ha['pt'] = _tp(M, ha['pt'])         # punto interno del sombreado asociativo: se mueve con él
     for key in ('r', 'w', 'h'):
         if key in d and isinstance(d[key], (int, float)):
             d[key] = d[key] * s

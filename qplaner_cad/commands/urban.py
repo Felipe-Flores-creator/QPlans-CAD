@@ -362,7 +362,45 @@ def _flat_roof(cs):
     return out
 
 
+def is_plan(rec):
+    """Casa o edificio de planta libre (polígono) en vez de rectángulo de fachada y fondo."""
+    return rec.get('forma') == 'planta'
+
+
+def plan_rec(tipo, pts, P, base=None):
+    """Registro de una edificación de planta libre. pts: vértices sin repetir el primero."""
+    rec = {k: v for k, v in (base or {}).items() if k not in ('v', 'P', 'forma', 'closed', 'tipo')}
+    rec.update({'tipo': tipo, 'forma': 'planta', 'v': [[p[0], p[1], 0.0] for p in pts], 'closed': True,
+                'P': dict(P)})
+    return rec
+
+
+def plan_polygon(rec):
+    cs = house_corners(rec)
+    return QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in cs + [cs[0]]]])
+
+
+def _plan_house(tipo, cs):
+    """Planta libre con el aspecto de edificación de un plano urbano: relleno suave, achurado diagonal
+    alineado con el lado más largo y contorno marcado (edificio: además el antepecho del techo plano)."""
+    lay = 'URB-EDIFICACION'
+    poly = QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in cs + [cs[0]]]])
+    n = len(cs)
+    i = max(range(n), key=lambda k: G.dist(cs[k], cs[(k + 1) % n]))
+    ang = math.degrees(G.angle_of(cs[i], cs[(i + 1) % n]))
+    out = [(lay, 'fill', poly, {'patron': 'SOLID', 'transparencia': 80}),
+           (lay, 'fill', QgsGeometry(poly), {'patron': 'ANSI31', 'escala_pat': 0.25, 'angulo_pat': ang}),
+           (lay, 'ring', cs, {'grosor': 0.5})]
+    if tipo == 'BUILDING':
+        small = poly.buffer(-0.3, 1, Qgis.EndCapStyle.Flat, Qgis.JoinStyle.Miter, 5.0)
+        if small is not None and not small.isEmpty() and not small.isMultipart():
+            out.append((lay, 'line', [(q.x(), q.y()) for q in small.asPolygon()[0]], {}))
+    return out
+
+
 def house_corners(rec):
+    if is_plan(rec):
+        return [(v[0], v[1]) for v in rec['v']]
     p1, p2 = tuple(rec['v'][0][:2]), tuple(rec['v'][1][:2])
     u = G.norm(G.sub(p2, p1))
     n = (-u[1], u[0])
@@ -376,6 +414,8 @@ def build(rec):
     out = []
     if tipo in ('HOUSE', 'BUILDING'):
         cs = house_corners(rec)
+        if is_plan(rec):
+            return _plan_house(tipo, cs) if len(cs) >= 3 else [('URB-EDIFICACION', 'line', cs, {})]
         out.append(('URB-EDIFICACION', 'ring', cs, {}))
         for l in (_hip_roof(cs) if tipo == 'HOUSE' else _flat_roof(cs)):
             out.append(('URB-EDIFICACION', 'line', l, {}))
@@ -648,6 +688,15 @@ def grips(doc, inst, rec):
     """Pinzamientos de un elemento urbano: (punto, 'u', (etiqueta, índice))."""
     tipo, P = rec['tipo'], rec['P']
     out = []
+    if tipo in ('HOUSE', 'BUILDING') and is_plan(rec):
+        cs = house_corners(rec)
+        n = len(cs)
+        out += [(c, 'u', ('v', i)) for i, c in enumerate(cs)]
+        # centro de cada lado: arrastrarlo agrega un vértice (para quebrar la planta)
+        out += [(G.mid(cs[i], cs[(i + 1) % n]), 'u', ('ins', i)) for i in range(n)]
+        c = plan_polygon(rec).pointOnSurface().asPoint()
+        out.append(((c.x(), c.y()), 'u', ('m', 0)))
+        return out
     if tipo in ('HOUSE', 'BUILDING'):
         cs = house_corners(rec)
         out += [(cs[0], 'u', ('v', 0)), (cs[1], 'u', ('v', 1))]
@@ -725,6 +774,8 @@ def grip_apply(rec, tag, idx, p, base):
             x[1] += dy
     elif tag == 'v':
         v[idx][0], v[idx][1] = p[0], p[1]
+    elif tag == 'ins':
+        v.insert(idx + 1, [p[0], p[1], 0.0])
     elif tag == 'e':
         # alargar / acortar: el extremo se mueve en la dirección de su tramo (si es recto)
         j = 1 if idx == 0 else idx - 1
@@ -1125,10 +1176,30 @@ def BRIDGE(ctx):
 
 # ------------------------------------------------------------------ CASA / EDIFICIO
 def draw_footprint(ctx, tipo):
+    """Casa o edificio. Casa: por defecto se dibuja su planta como un polígono (cualquier forma);
+    opciones Rectángulo (fachada y fondo) y Objeto (convertir un contorno cerrado)."""
     P = current_params(ctx, tipo)
     what = TYPES[tipo][0].lower()
-    p1 = yield GetPoint('Precise primera esquina de la fachada (%s)' % what)
-    if not isinstance(p1, tuple):
+    shape = 'planta' if tipo == 'HOUSE' else 'rect'
+    while True:
+        if shape == 'planta':
+            p1 = yield GetPoint('Precise primer vértice de la %s' % what, options=['Rectángulo', 'Objeto'])
+        else:
+            p1 = yield GetPoint('Precise primera esquina de la fachada (%s)' % what, options=['Polígono', 'Objeto'])
+        if is_kw(p1, 'RECTÁNGULO'):
+            shape = 'rect'
+            continue
+        if is_kw(p1, 'POLÍGONO'):
+            shape = 'planta'
+            continue
+        if is_kw(p1, 'OBJETO'):
+            yield from _footprint_from_object(ctx, tipo, P)
+            return
+        if not isinstance(p1, tuple):
+            return
+        break
+    if shape == 'planta':
+        yield from _draw_plan(ctx, tipo, P, p1)
         return
     p2 = yield GetPoint('Precise segunda esquina de la fachada', base=p1)
     if not isinstance(p2, tuple) or G.same(p1, p2):
@@ -1155,14 +1226,88 @@ def draw_footprint(ctx, tipo):
         ctx.fmt_area(abs(G.polygon_area(cs)))))
 
 
+def _clean_ring(pts):
+    """Quita puntos repetidos y el cierre; None si no forma un polígono válido."""
+    out = []
+    for p in pts:
+        if not out or not G.same(p, out[-1]):
+            out.append(p)
+    if len(out) > 1 and G.same(out[0], out[-1]):
+        out.pop()
+    if len(out) < 3 or abs(G.polygon_area(out)) < 1e-9:
+        return None
+    if not QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in out + [out[0]]]]).isGeosValid():
+        return None
+    return out
+
+
+def _finish_plan(ctx, tipo, P, pts):
+    ring = _clean_ring(pts)
+    if ring is None:
+        ctx.msg('La planta necesita al menos 3 vértices y sus lados no pueden cruzarse.')
+        return None
+    rec = plan_rec(tipo, ring, P)
+    inst, _ents = create(ctx, rec)
+    g = plan_polygon(rec)
+    ctx.msg('%s de %s (perímetro %s). Pinzamientos: vértices, centro de cada lado (agrega un vértice) y centro '
+            '(desplazar).' % (TYPES[tipo][0], ctx.fmt_area(g.area()), ctx.fmt_len(g.length())))
+    return inst
+
+
+def _draw_plan(ctx, tipo, P, p1):
+    pts = [p1]
+
+    def prev(c):
+        if len(pts) < 2:
+            return [[pts[-1], c]]
+        return preview_lines(plan_rec(tipo, pts + [c], P))
+    while True:
+        q = yield GetPoint('Precise vértice siguiente (Intro o C = cerrar)', base=pts[-1], allow_none=True,
+                           options=['Deshacer', 'Cerrar'], preview=prev)
+        if q is None or is_kw(q, 'CERRAR'):
+            break
+        if is_kw(q, 'DESHACER'):
+            if len(pts) > 1:
+                pts.pop()
+            continue
+        if not isinstance(q, tuple) or G.same(q, pts[-1]):
+            continue
+        if len(pts) >= 3 and G.same(q, pts[0]):
+            break               # clic en el primer vértice: cierra
+        pts.append(q)
+    _finish_plan(ctx, tipo, P, pts)
+
+
+def _footprint_from_object(ctx, tipo, P):
+    from ._util import poly_from_closed
+    r = yield from ctx.entity('Designe un contorno cerrado (polilínea, rectángulo, polígono)', keys=('lin', 'pol'),
+                              filt=lambda e: not e.a.get('inst'))
+    if not r:
+        return
+    g = poly_from_closed(r[0])
+    if g is None or g.isEmpty():
+        ctx.msg('El objeto no es un contorno cerrado.')
+        return
+    polys = g.asMultiPolygon() if g.isMultipart() else [g.asPolygon()]
+    if len(polys) != 1 or not polys[0]:
+        ctx.msg('El contorno debe ser una sola figura cerrada.')
+        return
+    ring = [(q.x(), q.y()) for q in polys[0][0]]
+    if _finish_plan(ctx, tipo, P, ring) is not None:
+        ctx.delete([r[0]])
+
+
 @command('HOUSE', ['CASA', 'VIVIENDA'], es='CASA',
-         note='Vivienda con techo a cuatro aguas: dos puntos de fachada y el fondo (10 m). Paramétrica.')
+         note='Vivienda de cualquier forma: se dibuja su planta como un polígono y queda con relleno, achurado '
+              'y contorno de edificación. Opciones Rectángulo (fachada y fondo, techo a cuatro aguas) y Objeto '
+              '(convierte un contorno cerrado). Paramétrica: pinzamientos en los vértices.')
 def HOUSE(ctx):
     yield from draw_footprint(ctx, 'HOUSE')
 
 
 @command('BUILDING', ['EDIFICIO', 'EDIFICACION', 'EDIFICACIÓN'], es='EDIFICIO',
-         note='Edificio de techo plano con antepecho: dos puntos de fachada y el fondo (15 m). Paramétrico.')
+         note='Edificio de techo plano con antepecho: dos puntos de fachada y el fondo (15 m), o Polígono para '
+              'una planta libre. Paramétrico.')
 def BUILDING(ctx):
     yield from draw_footprint(ctx, 'BUILDING')
 
@@ -1214,6 +1359,12 @@ def URBEDIT(ctx):
         ctx.msg('Ese objeto no es un elemento urbano paramétrico.')
         return
     tipo = rec['tipo']
+    if tipo in ('HOUSE', 'BUILDING') and is_plan(rec):
+        g = plan_polygon(rec)
+        ctx.msg('%s de planta libre: %s, perímetro %s, %d vértices. Se edita con sus pinzamientos (vértices, '
+                'centro de cada lado para agregar un vértice) o con RECORTEJUSTO.' % (
+                    TYPES[tipo][0], ctx.fmt_area(g.area()), ctx.fmt_len(g.length()), len(rec['v'])))
+        return
     while True:
         P = rec['P']
         L = _length(axis_points(rec), rec.get('closed')) if tipo in LINEAR else None

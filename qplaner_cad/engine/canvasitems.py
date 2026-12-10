@@ -132,6 +132,7 @@ class OverlayItem(_FullItem):
         self.aperture = None        # (punto, radio en unidades del mapa): alcance de la referencia a objetos
         self.dims = []              # [(a, b, texto)] cotas dinámicas de la vista previa
         self.labels = []            # [(punto, texto)] rótulos dinámicos (áreas)
+        self.status = []            # [(centro, radio, nivel)] estado de mantención de postes y árboles
 
     def paint(self, painter, option=None, widget=None):
         # nada se pinta fuera del área que la escena sabe repintar (si no, quedan rastros de la mira)
@@ -142,6 +143,8 @@ class OverlayItem(_FullItem):
         if bg.lightness() > 128 and fg.lightness() > 200:
             fg = QColor('#000000')
         size = self.canvas.size()
+        if self.status:
+            self._status_rings(painter)
         # icono del SCP
         if st.get('UCSICON'):
             self._ucs_icon(painter, fg)
@@ -338,6 +341,31 @@ class OverlayItem(_FullItem):
         painter.setFont(f)
         painter.setPen(QPen(QColor(255, 200, 0), 1))
         painter.drawText(QPointF(x + s + 6, y + s + 12), NAMES.get(code, code))
+
+
+STATUS_COLORS = {1: QColor(255, 216, 74), 2: QColor(255, 174, 66), 3: QColor(255, 82, 82)}
+
+
+def _status_rings_impl(item, painter):
+    """Anillo de color alrededor de cada objeto con algo anotado en su perfil (PERFILOBJETO)."""
+    mupp = item.canvas.mapUnitsPerPixel() or 1.0
+    vis = item.canvas.extent()
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    for c, r, lv in item.status[:5000]:
+        if not vis.contains(QgsPointXY(c[0], c[1])):
+            continue
+        q = item.px(c)
+        rp = max(r / mupp, 7.0)
+        col = STATUS_COLORS.get(lv, STATUS_COLORS[2])
+        painter.setPen(QPen(col, 2.4 if lv >= 2 else 1.6, Qt.PenStyle.SolidLine if lv >= 2 else Qt.PenStyle.DashLine))
+        painter.drawEllipse(q, rp, rp)
+        if lv >= 3:
+            d = rp * 0.5
+            painter.drawLine(QPointF(q.x() + rp * 0.7 - d, q.y() - rp * 0.7 - d),
+                             QPointF(q.x() + rp * 0.7 + d, q.y() - rp * 0.7 + d))
+
+
+OverlayItem._status_rings = _status_rings_impl
 
 
 class DynInput(QLabel):

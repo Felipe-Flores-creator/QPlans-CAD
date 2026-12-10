@@ -20,8 +20,8 @@ from ..engine.engine import CommandError
 from ..engine.requests import GetPoint, GetDist, GetAngle, GetNumber, GetKeyword, GetString, Kw
 
 
-def dvars(ctx):
-    k = float(ctx.var('DIMSCALE', 1.0)) or 1.0
+def dvars(ctx, scale=None):
+    k = scale or float(ctx.var('DIMSCALE', 1.0)) or 1.0
     return {'txt': float(ctx.var('DIMTXT', 2.5)) * k, 'asz': float(ctx.var('DIMASZ', 2.5)) * k,
             'exo': float(ctx.var('DIMEXO', 0.625)) * k, 'exe': float(ctx.var('DIMEXE', 1.25)) * k,
             'gap': float(ctx.var('DIMGAP', 0.625)) * k, 'dec': int(ctx.var('DIMDEC', 2)),
@@ -55,7 +55,15 @@ def _arrow_or_tick(tip, ang, d):
 def build_dim(ctx, data, inst=None):
     """Crea las entidades de una cota a partir de sus datos. Devuelve inst."""
     inst = inst or new_id()
-    d = dict(dvars(ctx))
+    if 'assoc' not in data and data.get('tipo') != 'ang':
+        from . import dimassoc
+        if dimassoc.enabled(ctx.doc):
+            dimassoc.associate(ctx.doc, data)
+    if 'st' not in data and 'anno_k' not in data:
+        from ..core import anno as A
+        if A.is_on(ctx.doc):
+            data['anno_k'] = A.k_of(ctx.doc)        # cota anotativa: tamaños de papel a la escala de anotación
+    d = dict(dvars(ctx, data.get('anno_k') if 'st' not in data else None))
     d.update(data.get('st', {}))
     data['st'] = {k: d[k] for k in ('txt', 'asz', 'exo', 'exe', 'gap', 'dec', 'post', 'lfac', 'tsz')}
     t = data['tipo']
@@ -822,28 +830,6 @@ def DIMTEDIT(ctx):
             return rebuild(ctx, r[0], tp=list(q))
         return
     rebuild(ctx, r[0], tp=list(p))
-
-
-@command('DIMREASSOCIATE', ['DRE', 'REASOCIARCOTA'], status=PARTIAL, es='REASOCIARCOTA',
-         note='Las cotas no son asociativas: este comando vuelve a medir la cota con dos puntos nuevos.')
-def DIMREASSOCIATE(ctx):
-    r = yield from ctx.entity('Designe cota lineal', filt=_is_dim)
-    if not r:
-        return
-    _, data = dim_data(ctx, r[0])
-    if not data or data.get('tipo') not in ('lin', 'ali'):
-        ctx.msg('Solo cotas lineales y alineadas.')
-        return
-    p1 = yield GetPoint('Precise origen de la primera línea de referencia')
-    p2 = yield GetPoint('Precise origen de la segunda línea de referencia', base=p1)
-    rebuild(ctx, r[0], p1=list(p1), p2=list(p2), tp=None)
-
-
-@command('DIMDISASSOCIATE', ['DDA', 'DISOCIARCOTA'], status=INFO, es='DISOCIARCOTA',
-         note='Las cotas de QPlaner-CAD ya son independientes de la geometría.')
-def DIMDISASSOCIATE(ctx):
-    ctx.msg('Las cotas de QPlaner-CAD no están asociadas a la geometría: al modificar un objeto, edite su cota '
-            'con DIMREASSOCIATE o los pinzamientos.')
 
 
 @command('DIMSTYLE', ['D', 'DST', 'ESTILOCOTA', 'DDIM'], undo=False, es='ESTILOCOTA',

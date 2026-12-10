@@ -30,9 +30,17 @@ def style_height(ctx):
          note='Justificaciones SI..ID, Centro, Medio, Derecha; Alinear calcula la altura a partir de dos puntos.')
 def TEXT(ctx):
     just = 'BL'
+    from ..core import anno as A
+    an = A.is_on(ctx.doc, text=True)
+    extra = {'datos': {'anno_k': A.k_of(ctx.doc)}} if an else {}
     while True:
-        ctx.msg('Estilo de texto actual: "%s"  Altura de texto: %s  Anotativo: No  Justificar: %s' %
-                (ctx.var('TEXTSTYLE', 'Standard'), ctx.fmt(float(ctx.var('TEXTSIZE', 2.5))), just))
+        if an:
+            ctx.msg('Estilo de texto actual: "%s"  Altura en papel: %s mm  Anotativo: Sí (%s)  Justificar: %s' %
+                    (ctx.var('TEXTSTYLE', 'Standard'), ctx.fmt(A.paper_text_height(ctx.doc)), ctx.var('CANNOSCALE', '1:1'),
+                     just))
+        else:
+            ctx.msg('Estilo de texto actual: "%s"  Altura de texto: %s  Anotativo: No  Justificar: %s' %
+                    (ctx.var('TEXTSTYLE', 'Standard'), ctx.fmt(float(ctx.var('TEXTSIZE', 2.5))), just))
         p = yield GetPoint('Precise punto inicial del texto', options=['Justificar', 'Estilo'])
         if is_kw(p, 'JUSTIFICAR'):
             j = yield GetKeyword('Indique una opción', options=JUST_OPTS)
@@ -44,7 +52,7 @@ def TEXT(ctx):
                     if txt and not G.same(p1, p2):
                         w, _ = E.text_size(txt, 1.0)
                         h = G.dist(p1, p2) / max(w, 1e-9) if str(j) == 'ALINEAR' else float(ctx.var('TEXTSIZE', 2.5))
-                        ctx.add_text(p1, txt, h, math.degrees(G.angle_of(p1, p2)), 'BL')
+                        ctx.add_text(p1, txt, h, math.degrees(G.angle_of(p1, p2)), 'BL', **extra)
                     return
                 just = JUST_MAP[str(j)]
             continue
@@ -61,7 +69,15 @@ def TEXT(ctx):
     if p is None:
         return
     h = style_height(ctx)
-    if not h:
+    if an:
+        # anotativo: la altura es de papel (mm); la del estilo también se entiende en mm de papel
+        hp = h or (yield GetNumber('Precise altura en papel (mm)', default=A.paper_text_height(ctx.doc)))
+        if not hp:
+            return
+        if not h:
+            ctx.set_var('ANNOTEXTSIZE', hp)
+        h = hp * A.k_of(ctx.doc)
+    elif not h:
         h = yield GetDist('Precise altura', base=p, default=float(ctx.var('TEXTSIZE', 2.5)))
         ctx.set_var('TEXTSIZE', h)
     rot = yield GetAngle('Precise ángulo de rotación del texto', base=p, default=0.0)
@@ -72,7 +88,7 @@ def TEXT(ctx):
         txt = yield GetString('Indique texto (Intro en una línea vacía para terminar)', spaces=True, default='')
         if not txt:
             return
-        ctx.add_text(q, txt, h, rot, just)
+        ctx.add_text(q, txt, h, rot, just, **extra)
         line += 1
 
 
@@ -80,17 +96,27 @@ def TEXT(ctx):
 @command('MTEXT', ['T', 'MT', 'TEXTOM'], es='TEXTOM',
          note='Editor de texto de varias líneas con símbolos (%%c diámetro, %%d grados, %%p más/menos).')
 def MTEXT(ctx):
-    h = float(ctx.var('TEXTSIZE', 2.5))
+    from ..core import anno as A
+    an = A.is_on(ctx.doc, text=True)
+    h = A.paper_text_height(ctx.doc) * A.k_of(ctx.doc) if an else float(ctx.var('TEXTSIZE', 2.5))
     just = 'TL'
     rot = 0.0
-    ctx.msg('Estilo de texto actual: "%s"  Altura de texto: %s  Anotativo: No' % (ctx.var('TEXTSTYLE', 'Standard'), ctx.fmt(h)))
+    ctx.msg('Estilo de texto actual: "%s"  Altura de texto: %s  Anotativo: %s' % (
+        ctx.var('TEXTSTYLE', 'Standard'), ctx.fmt(h), ('Sí (%s mm en papel a %s)' % (
+            ctx.fmt(A.paper_text_height(ctx.doc)), ctx.var('CANNOSCALE', '1:1'))) if an else 'No'))
     p1 = yield GetPoint('Precise primera esquina')
     while True:
         p2 = yield GetCorner('Precise esquina opuesta', base=p1,
                              options=['Altura', 'Justificar', 'Interlineado', 'Rotación', 'Estilo', 'Anchura', 'Columnas'])
         if is_kw(p2, 'ALTURA'):
-            h = yield GetDist('Precise altura', default=h)
-            ctx.set_var('TEXTSIZE', h)
+            if an:
+                hp = yield GetNumber('Precise altura en papel (mm)', default=A.paper_text_height(ctx.doc))
+                if hp:
+                    ctx.set_var('ANNOTEXTSIZE', hp)
+                    h = hp * A.k_of(ctx.doc)
+            else:
+                h = yield GetDist('Precise altura', default=h)
+                ctx.set_var('TEXTSIZE', h)
         elif is_kw(p2, 'JUSTIFICAR'):
             j = yield GetKeyword('Indique justificación', options=['SI', 'SC', 'SD', 'MI', 'MC', 'MD', 'II', 'IC', 'ID'],
                                  default='SI')
@@ -116,7 +142,10 @@ def MTEXT(ctx):
     anchor = {'TL': p1, 'TC': ((p1[0] + p2[0]) / 2, p1[1]), 'TR': (p2[0], p1[1]),
               'ML': (p1[0], (p1[1] + p2[1]) / 2), 'MC': G.mid(p1, p2), 'MR': (p2[0], (p1[1] + p2[1]) / 2),
               'BL': (p1[0], p2[1]), 'BC': ((p1[0] + p2[0]) / 2, p2[1]), 'BR': p2}[just]
-    ctx.add_text(anchor, text, h, rot, just, kind='MTEXT', datos={'w': abs(p2[0] - p1[0])})
+    datos = {'w': abs(p2[0] - p1[0])}
+    if an:
+        datos['anno_k'] = A.k_of(ctx.doc)
+    ctx.add_text(anchor, text, h, rot, just, kind='MTEXT', datos=datos)
 
 
 def substitute_symbols(t):
@@ -365,10 +394,16 @@ def arrow_poly(tip, ang, size):
 
 
 def make_leader(ctx, pts, text, inst=None, kind='LEADER'):
+    from ..core import anno as A
     inst = inst or new_id()
-    sz = float(ctx.var('DIMASZ', 2.5)) * float(ctx.var('DIMSCALE', 1.0))
-    h = float(ctx.var('DIMTXT', 2.5)) * float(ctx.var('DIMSCALE', 1.0))
-    items = [('LEADER', E.geom_from_points(pts), {'inst': inst, 'datos': {'pts': [list(p) for p in pts]}}),
+    an = A.is_on(ctx.doc)
+    k = A.k_of(ctx.doc) if an else float(ctx.var('DIMSCALE', 1.0))
+    sz = float(ctx.var('DIMASZ', 2.5)) * k
+    h = float(ctx.var('DIMTXT', 2.5)) * k
+    ld = {'pts': [list(p) for p in pts]}
+    if an:
+        ld.update(anno_k=k, asz=sz)
+    items = [('LEADER', E.geom_from_points(pts), {'inst': inst, 'datos': ld}),
              ('DIMARROW', arrow_poly(pts[0], G.angle_of(pts[1], pts[0]), sz), {'inst': inst})]
     land = pts[-1]
     right = pts[-1][0] >= pts[-2][0]
@@ -633,26 +668,6 @@ def TABLEEXPORT(ctx):
 
 
 # ------------------------------------------------------------------ escala de anotación
-@command('CANNOSCALE', ['ESCALAANOTACION'], undo=False, es='ESCALAANOTACION',
-         note='Fija la escala de anotación. La altura de textos y cotas nuevas se multiplica por el denominador '
-              '(1:50 -> 2.5 mm en papel = 125 unidades).')
-def CANNOSCALE(ctx):
-    cur = ctx.var('CANNOSCALE', '1:1')
-    ctx.msg('Escalas disponibles: ' + ', '.join(ctx.doc.meta.get('escalas') or []))
-    v = yield GetString('Indique nuevo valor para CANNOSCALE', default=cur)
-    if v and v.count(':') == 1:
-        a, b = v.split(':')
-        try:
-            k = float(b) / float(a)
-            if k <= 0:
-                raise ValueError
-            ctx.set_var('CANNOSCALE', v)
-            ctx.set_var('DIMSCALE', k)
-            ctx.msg('CANNOSCALE = %s. DIMSCALE ajustado a %s para cotas y directrices nuevas.' % (v, ctx.fmt(k)))
-        except (ValueError, ZeroDivisionError):
-            ctx.msg('Escala no válida: %s' % v)
-
-
 @command('SCALELISTEDIT', ['EDITARLISTAESCALAS'], undo=True, es='EDITARLISTAESCALAS')
 def SCALELISTEDIT(ctx):
     from ..ui.dialogs import ListEditDialog
@@ -662,17 +677,3 @@ def SCALELISTEDIT(ctx):
         ctx.doc.set_meta('escalas', dlg.items())
 
 
-for _n, _t in (('OBJECTSCALE', 'Asigna varias escalas a un objeto anotativo.'),
-               ('AIOBJECTSCALEADD', 'Añade escalas a objetos anotativos.'),
-               ('AIOBJECTSCALEREMOVE', 'Suprime escalas de objetos anotativos.'),
-               ('ANNORESET', 'Restablece la posición de los objetos anotativos.'),
-               ('ANNOALLVISIBLE', 'Muestra los objetos anotativos de todas las escalas.'),
-               ('ANNOAUTOSCALE', 'Añade la escala actual a los objetos anotativos.')):
-    def _mk(n, t):
-        @command(n, [], status=INFO, undo=False, needs_doc=False,
-                 note='QPlaner-CAD no tiene objetos anotativos. Para cada escala de impresión fije CANNOSCALE antes de '
-                      'crear textos y cotas, o cambie su altura con SCALETEXT.')
-        def _f(ctx):
-            ctx.msg('%s (AutoCAD): %s En QPlaner-CAD: fije CANNOSCALE antes de anotar o use SCALETEXT.' % (n, t))
-        return _f
-    _mk(_n, _t)

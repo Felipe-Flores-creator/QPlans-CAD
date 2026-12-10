@@ -19,10 +19,10 @@ fuera: cada una aparece con su estado real en QPlaner-CAD.
 
 | Estado | Cantidad | Qué significa |
 |---|---|---|
-| Completo | 272 | Funciona como en AutoCAD (en 2D). |
-| Parcial | 70 | Funciona, con la limitación que indica su nota. |
+| Completo | 276 | Funciona como en AutoCAD (en 2D). |
+| Parcial | 72 | Funciona, con la limitación que indica su nota. |
 | Equivalente QGIS | 26 | Abre la herramienta de QGIS que cumple esa función (vista 3D, composiciones, marcadores...). |
-| Solo referencia | 170 | Explica qué hace en AutoCAD y cómo resolverlo; no dibuja nada. |
+| Solo referencia | 164 | Explica qué hace en AutoCAD y cómo resolverlo; no dibuja nada. |
 
 La lista completa, con alias, estado y nota de cada comando, está en [COMANDOS.md](COMANDOS.md).
 
@@ -122,6 +122,50 @@ español (AutoCAD en español) o ambos. Con *ambos*, si un alias significa cosas
 idioma, gana el inglés: `POL` = POLYGON y `H` = HATCH. Con *español*, `POL` = POLILINEA y `H` = DESHACER.
 Para añadir alias propios use `ALIASEDIT`.
 
+## Escala de anotación (textos y cotas anotativos)
+
+Los tamaños de anotación se piensan en **milímetros de papel**, como en AutoCAD. A 1:N, 1 mm de papel
+ocupa N/1000 m del dibujo: un texto de 2.5 mm mide 1.25 m a 1:500 y 2.5 m a 1:1000.
+
+- `ANOTATIVO` (o el botón de escala de la barra de estado) hace que los textos, cotas y directrices
+  nuevos sean anotativos; la altura de texto se pide en mm de papel. Un estilo de texto marcado
+  *Anotativo* también lo activa.
+- `ESCALAANOTACION` (CANNOSCALE), o un clic en la escala de la barra de estado, cambia la escala:
+  todos los objetos anotativos se reajustan en una sola operación (un deshacer). La cota sigue
+  midiendo lo mismo; solo cambian texto, flechas y separaciones.
+- `TRAZAR` a escala fija pone la escala de anotación igual a la del trazado, así cada impresión sale
+  con los tamaños de papel correctos.
+- `ESCALAOBJETO` (OBJECTSCALE) *Agregar / Quitar* convierte objetos existentes en anotativos o los
+  deja fijos; `ACTUALIZARANOTATIVOS` los vuelve a ajustar a la escala actual.
+- Cada objeto anotativo tiene una sola representación (la de la escala actual), no varias a la vez.
+
+## Perfil del objeto (postes, semáforos y vegetación)
+
+`PERFILOBJETO` (`POB`), el botón *Perfil* de la pestaña Urbano o un **doble clic** sobre un poste de
+luminaria, poste eléctrico, semáforo, árbol, palmera o arbusto abre la paleta *Perfil del objeto*:
+el objeto visto de lado, a escala, con regla de alturas y cota de la altura total.
+
+- **Clic en una sección** (fundación, fuste, brazo, luminaria, cruceta, aisladores, tronco, cada
+  rama, copa...) para ver y cambiar sus medidas, anotar su **estado** (Bueno / Revisar / Reparar /
+  Reemplazar) o la **poda** que necesita, y una nota.
+- Colores: amarillo = revisar, naranja = intervenir, rojo = retirar. Las podas anotadas se ven como
+  una línea roja discontinua en el punto de corte (rebaje de copa, levantamiento, despeje lateral,
+  acortamiento o retiro de una rama).
+- **Aplicar poda** ejecuta las podas anotadas: cambia la altura, la altura libre, la copa o las
+  ramas, y deja la intervención con fecha en el historial del árbol.
+- En la vegetación el diámetro de la copa es el de la planta: cambiarlo en el perfil agranda o
+  achica el símbolo, y el pinzamiento de la planta cambia el perfil.
+- `DIBUJARPERFIL` (`DPF`) pone el perfil en el dibujo como detalle (capa `URB-PERFILES`; las podas
+  pendientes en `URB-PODA`).
+- Cada cambio se deshace con `U` / Ctrl+Z. La ficha se guarda en el dibujo.
+- También bancas (patas, asiento, respaldo) y cámaras de inspección o eléctricas (tapa, cono, cuerpo,
+  radier; la cota es la profundidad).
+- **En la planta**, cada objeto con algo anotado lleva un anillo de color (discontinuo amarillo =
+  revisar, naranja = intervenir, rojo con barra = retirar). Solo se ve en pantalla; `MARCASESTADO`
+  lo apaga o enciende.
+- `INFORMEMANTENCION` (`LMT`) exporta a CSV la lista de mantención: objeto, coordenadas, sección,
+  prioridad, estado o poda, valor, nota y última intervención (*Pendientes* o *Todos*).
+
 ## Dónde se guardan los dibujos
 
 Cada dibujo es un archivo **GeoPackage** (`.gpkg`) con tres tablas: polígonos, líneas y puntos.
@@ -148,9 +192,18 @@ Para que nadie se lleve una sorpresa:
   REVOLUCION, BARRIDO, SOLEVACION, superficies y mallas son de referencia.
 - **Presentaciones:** el espacio papel se sustituye por las composiciones de impresión de QGIS.
   TRAZAR, PUBLICAR y PRESENTACION las crean con cajetín, escala y monochrome.ctb.
-- **Asociatividad:** las cotas se regeneran si se editan con sus pinzamientos o con los comandos
-  de cota, pero no siguen solas a la geometría acotada. Los sombreados no son asociativos.
-  Las matrices crean copias independientes.
+- **Asociatividad:** las cotas son asociativas (DIMASSOC = 2): al mover, estirar, girar, escalar o
+  editar con pinzamientos el objeto acotado, la cota se actualiza en la misma operación (un solo
+  deshacer). Se asocian las lineales, alineadas, de coordenadas, radio, diámetro y longitud de arco;
+  la angular entre dos líneas no. Mover la cota sola la disocia, como en AutoCAD; DISOCIARCOTA y
+  REASOCIARCOTA lo controlan. Los sombreados también son asociativos (HPASSOC = 1): siguen a su
+  contorno al moverlo, estirarlo, recortarlo o cambiarle el radio, ya sea que se hayan hecho con un
+  punto interno o designando objetos; mover el sombreado solo, o abrir o borrar su contorno, lo
+  disocia y conserva su forma. DISOCIARSOMBREADO lo hace a mano.
+  Las matrices también son asociativas (ARRAYASSOCIATIVITY = 1): editar el objeto de origen
+  (radio, pinzamientos, color, capa) rehace todas las copias; en las de trayectoria, editar o mover
+  la curva reacomoda los elementos. Mover, girar o copiar la matriz entera conserva su definición,
+  y EDITARMATRIZ cambia filas, columnas, elementos o el método (también en trayectoria).
 - **Bloques dinámicos:** el editor de bloques (BEDIT) funciona para la geometría y los atributos.
   Los parámetros y acciones dinámicos son de referencia.
 - **Restricciones:** las geométricas y dimensionales se aplican al ejecutarlas, y los parámetros

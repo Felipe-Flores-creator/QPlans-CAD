@@ -35,19 +35,19 @@ META_TABLE = 'QP_Ajustes'
 
 DEFAULT_VARS = {
     'LTSCALE': 1.0, 'CELTSCALE': 1.0, 'PSLTSCALE': 1, 'MSLTSCALE': 1,
-    'MIRRTEXT': 0, 'PEDITACCEPT': 0, 'DIMSCALE': 1.0, 'DIMASSOC': 0,
+    'MIRRTEXT': 0, 'PEDITACCEPT': 0, 'DIMSCALE': 1.0, 'DIMASSOC': 2,
     'TEXTSIZE': 2.5, 'TEXTSTYLE': 'Standard', 'DIMSTYLE': 'ISO-25', 'DIMLAYER': '',
     'CECOLOR': 'PorCapa', 'CELTYPE': 'PorCapa', 'CELWEIGHT': -1.0, 'CETRANSPARENCY': -1,
     'PDMODE': 0, 'PDSIZE': 0.0, 'FILLETRAD': 0.0, 'CHAMFERA': 0.0, 'CHAMFERB': 0.0,
     'OFFSETDIST': 1.0, 'LUNITS': 2, 'LUPREC': 4, 'AUNITS': 0, 'AUPREC': 0, 'ANGBASE': 0.0,
     'ANGDIR': 0, 'INSUNITS': 6, 'MEASUREMENT': 1, 'LIMMIN': [0.0, 0.0], 'LIMMAX': [420.0, 297.0],
     'GRIDUNIT': 10.0, 'SNAPUNIT': 10.0, 'HPNAME': 'ANSI31', 'HPSCALE': 1.0, 'HPANG': 0.0,
-    'HPGAPTOL': 0.0, 'HPASSOC': 0, 'PLINEWID': 0.0, 'TRACEWID': 1.0, 'POLYSIDES': 4,
+    'HPGAPTOL': 0.0, 'HPASSOC': 1, 'PLINEWID': 0.0, 'TRACEWID': 1.0, 'POLYSIDES': 4,
     'DONUTID': 0.5, 'DONUTOD': 1.0, 'REVCLOUDARC': 5.0, 'ELEVATION': 0.0, 'THICKNESS': 0.0,
     'CANNOSCALE': '1:1', 'LWDISPLAY': 1, 'FILLMODE': 1, 'QTEXTMODE': 0, 'TEXTFILL': 1,
     'ISOLINES': 4, 'PICKSTYLE': 1, 'ATTDIA': 0, 'ATTREQ': 1, 'TRIMEXTENDMODE': 1,
     'LAYLOCKFADECTL': 50, 'XDWGFADECTL': 50, 'MLINESCALE': 0.15, 'LENUNIT': 'm', 'MLINEJUST': 0,
-    'SKETCHINC': 1.0, 'ARRAYASSOCIATIVITY': 0, 'DIMTXT': 2.5, 'DIMASZ': 2.5, 'DIMEXO': 0.625,
+    'SKETCHINC': 1.0, 'ARRAYASSOCIATIVITY': 1, 'DIMTXT': 2.5, 'DIMASZ': 2.5, 'DIMEXO': 0.625,
     'DIMEXE': 1.25, 'DIMGAP': 0.625, 'DIMDEC': 2, 'DIMPOST': '', 'DIMLFAC': 1.0, 'DIMTSZ': 0.0,
     'DIMCLRD': 'PorCapa', 'DIMCEN': 2.5, 'DIMDLI': 3.75, 'BACKGROUND': '#212830',
 }
@@ -236,7 +236,7 @@ class CadDocument(QObject):
         except Exception:
             return 0
         n = 0
-        for key in ('urbanos', 'inserciones'):
+        for key in ('urbanos', 'inserciones', 'perfiles'):
             recs = self.meta.get(key)
             if not isinstance(recs, dict) or not recs:
                 continue
@@ -385,8 +385,26 @@ class CadDocument(QObject):
         if self._tx is None:
             self._tx = {'name': name, 'ops': []}
 
+    # funciones (documento, operaciones) que se llaman al cerrar cada operación, todavía dentro de ella:
+    # lo que hagan se deshace junto con la operación (cotas asociativas)
+    commit_hooks = []
+
     def end(self):
         self._tx_depth = max(0, self._tx_depth - 1)
+        if self._tx_depth == 0 and self._tx is not None and self._tx['ops'] and self.commit_hooks \
+                and not getattr(self, '_in_hook', False):
+            self._in_hook = True
+            self._tx_depth = 1
+            try:
+                for hook in self.commit_hooks:
+                    try:
+                        hook(self, list(self._tx['ops']))
+                    except Exception as e:      # un gancho con error nunca deja la operación abierta
+                        from qgis.core import Qgis, QgsMessageLog
+                        QgsMessageLog.logMessage('Al cerrar la operación: %s' % e, 'QPlaner-CAD', Qgis.MessageLevel.Warning)
+            finally:
+                self._tx_depth = 0
+                self._in_hook = False
         if self._tx_depth == 0 and self._tx is not None:
             tx = self._tx
             self._tx = None

@@ -173,7 +173,8 @@ class HatchDialog(Base):
         f.addRow(self.sep)
         self.lay.addLayout(f)
         note = QLabel('Contornos: punto interno (detecta islas) o seleccionar objetos.\n'
-                      'El sombreado no es asociativo: si cambia el contorno, vuelva a sombrear.')
+                      'El sombreado es asociativo: sigue a su contorno al moverlo, estirarlo o editarlo '
+                      '(HPASSOC = 0 lo desactiva).')
         note.setWordWrap(True)
         self.lay.addWidget(note)
         self.buttons()

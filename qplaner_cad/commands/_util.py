@@ -55,6 +55,8 @@ def apply_transform(ctx, ents, M, copy=False):
         if pairs:
             urban.transform_records(ctx, pairs, M)   # la copia también es paramétrica
         transform_insertions(ctx, list(inst_map.items()), M)
+        from .arrayassoc import transform_arrays
+        transform_arrays(ctx, ents, M, out)
         return out
     for e in ents:
         g, ch = E.transform_entity(e, M, mirr)
@@ -64,6 +66,8 @@ def apply_transform(ctx, ents, M, copy=False):
         urban.transform_records(ctx, [(i, i) for i in insts], M)   # el eje y las medidas siguen al objeto
     moved = {e.a.get('inst') for e in ents if e.a.get('inst')}
     transform_insertions(ctx, [(i, i) for i in moved], M)
+    from .arrayassoc import transform_arrays
+    transform_arrays(ctx, ents, M)
     return ents
 
 

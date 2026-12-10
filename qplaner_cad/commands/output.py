@@ -56,8 +56,22 @@ def plot_area(ctx, st):
     return ext
 
 
+def sync_annotation_scale(ctx, st):
+    """Trazado a escala fija: la escala de anotación pasa a ser la del trazado, así los textos y cotas
+    anotativos salen con su tamaño de papel."""
+    from ..core import anno as A
+    den = _scale_den(st.get('escala'))
+    if not den or abs((A.scale_factor(ctx.var('CANNOSCALE', '1:1')) or 0) - den) < 1e-9:
+        return
+    if not A.has_annotative(ctx.doc):
+        return
+    text, _k, n = A.set_scale(ctx.doc, A.scale_text(den))
+    ctx.msg('Escala de anotación ajustada a %s, la del trazado: %d objeto(s) anotativo(s) reajustado(s).' % (text, n))
+
+
 def build_layout(ctx, st, name=None, rect=None):
     """Crea (o reemplaza) una composición de QGIS con la configuración de página."""
+    sync_annotation_scale(ctx, st)
     prj = QgsProject.instance()
     mgr = prj.layoutManager()
     name = name or 'QPlaner - %s' % ctx.doc.name

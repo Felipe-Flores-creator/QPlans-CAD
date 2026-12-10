@@ -56,7 +56,7 @@ LABELS = {
     'UPDATEFIELD': 'Actualizar campos', 'DATAEXTRACTION': 'Extraer datos', 'HYPERLINK': 'Hipervínculo',
     'GEOGRAPHICLOCATION': 'Ubicación geográfica', 'ADCENTER': 'DesignCenter', 'STYLE': 'Estilo de texto',
     'FIND': 'Buscar', 'SPELL': 'Ortografía', 'SCALETEXT': 'Escalar texto', 'JUSTIFYTEXT': 'Justificar',
-    'TXT2MTXT': 'Unir textos', 'REVCLOUD': 'Nube de revisión', 'CANNOSCALE': 'Escala de anotación',
+    'TXT2MTXT': 'Unir textos', 'REVCLOUD': 'Nube de revisión', 'CANNOSCALE': 'Escala de anotación', 'ANNOTATIVE': 'Anotativo', 'OBJECTSCALE': 'Escala de objeto', 'ANNORESET': 'Actualizar anotativos',
     'AUTOCONSTRAIN': 'Restricción automática', 'PARAMETERS': 'Parámetros', 'DELCONSTRAINT': 'Suprimir restricciones',
     '3DORBIT': 'Órbita', 'VIEW': 'Vistas', 'VSCURRENT': 'Estilo visual', 'VPORTS': 'Ventanas', 'UCS': 'SCP',
     'UCSMAN': 'SCP guardados', 'UCSICON': 'Icono SCP', 'PLAN': 'Planta', 'REGEN': 'Regenerar',
@@ -81,7 +81,7 @@ LABELS = {
     'POWERLINE': 'Línea aérea', 'UGCABLE': 'Línea subterránea', 'SERVICEDROP': 'Acometida', 'EPOLE': 'Poste eléctrico',
     'TRANSFORMER': 'Transformador', 'GENERATOR': 'Generador', 'POWERSOURCE': 'Fuente', 'ELPANEL': 'Tablero',
     'ELMETER': 'Medidor eléctrico', 'SUBSTATION': 'Subestación', 'SOLARPANEL': 'Panel solar', 'GROUNDING': 'Puesta a tierra',
-    'ELBOX': 'Cámara eléctrica', 'GUYWIRE': 'Tensor', 'TRASHBIN': 'Basurero', 'CAR': 'Auto', 'MLINE': 'Línea múltiple', 'CLOSE': 'Cerrar', 'HELP': 'Ayuda', 'TUTORIAL': 'Tutorial',
+    'ELBOX': 'Cámara eléctrica', 'GUYWIRE': 'Tensor', 'TRASHBIN': 'Basurero', 'OBJPROFILE': 'Perfil del objeto', 'DRAWPROFILE': 'Dibujar perfil', 'MAINTREPORT': 'Lista de mantención', 'MAINTMARKS': 'Marcas de estado', 'CAR': 'Auto', 'MLINE': 'Línea múltiple', 'CLOSE': 'Cerrar', 'HELP': 'Ayuda', 'TUTORIAL': 'Tutorial',
 }
 VARIANT_LABELS = {
     'CIRCLE': 'Centro, radio', 'CIRCLE>2P': '2 puntos', 'CIRCLE>3P': '3 puntos', 'CIRCLE>T': 'Tan, tan, radio',
@@ -138,6 +138,7 @@ RIBBON = [
         P('Vialidad', 'ROAD', ['ROAD'], ['SIDEWALK', 'CURB', 'BRIDGE'], []),
         P('Vegetación', 'TREE', ['TREE'], ['PALM', 'SHRUB'], []),
         P('Mobiliario', 'BENCH', ['BENCH'], ['STREETLIGHT', 'TRAFFICLIGHT', 'TRASHBIN', 'CAR', 'COUNT'], []),
+        P('Perfil', 'OBJPROFILE', ['OBJPROFILE'], ['DRAWPROFILE', 'MAINTREPORT', 'MAINTMARKS'], []),
         P('Medidas', 'LENUNIT', ['LENUNIT'], ['SNAPTOL', 'DIST', 'AREA'], []),
     ]),
     ('Hidráulica', [
@@ -148,7 +149,7 @@ RIBBON = [
     ]),
     ('Eléctrica', [
         P('Líneas', 'POWERLINE', ['POWERLINE', 'UGCABLE'], ['SERVICEDROP', 'GUYWIRE'], []),
-        P('Postes y cámaras', 'EPOLE', ['EPOLE'], ['ELBOX', 'STREETLIGHT', 'GROUNDING'], []),
+        P('Postes y cámaras', 'EPOLE', ['EPOLE', 'OBJPROFILE'], ['ELBOX', 'STREETLIGHT', 'GROUNDING', 'DRAWPROFILE', 'MAINTREPORT'], []),
         P('Equipos', 'TRANSFORMER', ['TRANSFORMER', 'GENERATOR'],
           ['POWERSOURCE', 'SOLARPANEL', 'SUBSTATION', 'ELPANEL', 'ELMETER'], []),
         P('Editar', 'URBEDIT', ['URBEDIT'], ['COUNT'], []),
@@ -160,7 +161,7 @@ RIBBON = [
         P('Directrices', 'MLEADER', ['MLEADER'], ['MLEADEREDIT', 'MLEADERALIGN', 'MLEADERSTYLE'], [(5, 'Directrices')]),
         P('Tablas', 'TABLE', ['TABLE'], ['TABLESTYLE', 'TABLEEXPORT'], [(5, 'Tablas')]),
         P('Marcas', 'REVCLOUD', ['REVCLOUD'], [], [(5, 'Marcas')]),
-        P('Escala de anotación', 'CANNOSCALE', [], ['CANNOSCALE', 'SCALELISTEDIT'], [(5, 'Escala'), (5, 'Sombreados')]),
+        P('Escala de anotación', 'CANNOSCALE', [], ['CANNOSCALE', 'ANNOTATIVE', 'OBJECTSCALE', 'ANNORESET', 'SCALELISTEDIT'], [(5, 'Escala'), (5, 'Sombreados')]),
     ]),
     ('Paramétrico', [
         P('Geométricas', 'AUTOCONSTRAIN', ['AUTOCONSTRAIN'],

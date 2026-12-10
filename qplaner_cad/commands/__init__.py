@@ -45,7 +45,14 @@ def alias(name, target, status=None, note=None):
 def load_all():
     """Importa todos los módulos de comandos (registran sus comandos al importarse)."""
     from . import (draw, modify, annotate, dims, layers, blocks, inquiry, view, files, output,  # noqa: F401
-                   settingscmds, param, solids, express, tools, grips, info, urban, networks, justcut)
+                   settingscmds, param, solids, express, tools, grips, info, urban, networks, justcut, profile, dimassoc, annoscale, hatchassoc, arrayassoc)
+    from ..core.document import CadDocument
+    if dimassoc.on_commit not in CadDocument.commit_hooks:
+        CadDocument.commit_hooks.append(dimassoc.on_commit)
+    if arrayassoc.on_commit not in CadDocument.commit_hooks:
+        CadDocument.commit_hooks.insert(0, arrayassoc.on_commit)     # primero: las copias nuevas pasan por los demás
+    if hatchassoc.on_commit not in CadDocument.commit_hooks:
+        CadDocument.commit_hooks.append(hatchassoc.on_commit)
     return COMMANDS
 
 

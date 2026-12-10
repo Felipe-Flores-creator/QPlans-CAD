@@ -23,7 +23,7 @@ EQUIV = {
     'GRAPHICSCONFIG': 'QGIS: Configuración > Opciones > Representación (aceleración y suavizado).',
     'QPMODE': 'La paleta PROPERTIES (Ctrl+1) muestra las propiedades de la selección.',
     'QUICKPROPERTIES': 'La paleta PROPERTIES (Ctrl+1) muestra las propiedades de la selección.',
-    'ANNOMONITOR': 'Las cotas no son asociativas: compruébelas con DIMREASSOCIATE tras modificar la geometría.',
+    'ANNOMONITOR': 'Las cotas asociativas (DIMASSOC = 2) se actualizan solas; DIMREASSOCIATE vuelve a asociar una cota suelta.',
     '3DOSNAP': 'Las referencias 3D no existen: QPlaner-CAD dibuja en planta.',
     'UCSDETECT': 'Use UCS Objeto o UCS 3 puntos para alinear el SCP.',
     'POINTCLOUD': 'Adjunte nubes de puntos .las/.laz con ATTACH (capa de nube de puntos de QGIS).',

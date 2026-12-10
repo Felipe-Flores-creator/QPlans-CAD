@@ -1183,16 +1183,23 @@ def OFFSET(ctx):
 # ------------------------------------------------------------------ MATRICES
 def _array_copies(ctx, ents, transforms, inst, meta):
     mirr = bool(int(ctx.var('MIRRTEXT', 0)))
+    try:
+        assoc = bool(int(ctx.var('ARRAYASSOCIATIVITY', 1)))
+    except (TypeError, ValueError):
+        assoc = True
     items = []
     for M in transforms:
         for e in ents:
             g, ch = E.transform_entity(e, M, mirr)
             a = {k: v for k, v in e.a.items() if k not in ('uid', 'orden')}
             a.update(ch)
-            a['inst'] = inst
+            if assoc:
+                a['inst'] = inst
             a['_key'] = e.key
             items.append((e.kind, g, a))
     ctx.add_many(items)
+    if not assoc:
+        return                       # ARRAYASSOCIATIVITY = 0: copias independientes, como en AutoCAD
     for e in ents:
         ctx.update(e, None, inst=inst)
     mats = dict(ctx.doc.meta.get('matrices') or {})
@@ -1243,15 +1250,29 @@ def _bbox(ents):
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _do_rect(ctx, ents, cols, rows, dx, dy, inst=None):
+def _do_rect(ctx, ents, cols, rows, dx, dy, inst=None, rot=0.0):
     inst = inst or new_id()
-    _array_copies(ctx, ents, _rect_transforms(cols, rows, dx, dy), inst,
-                  {'tipo': 'rect', 'cols': cols, 'rows': rows, 'dx': dx, 'dy': dy, 'src': [e.uid for e in ents]})
+    _array_copies(ctx, ents, _rect_transforms(cols, rows, dx, dy, rot), inst,
+                  {'tipo': 'rect', 'cols': cols, 'rows': rows, 'dx': dx, 'dy': dy, 'rot': rot,
+                   'src': [e.uid for e in ents]})
+    return inst
+
+
+def _do_path(ctx, ents, path_ent, n, spacing, align, inst=None, meta=None):
+    """Matriz de trayectoria: el origen ya está en el inicio de la curva (meta['base'])."""
+    inst = inst or new_id()
+    path = E.entity_segs(path_ent)
+    base = tuple((meta or {}).get('base') or G.seg_start(path[0]))
+    m = {'tipo': 'path', 'n': n, 'spacing': spacing, 'align': align, 'path': path_ent.uid,
+         'src': [e.uid for e in ents], 'base': list(base), 'a0': G.seg_dir_at(path[0], 0),
+         'metodo': (meta or {}).get('metodo', 'Medir')}
+    _array_copies(ctx, ents, _path_transforms(path, base, n, spacing, align), inst, m)
     return inst
 
 
 @command('ARRAYRECT', ['AR', 'MATRIZRECT', 'ARRAY', 'MATRIZ'], es='MATRIZRECT',
-         note='Las copias quedan agrupadas como una matriz (se seleccionan juntas) y se editan con ARRAYEDIT.')
+         note='Matriz asociativa: las copias se seleccionan juntas, se editan con ARRAYEDIT y siguen al objeto de '
+              'origen al modificarlo. ARRAYASSOCIATIVITY = 0 crea copias independientes.')
 def ARRAYRECT(ctx):
     ents = yield from ctx.select()
     if not ents:
@@ -1341,12 +1362,10 @@ def _arraypath(ctx, ents):
     align = str(al).upper().startswith('S')
     ref = ((x0 + x1) / 2, (y0 + y1) / 2)
     first = G.Affine.translate(base[0] - ref[0], base[1] - ref[1])
-    moved = apply_transform(ctx, ents, first)
+    apply_transform(ctx, ents, first)
     moved = [ctx.doc.get(e.key, e.uid) for e in ents]
-    inst = new_id()
-    _array_copies(ctx, moved, _path_transforms(path, base, n, spacing, align), inst,
-                  {'tipo': 'path', 'n': n, 'spacing': spacing, 'align': align, 'path': r[0].uid,
-                   'src': [e.uid for e in ents]})
+    _do_path(ctx, moved, r[0], n, spacing, align, meta={'base': list(base), 'metodo': 'Dividir' if str(k).startswith('D')
+                                                         else 'Medir'})
 
 
 @command('ARRAYPATH', ['MATRIZTRAYECTORIA'], es='MATRIZTRAYECTORIA')
@@ -1356,8 +1375,9 @@ def ARRAYPATH(ctx):
         yield from _arraypath(ctx, ents)
 
 
-@command('ARRAYEDIT', ['EDITARMATRIZ'], status=PARTIAL, es='EDITARMATRIZ',
-         note='Cambia filas, columnas, intervalos o número de elementos y regenera la matriz.')
+@command('ARRAYEDIT', ['EDITARMATRIZ'], es='EDITARMATRIZ',
+         note='Cambia filas, columnas, intervalos, número de elementos o método y regenera la matriz (también '
+              'las de trayectoria). Editar el objeto de origen o la curva actualiza la matriz sola.')
 def ARRAYEDIT(ctx):
     r = yield from ctx.entity('Designe matriz', filt=lambda e: bool(e.a.get('inst')) and e.a['inst'] in (ctx.doc.meta.get('matrices') or {}))
     if not r:
@@ -1373,14 +1393,33 @@ def ARRAYEDIT(ctx):
         dx = yield GetDist('Distancia entre columnas', default=meta['dx'])
         dy = yield GetDist('Distancia entre filas', default=meta['dy'])
         ctx.delete(copies)
-        _do_rect(ctx, src, cols, rows, dx, dy, inst)
+        _do_rect(ctx, src, cols, rows, dx, dy, inst, meta.get('rot', 0.0))
     elif meta['tipo'] == 'polar':
         n = yield GetNumber('Número de elementos', default=meta['n'], integer=True, minimum=2)
         fill = yield GetNumber('Ángulo de relleno', default=math.degrees(meta['fill']))
         ctx.delete(copies)
         _do_polar(ctx, src, tuple(meta['c']), n, math.radians(fill), meta['rot'], inst)
     else:
-        ctx.msg('Las matrices de trayectoria se editan borrándolas (U) y creándolas de nuevo.')
+        from .arrayassoc import regenerate
+        path = next((p for p in (ctx.doc.get(k, meta.get('path')) for k in ('lin',)) if p is not None), None) \
+            if meta.get('path') else None
+        if path is None:
+            ctx.msg('La curva de esta matriz ya no existe (o la matriz se separó de ella): solo se puede descomponer.')
+            return
+        total = G.segs_length(E.entity_segs(path))
+        k = yield GetKeyword('Método', options=['Dividir', 'Medir'], default=meta.get('metodo', 'Medir'))
+        m = dict(meta)
+        m['metodo'] = 'Dividir' if str(k).startswith('D') else 'Medir'
+        if m['metodo'] == 'Dividir':
+            m['n'] = yield GetNumber('Número de elementos', default=meta['n'], integer=True, minimum=2)
+            m['spacing'] = total / (m['n'] - 1)
+        else:
+            m['spacing'] = yield GetDist('Distancia entre elementos', default=meta['spacing'])
+            m['n'] = int(total / max(m['spacing'], 1e-9)) + 1
+        al = yield GetKeyword('¿Alinear elementos con la trayectoria?', options=['Sí', 'No'],
+                              default='Sí' if meta.get('align') else 'No')
+        m['align'] = str(al).upper().startswith('S')
+        regenerate(ctx, inst, m)
 
 
 @command('ARRAYCLASSIC', ['MATRIZCLASICA'], status=PARTIAL, es='MATRIZCLASICA',

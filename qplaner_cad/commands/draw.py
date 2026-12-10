@@ -844,7 +844,9 @@ def _hatch_settings(ctx):
 
 def _hatch(ctx, kind):
     from ..ui.dialogs import HatchDialog
+    from . import hatchassoc as HA
     st = _hatch_settings(ctx)
+    assoc = HA.enabled(ctx.doc)
     separate = False
     areas = []
     while True:
@@ -880,20 +882,25 @@ def _hatch(ctx, kind):
             continue
         if is_kw(p, 'SELECCIONAR OBJETOS'):
             ents = yield from ctx.select('Designe objetos', keys=('lin', 'pol'))
-            polys = [g for g in (poly_from_closed(e) for e in ents) if g is not None]
-            if not polys:
+            pairs = [(e, g) for e, g in ((e, poly_from_closed(e)) for e in ents
+                                         if e.kind not in ('HATCH', 'GRADIENT')) if g is not None]
+            if not pairs:
                 ctx.msg('No se encontró ningún contorno cerrado válido.')
                 continue
-            geoms = polys if separate else [QgsGeometry.unaryUnion(polys)]
-            for g in geoms:
-                areas.append(ctx.add(kind, g, patron=st['patron'], escala_pat=st['escala'], angulo_pat=st['angulo']))
+            groups = [([e], g) for e, g in pairs] if separate else \
+                [([e for e, _g in pairs], QgsGeometry.unaryUnion([g for _e, g in pairs]))]
+            for src, g in groups:
+                extra = {'datos': {'hassoc': HA.data_for_objects(src)}} if assoc else {}
+                areas.append(ctx.add(kind, g, patron=st['patron'], escala_pat=st['escala'], angulo_pat=st['angulo'],
+                                     **extra))
             continue
         ctx.msg('Analizando contornos...')
         g = find_area(ctx.doc, p)
         if g is None:
             ctx.msg('No se ha encontrado un contorno válido alrededor del punto (¿está abierto el contorno?).')
             continue
-        areas.append(ctx.add(kind, g, patron=st['patron'], escala_pat=st['escala'], angulo_pat=st['angulo']))
+        extra = {'datos': {'hassoc': HA.data_for_point(ctx.doc, p, g)}} if assoc else {}
+        areas.append(ctx.add(kind, g, patron=st['patron'], escala_pat=st['escala'], angulo_pat=st['angulo'], **extra))
     ctx.set_var('HPNAME', st['patron'])
     ctx.set_var('HPSCALE', st['escala'])
     ctx.set_var('HPANG', st['angulo'])
@@ -901,7 +908,8 @@ def _hatch(ctx, kind):
 
 @command('HATCH', ['H', 'BH', 'SB', 'SOMBREA'], es='SOMBREA',
          note='Detección de contornos por punto interno (con islas) o por objetos. Los patrones ANSI y los más usados '
-              'se dibujan con simbología QGIS; algunos son aproximados. El sombreado no es asociativo.')
+              'se dibujan con simbología QGIS; algunos son aproximados. Es asociativo (HPASSOC = 1): sigue a su '
+              'contorno al moverlo, estirarlo o editarlo.')
 def HATCH(ctx):
     yield from _hatch(ctx, 'HATCH')
 

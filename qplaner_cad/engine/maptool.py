@@ -646,7 +646,7 @@ class CadMapTool(QgsMapTool):
         self.hot = None
         self.engine.set_selection(SEL.expand(self.engine.doc, [ent]))
         k = ent.kind
-        from ..commands import urban
+        from ..commands import urban, profile
         if urban.record_of(self.engine.doc, ent)[1]:
             self.engine.run_command('URBEDIT')
             return
@@ -655,6 +655,8 @@ class CadMapTool(QgsMapTool):
             self.engine.run_command('TEXTEDIT')
             if self.engine.req is not None and self.engine.req.kind == 'entity':
                 self.engine.input_entity_at(raw)
+        elif k != 'ATTRIB' and profile.profile_inst(self.engine.doc, ent):
+            self.engine.run_command('OBJPROFILE')     # poste o árbol: su perfil
         elif k == 'ATTRIB' or (ent.a.get('bloque') and k != 'DIMTEXT'):
             self.engine.run_command('EATTEDIT')
         elif k in ('HATCH', 'GRADIENT'):
