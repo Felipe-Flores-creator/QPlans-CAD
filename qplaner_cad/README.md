@@ -43,7 +43,13 @@ La lista completa, con alias, estado y nota de cada comando, está en [COMANDOS.
 - **Botón QP ▾:** archivo, impresión, opciones, ayuda y *Todas las herramientas*, con la guía
   completa ordenada por sección.
 - **Buscador de comandos** a la derecha, y botón ▴ (o doble clic en una pestaña) para
-  minimizar la cinta.
+  minimizar la cinta. También se puede arrastrar el tirador de su borde inferior: hacia arriba
+  la recoge para ganar espacio de dibujo y hacia abajo la despliega.
+- **Suavizar (Inicio › Modificar):** convierte la esquina de una polilínea, o de dos líneas que
+  se tocan, en una curva tangente. Se arrastra para dar la curvatura o se escribe el radio. La
+  curva queda editable: su pinzamiento central la abre o la cierra, y volver a usar SUAVIZAR
+  sobre ella cambia el radio (0 devuelve la esquina viva). La opción Todos suaviza toda la
+  polilínea.
 - **Capa, color, tipo y grosor de línea actuales** están en los paneles Capas y Propiedades de
   Inicio. Con objetos designados, cambian los de esos objetos.
 

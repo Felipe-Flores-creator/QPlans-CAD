@@ -724,6 +724,12 @@ class CadMapTool(QgsMapTool):
                     return text_grip_preview(self.hot['ent'], kind, p, base)
                 except Exception:
                     return [[base, p]]
+            if kind == 'sr':
+                from ..commands.smooth import grip_preview
+                try:
+                    return grip_preview(self.hot['ent'], self.hot['idx'], p) or [[base, p]]
+                except Exception:
+                    return [[base, p]]
             if kind in ('u', 'us'):
                 from ..commands import urban
                 try:

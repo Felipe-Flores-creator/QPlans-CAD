@@ -65,8 +65,11 @@ def grips_for(doc, ent):
         out = [((x[0], x[1]), 'v', i) for i, x in enumerate(v)]
         n = len(v) if d.get('closed') else len(v) - 1
         segs = G.pline_segs([tuple(x) for x in v], d.get('closed', False))
+        from .smooth import fillet_segments
+        curves = set(fillet_segments(d))
         for i, s in enumerate(segs[:n]):
-            out.append((G.seg_mid(s), 'mid', i))
+            # curva suavizada: su pinzamiento central cambia la curvatura (hacia la esquina la cierra)
+            out.append((G.seg_mid(s), 'sr' if i in curves else 'mid', i))
         return out
     if ent.key == 'pol':
         c = ent.geom.centroid().asPoint()
@@ -148,6 +151,10 @@ def _stretch(ctx, ent, kind, idx, p, base):
     if kind == 'dp':
         from .dims import rebuild
         rebuild(ctx, ent, **{idx: list(p)}, tp=None)
+        return
+    if kind == 'sr':
+        from .smooth import grip_apply
+        grip_apply(ctx, ent, idx, p)
         return
     if kind == 'lv':
         pts = [list(q) for q in d['pts']]
