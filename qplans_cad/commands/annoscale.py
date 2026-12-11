@@ -6,6 +6,7 @@ anotación, y TRAZAR a una escala fija la pone igual a la del trazado.
 from . import command, alias, FULL, PARTIAL, INFO
 from ..core import anno as A
 from ..engine.requests import GetKeyword, GetString
+from ..core.log import ignorado
 
 
 @command('CANNOSCALE', ['ESCALAANOTACION', 'ESCALAANOTACIÓN'], es='ESCALAANOTACIÓN',
@@ -30,7 +31,7 @@ def CANNOSCALE(ctx):
     try:
         ctx.engine.plugin._sync_status()
     except Exception:
-        pass
+        ignorado('commands.annoscale.CANNOSCALE')
 
 
 @command('ANNOTATIVE', ['ANOTATIVO', 'ANNOTATIVEDWG'], es='ANOTATIVO',
@@ -50,7 +51,7 @@ def ANNOTATIVE(ctx):
     try:
         ctx.engine.plugin._sync_status()
     except Exception:
-        pass
+        ignorado('commands.annoscale.ANNOTATIVE')
 
 
 def _annotatable(e):

@@ -13,6 +13,7 @@ from qgis.PyQt.QtWidgets import (QAbstractItemView, QComboBox, QDockWidget, QHBo
 from ..core import entities as E
 from ..core import geom as G
 from ..core.colors import describe, parse_color
+from ..core.log import ignorado
 
 DARK = ('QWidget { background:#2b3138; color:#e0e4e8; } QTableWidget, QListWidget, QTextBrowser, QLineEdit, QComboBox '
         '{ background:#1e2329; color:#e8e8e8; gridline-color:#3d4550; } QHeaderView::section { background:#23282e; '
@@ -346,7 +347,7 @@ class PropertiesPanel(_Dock):
                         a = g.area() if e.key == 'pol' else abs(G.polygon_area([tuple(v[:2]) for v in d['v']]))
                         self._row('Área', G.fmt(a, 4), False)
                     except Exception:
-                        pass
+                        ignorado('ui.docks.refresh')
                 if e.key == 'pto':
                     p = E.point_of(g)
                     self._row('Posición', '%s, %s' % (G.fmt(p[0], 4), G.fmt(p[1], 4)), False)

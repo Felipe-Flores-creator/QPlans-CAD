@@ -3,6 +3,7 @@ from . import command, alias, FULL, PARTIAL, INFO, QGIS
 from ._util import is_kw
 from ..core.settings import OSNAP_BITS
 from ..engine.requests import GetPoint, GetNumber, GetKeyword, GetString, GetDist, GetAngle
+from ..core.log import ignorado
 
 
 def _toggle(ctx, name, label):
@@ -340,7 +341,7 @@ def CUI(ctx):
     try:
         ctx.iface.showOptionsDialog(ctx.iface.mainWindow(), 'mOptionsPageCustomization')
     except Exception:
-        pass
+        ignorado('commands.settingscmds.CUI')
 
 
 @command('RIBBON', ['CINTA', 'RIBBONCLOSE'], undo=False, needs_doc=False, es='CINTA', note='Muestra u oculta la cinta de opciones.')

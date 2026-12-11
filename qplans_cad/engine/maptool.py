@@ -25,6 +25,7 @@ from ..core import entities as E
 from ..core import geom as G
 from ..core import units as U
 from ..core.settings import OSNAP_BITS
+from ..core.log import ignorado
 
 
 def _rb(canvas, gtype, color, width=1, fill=None, dash=False):
@@ -685,7 +686,7 @@ class CadMapTool(QgsMapTool):
             try:
                 lines.extend(E.geom_lines(E.outline_geom(e)))
             except Exception:
-                pass
+                ignorado('engine.maptool.update_selection')
         self._set_lines(self.rb_sel, lines)
         self.grips = []
         if doc is not None and sel and int(self.engine.settings.get('GRIPS') or 1) and len(sel) <= 300:

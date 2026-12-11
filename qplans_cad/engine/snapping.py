@@ -11,6 +11,7 @@ from qgis.core import QgsGeometry, QgsPointXY, QgsRectangle
 
 from ..core import entities as E
 from ..core import geom as G
+from ..core.log import ignorado
 
 PRIORITY = {'END': 0, 'INT': 1, 'CEN': 2, 'MID': 3, 'QUA': 4, 'NOD': 5, 'INS': 6, 'GCE': 7, 'TAN': 8, 'PER': 9,
             'EXT': 10, 'PAR': 11, 'APP': 12, 'NEA': 20}
@@ -83,7 +84,7 @@ class Snapper:
                         QgsGeometry.fromPolygonXY([[QgsPointXY(*x) for x in G.segs_points(segs)]]).centroid().asPoint()
                     add((c.x(), c.y()), 'GCE')
                 except Exception:
-                    pass
+                    ignorado('engine.snapping.add')
             if 'CEN' in modes and e.kind == 'ELLIPSE':
                 add(tuple(e.d['c']), 'CEN')
             if e.kind in ('SPLINE', 'ELLIPSE') and 'END' in modes:

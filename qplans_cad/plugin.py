@@ -19,6 +19,7 @@ from .core import geom as G
 from .core.document import CadDocument
 from .core.settings import Settings
 from .engine.engine import CommandEngine
+from .core.log import ignorado
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -221,7 +222,7 @@ class QPlansCadPlugin:
             try:
                 self.iface.actionPan().trigger()
             except Exception:
-                pass
+                ignorado('plugin.close_cad')
         self.action.setChecked(False)
         for d in self.docks.values():
             d.hide()
@@ -1009,7 +1010,7 @@ class QPlansCadPlugin:
             try:
                 d.flush_activity()
             except Exception:
-                pass
+                ignorado('plugin._project_cleared')
         self.documents = []
         self.engine.set_doc(None)
         self.refresh_ui()

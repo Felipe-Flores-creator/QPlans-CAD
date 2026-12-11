@@ -16,6 +16,7 @@ from ..core import entities as E
 from ..core import geom as G
 from ..engine.engine import CommandError
 from ..engine.requests import GetPoint, GetNumber, GetKeyword, GetString
+from ..core.log import ignorado
 
 
 # ------------------------------------------------------------------ segmentos editables
@@ -282,7 +283,7 @@ def evaluate_all(doc):
                 vals[k] = float(safe_eval(str(v.get('expr', v.get('valor'))), vals))
                 changed = True
             except Exception:
-                pass
+                ignorado('commands.param.evaluate_all')
         if not changed:
             break
     return vals

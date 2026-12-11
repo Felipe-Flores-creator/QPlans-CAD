@@ -21,6 +21,7 @@ from ..compat import QAction, QActionGroup
 from ..core import catalog as CAT
 from ..core import howto as HT
 from . import icons as IC
+from ..core.log import ignorado
 
 LARGE, MEDIUM, SMALL, COLLAPSED = range(4)
 ROW_H = 22
@@ -825,7 +826,7 @@ class Ribbon(QDockWidget):
             from qgis.core import QgsSettings
             QgsSettings().setValue('qplans_cad/ribbon_minimized', self.minimized)
         except Exception:
-            pass
+            ignorado('ui.ribbon.set_minimized')
 
     def toggle_minimized(self):
         self.set_minimized(not self.minimized)

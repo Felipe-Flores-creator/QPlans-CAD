@@ -14,6 +14,7 @@ import math
 
 from ..core import entities as E
 from ..core import geom as G
+from ..core.log import ignorado
 
 
 def arrays(doc):
@@ -162,7 +163,7 @@ def on_commit(doc, ops):
         try:
             same_geom = op[3][0].isGeosEqual(op[4][0])
         except Exception:
-            pass
+            ignorado('commands.arrayassoc.on_commit')
         if same_geom and all(before.get(k) == v for k, v in attrs.items() if k not in ('inst', 'orden')):
             continue                       # solo se marcó como parte de la matriz: no es una edición
         changed.add(op[2])

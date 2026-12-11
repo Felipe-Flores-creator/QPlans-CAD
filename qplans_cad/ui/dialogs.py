@@ -14,6 +14,7 @@ from qgis.PyQt.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialo
 from ..compat import exec_dialog, accepted
 from ..core import entities as E
 from ..core import geom as G
+from ..core.log import ignorado
 
 OK_CANCEL = QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
 
@@ -148,7 +149,7 @@ def _pattern_icons(cb):
             pt.end()
             cb.setItemIcon(i, QIcon(pm))
     except Exception:
-        pass
+        ignorado('ui.dialogs._pattern_icons')
 
 
 class HatchDialog(Base):

@@ -20,6 +20,7 @@ from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsFeature, QgsFeatur
                        QgsVectorLayer, QgsLayerTreeGroup, QgsExpression)
 
 from . import entities as E
+from .log import ignorado
 
 try:
     from qgis.PyQt.QtCore import QMetaType
@@ -74,7 +75,7 @@ def _attr(v, default):
         if hasattr(v, 'isNull') and v.isNull():
             return default
     except Exception:
-        pass
+        ignorado('core.document._attr')
     return v
 
 
@@ -277,7 +278,7 @@ class CadDocument(QObject):
                 for col in ('uid', 'inst', 'grupo'):
                     conn.executeSql('CREATE INDEX IF NOT EXISTS "idx_%s_%s" ON "%s" ("%s")' % (table, col, table, col))
         except Exception:
-            pass        # archivo de solo lectura u otro motor: funciona igual, solo más lento
+            ignorado('core.document._ensure_indexes')        # archivo de solo lectura u otro motor: funciona igual, solo más lento
 
     def rebuild_index(self):
         self.max_order = 0

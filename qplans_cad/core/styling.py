@@ -13,6 +13,7 @@ from qgis.core import (Qgis, QgsExpression, QgsFeatureRequest, QgsFillSymbol, Qg
                        QgsTextFormat, QgsVectorLayerSimpleLabeling, QgsPropertyCollection, QgsSVGFillSymbolLayer)
 
 from .document import DEFAULT_LINETYPES
+from .log import ignorado
 
 MM = Qgis.RenderUnit.Millimeters
 MU = Qgis.RenderUnit.MapUnits
@@ -212,7 +213,7 @@ def _fill_pattern(doc, name):
         try:
             sl.setSubSymbol(None)          # sin contorno propio: el borde lo dibuja el sombreado si corresponde
         except Exception:
-            pass
+            ignorado('core.styling._fill_pattern')
         sym.appendSymbolLayer(sl)
         return sym
     if spec[1] == 'dots':
@@ -363,19 +364,19 @@ def text_labeling(doc):
         s.placementSettings().setOverlapHandling(Qgis.LabelOverlapHandling.AllowOverlapAtNoCost)
         s.placementSettings().setAllowDegradedPlacement(True)
     except Exception:
-        pass
+        ignorado('core.styling.text_labeling')
     try:
         s.obstacleSettings().setIsObstacle(False)
     except Exception:
-        pass
+        ignorado('core.styling.text_labeling')
     try:
         s.upsidedownLabels = Qgis.UpsideDownLabelHandling.AlwaysAllowUpsideDown
     except Exception:
-        pass
+        ignorado('core.styling.text_labeling')
     try:
         s.multilineAlign = Qgis.LabelMultiLineAlignment.FollowPlacement
     except Exception:
-        pass
+        ignorado('core.styling.text_labeling')
     P = QgsPalLayerSettings.Property
     dd = s.dataDefinedProperties()
     dd.setProperty(P.Size, QgsProperty.fromExpression('coalesce("altura", 2.5) / 0.716'))
@@ -407,7 +408,7 @@ def apply_3d(doc):
         sym.setDataDefinedProperties(props)
         doc.layers['pol'].setRenderer3D(QgsVectorLayer3DRenderer(sym))
     except Exception:
-        pass
+        ignorado('core.styling.apply_3d')
 
 
 def apply(doc):

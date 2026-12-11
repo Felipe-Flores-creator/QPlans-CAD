@@ -4,7 +4,6 @@ import json
 import math
 import os
 import shutil
-import subprocess
 import tempfile
 import zipfile
 
@@ -18,6 +17,7 @@ from ..core import geom as G
 from ..core import dxf as DXF
 from ..engine.engine import CommandError
 from ..engine.requests import GetPoint, GetNumber, GetKeyword, GetString, Kw
+from ..core.log import ignorado
 
 DRAWING_FILTER = 'Dibujo QPlans-CAD (*.gpkg);;Dibujo AutoCAD DXF (*.dxf);;Dibujo AutoCAD DWG (*.dwg)'
 
@@ -53,9 +53,20 @@ def convert_dwg(src, out_fmt):
                            'Mientras tanto, guarde el archivo como DXF desde AutoCAD.')
     tmp_in = tempfile.mkdtemp(prefix='qpc_in_')
     tmp_out = tempfile.mkdtemp(prefix='qpc_out_')
+    # Solo se ejecuta ODA File Converter: un archivo existente con ese nombre. Los argumentos van como
+    # lista (sin intérprete de comandos), así que el nombre del dibujo no puede inyectar órdenes.
+    if not (os.path.isfile(exe) and os.path.basename(exe).lower().startswith('odafileconverter')):
+        raise CommandError('La ruta de ODA File Converter no es válida: %s' % exe)
+    if out_fmt.upper() not in ('DXF', 'DWG'):
+        raise CommandError('Formato de conversión no admitido: %s' % out_fmt)
     shutil.copy(src, tmp_in)
-    subprocess.run([exe, tmp_in, tmp_out, 'ACAD2018', out_fmt, '0', '1', '*.' + os.path.splitext(src)[1][1:].upper()],
-                   check=False, timeout=300)
+    from qgis.PyQt.QtCore import QProcess
+    proc = QProcess()
+    proc.start(exe, [tmp_in, tmp_out, 'ACAD2018', out_fmt.upper(), '0', '1',
+                     '*.' + os.path.splitext(src)[1][1:].upper()])
+    if not proc.waitForFinished(300000):        # 5 minutos como máximo
+        proc.kill()
+        proc.waitForFinished(5000)
     res = glob.glob(os.path.join(tmp_out, '*.' + out_fmt.lower())) + glob.glob(os.path.join(tmp_out, '*.' + out_fmt.upper()))
     if not res:
         raise CommandError('ODA File Converter no pudo convertir %s.' % os.path.basename(src))
@@ -619,7 +630,7 @@ def _style_xref(path, lyrs):
                             l.setLabelsEnabled(True)
                         l.setOpacity(0.7)
     except Exception:
-        pass
+        ignorado('commands.files._style_xref')
 
 
 @command('XATTACH', ['XA', 'REFX', 'XREF', 'XR', 'EXTERNALREFERENCES', 'REFEXTERNAS', 'XOPEN', 'XBIND', 'XCLIP', 'CLASSICXREF'],

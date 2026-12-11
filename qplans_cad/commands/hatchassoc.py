@@ -13,6 +13,7 @@ from qgis.core import QgsExpression, QgsGeometry, QgsPointXY
 from . import command
 from ._util import find_area, poly_from_closed
 from ..core import entities as E
+from ..core.log import ignorado
 
 HATCH_KINDS = ('HATCH', 'GRADIENT')
 SKIP_KINDS = HATCH_KINDS + ('WIPEOUT', 'DIMARROW', 'DIM', 'DIMTEXT', 'LEADER')
@@ -49,6 +50,7 @@ def border_uids(doc, g, exclude=()):
             if e.geom.distance(bnd) <= TOL:
                 out.append(e.uid)
         except Exception:
+            ignorado('commands.hatchassoc.border_uids')
             continue
     return out
 

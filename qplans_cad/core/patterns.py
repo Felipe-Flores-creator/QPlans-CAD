@@ -6,11 +6,38 @@ QGIS (param(outline), param(outline-width)) para seguir el color de la entidad.
 """
 import math
 import os
-import random
 
 STROKE = 'stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" ' \
          'stroke-linecap="round" stroke-linejoin="round"'
 FILL = 'fill="param(outline) #000000" stroke="none"'
+
+
+class _Rnd:
+    """Generador determinista (xorshift32) para el trazo «a mano» de los mosaicos.
+
+    No es aleatoriedad de seguridad: solo hace que cada patrón salga siempre igual a partir de su
+    semilla. Se usa en lugar del módulo random para no depender de él en un contexto decorativo.
+    """
+
+    def __init__(self, seed):
+        self.s = (seed * 2654435761) & 0xFFFFFFFF or 1
+
+    def _next(self):
+        x = self.s
+        x ^= (x << 13) & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= (x << 5) & 0xFFFFFFFF
+        self.s = x
+        return x / 4294967296.0
+
+    def uniform(self, a, b):
+        return a + (b - a) * self._next()
+
+    def randrange(self, n):
+        return min(int(self._next() * n), n - 1)
+
+    def choice(self, seq):
+        return seq[self.randrange(len(seq))]
 
 
 def _f(v):
@@ -49,7 +76,7 @@ def _wrap(w, h, x, y):
 # ------------------------------------------------------------------ diseños (unidades: cm)
 def cesped():
     w = h = 50.0
-    rnd = random.Random(7)
+    rnd = _Rnd(7)
     body = []
     for _ in range(11):
         cx, cy = rnd.uniform(0, w), rnd.uniform(0, h)
@@ -106,13 +133,13 @@ def _planks(w, h, rows, ends, rnd, waves, knots=0):
 
 def madera():
     w, h = 120.0, 60.0
-    rnd = random.Random(3)
+    rnd = _Rnd(3)
     return w, h, _shift(w, h, _planks(w, h, 4, [[30], [90], [60], [10]], rnd, 2), 3, 3)
 
 
 def madera_rustica():
     w, h = 160.0, 80.0
-    rnd = random.Random(11)
+    rnd = _Rnd(11)
     body = _planks(w, h, 4, [[50], [130], [20, 100], [75]], rnd, 3, knots=4)
     # clavos junto a las uniones
     for i, ends in enumerate([[50], [130], [20, 100], [75]]):
@@ -125,7 +152,7 @@ def madera_rustica():
 
 def cemento():
     w = h = 40.0
-    rnd = random.Random(5)
+    rnd = _Rnd(5)
     body = []
     for _ in range(26):
         cx, cy = rnd.uniform(0, w), rnd.uniform(0, h)
@@ -213,7 +240,7 @@ def adoquin_abanico():
 def adoquin_piedra():
     """Adoquín de piedra (empedrado): hileras de 12 cm con piedras de largos distintos y bordes redondeados."""
     w, h = 100.0, 60.0
-    rnd = random.Random(9)
+    rnd = _Rnd(9)
     body = []
     rows = 5
     rh = h / rows

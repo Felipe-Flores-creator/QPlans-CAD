@@ -8,6 +8,7 @@ import json
 
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.core import QgsSettings
+from .log import ignorado
 
 PREFIX = 'qplans_cad/'
 OLD_PREFIX = 'qplaner_cad/'      # nombre anterior del complemento (QPlaner-CAD)
@@ -63,7 +64,7 @@ class Settings(QObject):
         try:
             migrate_old_settings(self.s)
         except Exception:
-            pass
+            ignorado('core.settings.__init__')
         self._cache = {}
 
     def var_names(self):

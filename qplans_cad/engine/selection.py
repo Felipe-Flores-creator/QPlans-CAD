@@ -2,6 +2,7 @@
 from qgis.core import QgsGeometry, QgsPointXY, QgsRectangle
 
 from ..core import entities as E
+from ..core.log import ignorado
 
 
 def _rect(pt, tol):
@@ -30,7 +31,7 @@ def hit_distance(ent, pt, tol, family=''):
             boundary = QgsGeometry(ent.geom.constGet().boundary())
             d = boundary.distance(p)
         except Exception:
-            pass
+            ignorado('engine.selection.hit_distance')
         return d if d <= tol else None
     d = ent.geom.distance(p)
     return d if d <= tol else None

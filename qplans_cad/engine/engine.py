@@ -19,6 +19,7 @@ from .requests import (GetAngle, GetCorner, GetDist, GetEntity, GetKeyword, GetN
 from ..core import entities as E
 from ..core import geom as G
 from ..core import units as U
+from ..core.log import ignorado
 
 
 class CommandError(Exception):
@@ -537,7 +538,7 @@ class CommandEngine(QObject):
             try:
                 g.close()
             except Exception:
-                pass
+                ignorado('engine.engine.cancel')
             self.message.emit('*Cancelar*')
             self._finish()
         else:
