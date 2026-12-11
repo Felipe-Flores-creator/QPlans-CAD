@@ -18,10 +18,8 @@ Qt = QtCore.Qt
 
 
 def exec_dialog(dlg):
-    """Ejecuta un diálogo modal en Qt5 o Qt6."""
-    if hasattr(dlg, "exec"):
-        return dlg.exec()
-    return dlg.exec_()
+    """Ejecuta un diálogo modal. exec() existe en PyQt5 5.15 (QGIS 3) y en PyQt6 (QGIS 4)."""
+    return dlg.exec()
 
 
 def accepted(result):
