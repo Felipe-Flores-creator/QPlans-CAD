@@ -261,6 +261,57 @@ def adoquin_piedra():
     return w, h, body
 
 
+def ladrillo():
+    """Muro de ladrillo a la vista: ladrillos de 29 x 7 cm trabados a media pieza, con junta de mortero de 1 cm."""
+    w, h = 30.0, 16.0
+    body = [_rect(0.5, 0.5, 29.5, 7.5)] + [_rect(x + 0.5, 8.5, x + 29.5, 15.5) for x in (-15, 15)]
+    return w, h, body
+
+
+def _clip(poly, n, d):
+    """Parte del polígono convexo con n·p <= d."""
+    out = []
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        da, db = a[0] * n[0] + a[1] * n[1] - d, b[0] * n[0] + b[1] * n[1] - d
+        if da <= 0:
+            out.append(a)
+        if (da < 0 < db) or (db < 0 < da):
+            t = da / (da - db)
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
+
+
+def pedregoso():
+    """Suelo o muro pedregoso: piedras irregulares de 10 a 25 cm, de cantos redondeados, encajadas entre sí."""
+    w = h = 100.0
+    n = 6
+    c = w / n
+    rnd = _Rnd(21)
+    # una piedra por casilla, corrida al azar: tamaños distintos sin dejar huecos (celdas de Voronoi)
+    sites = [((i + 0.5 + rnd.uniform(-0.42, 0.42)) * c, (j + 0.5 + rnd.uniform(-0.42, 0.42)) * c)
+             for j in range(n) for i in range(n)]
+    near = [q for x, y in sites for q in _wrap(w, h, x, y)]
+    body = []
+    for sx, sy in sites:
+        poly = [(sx - 40, sy - 40), (sx + 40, sy - 40), (sx + 40, sy + 40), (sx - 40, sy + 40)]
+        for x, y in near:
+            dx, dy = x - sx, y - sy
+            dd = math.hypot(dx, dy)
+            if 1e-6 < dd < 80:
+                u = (dx / dd, dy / dd)
+                poly = _clip(poly, u, sx * u[0] + sy * u[1] + dd / 2 - 0.6)       # 0.6: media junta
+        for _ in range(3):                  # redondea los cantos (Chaikin)
+            poly = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                    for a, b in zip(poly, poly[1:] + poly[:1]) for t in (0.25, 0.75)]
+        for dx, dy in _wrap(w, h, 0.0, 0.0):
+            pts = [(x + dx, y + dy) for x, y in poly]
+            if max(p[0] for p in pts) > 0 and min(p[0] for p in pts) < w \
+                    and max(p[1] for p in pts) > 0 and min(p[1] for p in pts) < h:
+                body.append(_path(pts, close=True))
+    return w, h, body
+
+
 # nombre -> (descripción, función)
 DESIGNS = {
     'CESPED': ('CÉSPED - pasto, áreas verdes', cesped),
@@ -275,13 +326,16 @@ DESIGNS = {
     'ADOQUIN-CESTA': ('ADOQUÍN CESTA - 20 x 10 cm en tejido de cesta', adoquin_cesta),
     'ADOQUIN-ABANICO': ('ADOQUÍN ABANICO - empedrado en abanico', adoquin_abanico),
     'ADOQUIN-PIEDRA': ('ADOQUÍN PIEDRA - empedrado de piedras irregulares', adoquin_piedra),
+    'LADRILLO': ('LADRILLO - muro de ladrillo a la vista de 29 x 7 cm', ladrillo),
+    'PEDREGOSO': ('PEDREGOSO - piedras irregulares de 10 a 25 cm', pedregoso),
 }
 
 # nombres con tilde o en otras formas que también se aceptan al escribir el patrón
 ALIASES = {'CÉSPED': 'CESPED', 'PASTO': 'CESPED', 'CERÁMICA': 'CERAMICA', 'MADERA-RÚSTICA': 'MADERA-RUSTICA',
            'MADERARUSTICA': 'MADERA-RUSTICA', 'HEXAGONO': 'HEXAGONAL', 'HEXÁGONO': 'HEXAGONAL', 'ADOQUÍN': 'ADOQUIN',
            'HORMIGON': 'CEMENTO', 'HORMIGÓN': 'CEMENTO', 'ESPIGA': 'ADOQUIN-ESPIGA', 'CESTA': 'ADOQUIN-CESTA',
-           'ABANICO': 'ADOQUIN-ABANICO', 'EMPEDRADO': 'ADOQUIN-PIEDRA'}
+           'ABANICO': 'ADOQUIN-ABANICO', 'EMPEDRADO': 'ADOQUIN-PIEDRA', 'LADRILLOS': 'LADRILLO',
+           'PIEDRA': 'PEDREGOSO', 'PIEDRAS': 'PEDREGOSO', 'PIRCA': 'PEDREGOSO'}
 
 
 def canonical(name):

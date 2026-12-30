@@ -667,7 +667,7 @@ def _write_entity(w, e, doc, E):
         w(10, float(d['c'][0])); w(20, float(d['c'][1])); w(30, 0.0); w(40, float(d['r']))
         w(50, math.degrees(d['a0']) % 360.0); w(51, math.degrees(d['a0'] + d['sw']) % 360.0)
         return 1
-    if 'v' in d and d.get('v'):
+    if E.has_verts(d):
         _poly(w, a, d['v'], d.get('closed', False), a.get('altura') or 0.0)
         return 1
     n = 0

@@ -231,6 +231,10 @@ class CommandLine(QDockWidget):
 
     # ------------------------------------------------------------ envío
     def _submit(self, text):
+        if not text.strip() and self.plugin.tool.polygon_open():
+            self.edit.clear()
+            self.plugin.tool.close_polygon()        # Intro cierra el polígono de selección, no el comando
+            return
         self.comp.popup().hide()
         self.edit.clear()
         shown = text if text else ''
@@ -242,8 +246,7 @@ class CommandLine(QDockWidget):
         self.engine.input_text(text)
 
     def _escape(self):
-        self.edit.clear()
-        self.engine.cancel()
+        self.plugin.escape()
 
     def feed_key(self, e):
         """Recibe una tecla pulsada sobre el lienzo (escribir sin hacer clic en la línea de comandos)."""

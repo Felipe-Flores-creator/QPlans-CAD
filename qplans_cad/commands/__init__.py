@@ -25,6 +25,7 @@ class CommandDef:
         self.needs_doc = needs_doc
         self.repeatable = repeatable
         self.spanish = spanish
+        self.symbol = None          # 'muro' / 'libre' si coloca un símbolo con clics seguidos
 
 
 def command(name, aliases=(), status=FULL, note='', undo=True, needs_doc=True, repeatable=True, es=''):
@@ -45,14 +46,22 @@ def alias(name, target, status=None, note=None):
 def load_all():
     """Importa todos los módulos de comandos (registran sus comandos al importarse)."""
     from . import (draw, modify, annotate, dims, layers, blocks, inquiry, view, files, output,  # noqa: F401
-                   settingscmds, param, solids, express, tools, grips, info, urban, networks, justcut, profile, dimassoc, annoscale, hatchassoc, arrayassoc, smooth)
+                   settingscmds, param, solids, express, tools, grips, info, urban, networks, justcut, profile, dimassoc, annoscale, hatchassoc, arrayassoc, smooth,
+                   walls, openings, dwelling, dwelling_symbols, structure, layertemplate, autodim)
     from ..core.document import CadDocument
     if dimassoc.on_commit not in CadDocument.commit_hooks:
         CadDocument.commit_hooks.append(dimassoc.on_commit)
     if arrayassoc.on_commit not in CadDocument.commit_hooks:
         CadDocument.commit_hooks.insert(0, arrayassoc.on_commit)     # primero: las copias nuevas pasan por los demás
+    if walls.on_commit not in CadDocument.commit_hooks:
+        # después de las matrices y antes de cotas, sombreados y campos, que así ven los muros ya limpios
+        CadDocument.commit_hooks.insert(1, walls.on_commit)
     if hatchassoc.on_commit not in CadDocument.commit_hooks:
         CadDocument.commit_hooks.append(hatchassoc.on_commit)
+    if annotate.on_commit not in CadDocument.commit_hooks:
+        CadDocument.commit_hooks.append(annotate.on_commit)        # al final: los campos ven los contornos ya rehechos
+    if openings.on_commit not in CadDocument.commit_hooks:
+        CadDocument.commit_hooks.append(openings.on_commit)        # cuadro de puertas y ventanas al día
     return COMMANDS
 
 

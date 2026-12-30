@@ -644,8 +644,9 @@ def material_hatch():
     from qplans_cad.ui.dialogs import HatchDialog
     clear()
     want = ['CESPED', 'BALDOSA', 'CERAMICA', 'MADERA', 'MADERA-RUSTICA', 'CEMENTO', 'HEXAGONAL',
-            'ADOQUIN', 'ADOQUIN-ESPIGA', 'ADOQUIN-CESTA', 'ADOQUIN-ABANICO', 'ADOQUIN-PIEDRA']
-    check(all(n in HATCH_PATTERNS for n in want), 'los 12 materiales están en la lista de patrones')
+            'ADOQUIN', 'ADOQUIN-ESPIGA', 'ADOQUIN-CESTA', 'ADOQUIN-ABANICO', 'ADOQUIN-PIEDRA',
+            'LADRILLO', 'PEDREGOSO']
+    check(all(n in HATCH_PATTERNS for n in want), 'los 14 materiales están en la lista de patrones')
     ok = True
     for n in want:
         path, w = P.svg_path(n)

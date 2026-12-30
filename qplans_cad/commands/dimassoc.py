@@ -151,6 +151,8 @@ def regenerate(data, new):
         d['pd'] = _move_with(d['pd'], m0, u0, nn0, m1, u1, nn1)
         if d.get('tp'):
             d['tp'] = _move_with(d['tp'], m0, u0, nn0, m1, u1, nn1)
+        if d.get('cortes'):
+            d['cortes'] = [_move_with(q, m0, u0, nn0, m1, u1, nn1) for q in d['cortes']]
         d['p1'], d['p2'] = list(n1), list(n2)
     elif t == 'ord':
         o, n = tuple(d['p']), tuple(new['p'])
@@ -198,16 +200,8 @@ class _DocCtx:
 
 
 def _rebuild(doc, head, data):
-    from .dims import build_dim
-    ctx = _DocCtx(doc)
-    inst = head.a['inst']
-    capa = head.a['capa']
-    parts = doc.by_attr('inst', inst)
-    doc.delete(parts)
-    build_dim(ctx, data, inst)
-    for e in doc.by_attr('inst', inst):
-        if e.a.get('capa') != capa:
-            doc.update(e, None, capa=capa)
+    from .dims import replace_parts
+    replace_parts(_DocCtx(doc), head, data)
 
 
 def _same_pt(a, b):

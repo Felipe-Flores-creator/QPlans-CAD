@@ -85,7 +85,9 @@ def TEXT(ctx):
     line = 0
     while True:
         q = G.polar(p, math.radians(rot) - math.pi / 2, h * 1.6667 * line)
-        txt = yield GetString('Indique texto (Intro en una línea vacía para terminar)', spaces=True, default='')
+        req = GetString('Indique texto (Intro en una línea vacía para terminar)', spaces=True, default='')
+        req.click_ends = True        # un clic en el dibujo termina de escribir y vuelve a «Comando:»
+        txt = yield req
         if not txt:
             return
         ctx.add_text(q, txt, h, rot, just, **extra)
@@ -155,29 +157,65 @@ def substitute_symbols(t):
     return t
 
 
-@command('TEXTEDIT', ['DDEDIT', 'ED', 'EDITTEXTO'], es='EDITTEXTO', note='También con doble clic sobre el texto.')
+@command('TEXTEDIT', ['DDEDIT', 'ED', 'EDITTEXTO', 'EDITARTEXTO'], es='EDITTEXTO',
+         note='También con doble clic sobre el texto, o clic derecho › Editar texto. Cambia contenido, altura y rotación.')
 def TEXTEDIT(ctx):
+    eng = ctx.engine
+    # texto designado antes (doble clic, clic derecho): se edita ese y el comando termina
+    if len(eng.selection) == 1 and eng.selection[0].kind in TEXT_EDITABLE:
+        locked = ctx.doc.locked_layers()
+        for e in eng.take_selection():
+            if e.a['capa'] in locked:
+                ctx.msg('El objeto está en una capa bloqueada.')
+            else:
+                yield from _edit_text(ctx, e)
+        return
     while True:
         r = yield from ctx.entity('Designe un objeto de anotación', keys=('pto',), filt=lambda e: e.kind in TEXT_EDITABLE,
                                   allow_none=True)
         if not r:
             return
-        e = r[0]
-        if e.kind == 'MTEXT':
-            from ..ui.dialogs import MTextDialog
-            dlg = MTextDialog(ctx.dialog_parent(), e.a['texto'], e.a['altura'])
-            if dlg.run():
-                ctx.update(e, None, texto=substitute_symbols(dlg.text()), altura=dlg.text_height())
-        elif e.kind == 'ATTRIB':
-            v = yield GetString('Nuevo valor del atributo %s' % e.d.get('tag', ''), default=e.a['texto'], spaces=True)
-            ctx.update(e, None, texto=v)
-        elif e.kind == 'DIMTEXT':
-            from .dims import edit_dim_text
-            v = yield GetString('Nuevo texto de cota (<> = medida)', default='<>', spaces=True)
-            edit_dim_text(ctx, e, v)
-        else:
-            v = yield GetString('Texto', default=e.a['texto'], spaces=True)
-            ctx.update(e, None, texto=substitute_symbols(v))
+        yield from _edit_text(ctx, r[0])
+
+
+def _edit_text(ctx, e):
+    """Edita un texto en un cuadro con el contenido actual ya escrito. En un guion (SCRIPT) o macro, donde no hay
+    quien responda el cuadro, el contenido nuevo se lee de la línea siguiente."""
+    from ..ui.dialogs import MTextDialog, TextLineDialog
+    eng = ctx.engine
+    if e.kind == 'MTEXT':
+        dlg = MTextDialog(ctx.dialog_parent(), e.a['texto'], e.a['altura'])
+        if dlg.run():
+            ctx.update(e, None, texto=substitute_symbols(dlg.text()), altura=dlg.text_height())
+        return
+    dim = e.kind == 'DIMTEXT'
+    cur = '<>' if dim else e.a['texto']
+    title = 'Nuevo texto de cota (<> = medida)' if dim else \
+        'Nuevo valor del atributo %s' % e.d.get('tag', '') if e.kind == 'ATTRIB' else 'Texto'
+    changes = {}
+    if eng.script:
+        v = yield GetString(title, default=cur, spaces=True)
+    else:
+        size = () if dim or e.kind == 'ATTRIB' else (e.a.get('altura') or 2.5, e.a.get('rotacion') or 0.0)
+        dlg = TextLineDialog(ctx.dialog_parent(), title, cur, *size)
+        shown = (dlg.h.value(), dlg.rot.value()) if size else ()
+        if not dlg.run():
+            return
+        v = dlg.text()
+        if not v.strip():
+            ctx.msg('El texto quedó vacío: no se cambió. Para quitarlo, selecciónelo y pulse Supr.')
+            return
+        if eng.recording is not None:
+            eng.recording.append(('txt', v))
+        if size:
+            # solo lo que se tocó: el cuadro muestra 4 decimales y no debe redondear lo demás
+            changes = {n: s.value() for n, s, v0 in (('altura', dlg.h, shown[0]), ('rotacion', dlg.rot, shown[1]))
+                       if s.value() != v0}
+    if dim:
+        from .dims import edit_dim_text
+        edit_dim_text(ctx, e, v)
+    else:
+        ctx.update(e, None, texto=v if e.kind == 'ATTRIB' else substitute_symbols(v), **changes)
 
 
 # ------------------------------------------------------------------ STYLE
@@ -221,6 +259,7 @@ def JUSTIFYTEXT(ctx):
 
 @command('SCALETEXT', ['ESCALATEXTO'], es='ESCALATEXTO')
 def SCALETEXT(ctx):
+    from .dims import set_text_height
     ents = yield from ctx.select(keys=('pto',), filt=lambda e: e.kind in TEXT_EDITABLE)
     if not ents:
         return
@@ -236,15 +275,15 @@ def SCALETEXT(ctx):
             ctx.msg('No se designó un texto con altura.')
             return
         for e in ents:
-            ctx.update(e, None, altura=h)
+            set_text_height(ctx, e, h)
         return
     if is_kw(h, 'FACTOR DE ESCALA'):
         k = yield GetNumber('Precise factor de escala', default=1.0)
         for e in ents:
-            ctx.update(e, None, altura=(e.a['altura'] or 2.5) * k)
+            set_text_height(ctx, e, (e.a['altura'] or 2.5) * k)
         return
     for e in ents:
-        ctx.update(e, None, altura=h)
+        set_text_height(ctx, e, h)
     ctx.msg('%d objeto(s) cambiado(s).' % len(ents))
 
 
@@ -338,13 +377,19 @@ def eval_field(doc, d):
             c = ent.geom.centroid().asPoint()
             return '%s, %s' % (G.fmt(c.x(), prec), G.fmt(c.y(), prec))
         from ..commands._util import poly_from_closed
+        from ..core import units as U
+        unit = bool(d.get('unidad'))            # con unidad: '12.5 m²' en la unidad activa del dibujo
         if t == 'Area':
             g = poly_from_closed(ent)
-            return G.fmt(g.area(), prec) if g else '####'
+            if not g:
+                return '####'
+            return U.fmt_area(g.area(), doc) if unit else G.fmt(g.area(), prec)
         if t == 'Perimetro':
             g = poly_from_closed(ent)
-            return G.fmt(g.length(), prec) if g else G.fmt(ent.geom.length(), prec)
-        return G.fmt(ent.geom.length(), prec)
+            v = g.length() if g else ent.geom.length()
+        else:
+            v = ent.geom.length()
+        return U.fmt_len(v, doc) if unit else G.fmt(v, prec)
     if t == 'Expresion':
         from qgis.core import QgsExpression, QgsExpressionContext, QgsExpressionContextUtils, QgsProject
         e = QgsExpression(d.get('expr', ''))
@@ -355,8 +400,33 @@ def eval_field(doc, d):
     return '####'
 
 
+FIELD_OBJ = ('Area', 'Longitud', 'Perimetro', 'Coordenadas')
+
+
+def field_text(doc, d):
+    return (d.get('pre') or '') + eval_field(doc, d) + (d.get('suf') or '')
+
+
+def on_commit(doc, ops):
+    """Document.end: los campos de área, longitud, perímetro o coordenadas se recalculan solos cuando su objeto
+    cambia (o se borra: muestran ####), dentro de la misma operación (un solo deshacer)."""
+    changed = {op[2] for op in ops if op[0] in ('upd', 'del')}
+    if not changed:
+        return 0
+    n = 0
+    for f in list(doc.entities(expr='"entidad" = \'FIELD\'', keys=('pto',), visible_only=False)):
+        d = f.d
+        if d.get('campo') in FIELD_OBJ and d.get('uid') in changed:
+            t = field_text(doc, d)
+            if t != f.a.get('texto'):
+                doc.update(f, None, texto=t)
+                n += 1
+    return n
+
+
 @command('FIELD', ['CAMPO'], es='CAMPO', note='Fecha, hora, archivo, autor, título, área/longitud/perímetro de un objeto, '
-                                              'número de objetos o una expresión de QGIS. Se actualizan con UPDATEFIELD.')
+                                              'número de objetos o una expresión de QGIS. Los de área, longitud y '
+                                              'perímetro se actualizan solos al modificar el objeto.')
 def FIELD(ctx):
     k = yield GetKeyword('Tipo de campo', options=['Fecha', 'Hora', 'NombreArchivo', 'Autor', 'Titulo', 'Area', 'Longitud',
                                                    'Perimetro', 'Coordenadas', 'NumeroObjetos', 'Expresion'], default='Fecha')
@@ -372,14 +442,17 @@ def FIELD(ctx):
     p = yield GetPoint('Precise punto de inserción del campo')
     pre = yield GetString('Texto antes del campo (opcional)', default='', spaces=True)
     d['pre'] = pre or ''
-    ctx.add_text(p, d['pre'] + eval_field(ctx.doc, d), kind='FIELD', datos=d)
+    if t in ('Area', 'Longitud', 'Perimetro'):
+        u = yield GetKeyword('¿Mostrar la unidad (m, m²)?', options=['Sí', 'No'], default='Sí')
+        d['unidad'] = str(u).upper().startswith('S')
+    ctx.add_text(p, field_text(ctx.doc, d), kind='FIELD', datos=d)
 
 
 @command('UPDATEFIELD', ['ACTUALIZARCAMPO'], es='ACTUALIZARCAMPO')
 def UPDATEFIELD(ctx):
     ents = yield from ctx.select(keys=('pto',), filt=lambda e: e.kind == 'FIELD')
     for e in ents:
-        ctx.update(e, None, texto=e.d.get('pre', '') + eval_field(ctx.doc, e.d))
+        ctx.update(e, None, texto=field_text(ctx.doc, e.d))
     ctx.msg('%d campo(s) actualizado(s).' % len(ents))
 
 
@@ -450,6 +523,9 @@ def MLEADEREDIT(ctx):
     inst = r[0].a['inst']
     parts = [e for e in ctx.doc.by_attr('inst', inst)]
     leaders = [e for e in parts if e.kind == 'LEADER']
+    if not leaders:
+        ctx.msg('Eso no es una directriz múltiple.')      # p. ej. la flecha de una cota
+        return
     k = yield GetKeyword('Indique una opción', options=['Añadir directriz', 'Eliminar directriz'], default='Añadir directriz')
     if str(k).startswith('E'):
         rr = yield from ctx.entity('Designe directriz que desea eliminar', filt=lambda e: e.kind == 'LEADER' and e.a.get('inst') == inst)
@@ -458,7 +534,7 @@ def MLEADEREDIT(ctx):
             arrows = [e for e in parts if e.kind == 'DIMARROW' and e.geom.distance(QgsGeometry.fromPointXY(QgsPointXY(*tip))) < 1e-6]
             ctx.delete([rr[0]] + arrows[:1])
         return
-    land = tuple(leaders[0].d['pts'][-2]) if leaders else E.point_of(r[0].geom)
+    land = tuple(leaders[0].d['pts'][-2])
     while True:
         p = yield GetPoint('Precise ubicación de punta de flecha de directriz', base=land, allow_none=True)
         if p is None:

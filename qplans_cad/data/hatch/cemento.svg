@@ -1,299 +1,299 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
-<circle cx="-15.084" cy="-10.329" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-15.084" cy="29.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-15.084" cy="69.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.916" cy="-10.329" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.916" cy="29.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.916" cy="69.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.916" cy="-10.329" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.916" cy="29.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.916" cy="69.671" r="0.489" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.302" cy="-10.404" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.302" cy="29.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.302" cy="69.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.698" cy="-10.404" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.698" cy="29.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.698" cy="69.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.698" cy="-10.404" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.698" cy="29.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.698" cy="69.596" r="0.527" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-38.84" cy="-21.375" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-38.84" cy="18.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-38.84" cy="58.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="1.16" cy="-21.375" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="1.16" cy="18.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="1.16" cy="58.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="41.16" cy="-21.375" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="41.16" cy="18.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="41.16" cy="58.625" r="0.533" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-14.041" cy="-3.964" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-14.041" cy="36.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-14.041" cy="76.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="25.959" cy="-3.964" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="25.959" cy="36.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="25.959" cy="76.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="65.959" cy="-3.964" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="65.959" cy="36.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="65.959" cy="76.036" r="0.284" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-21.237" cy="-30.137" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-21.237" cy="9.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-21.237" cy="49.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="18.763" cy="-30.137" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="18.763" cy="9.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="18.763" cy="49.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="58.763" cy="-30.137" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="58.763" cy="9.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="58.763" cy="49.863" r="0.413" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-17.042" cy="-39.475" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-17.042" cy="0.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-17.042" cy="40.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="22.958" cy="-39.475" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="22.958" cy="0.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="22.958" cy="40.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="62.958" cy="-39.475" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="62.958" cy="0.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="62.958" cy="40.525" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-28.821" cy="-3.346" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-28.821" cy="36.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-28.821" cy="76.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="11.179" cy="-3.346" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="11.179" cy="36.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="11.179" cy="76.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="51.179" cy="-3.346" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="51.179" cy="36.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="51.179" cy="76.654" r="0.48" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-33.616" cy="-8.114" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-33.616" cy="31.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-33.616" cy="71.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="6.384" cy="-8.114" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="6.384" cy="31.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="6.384" cy="71.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="46.384" cy="-8.114" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="46.384" cy="31.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="46.384" cy="71.886" r="0.292" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-15.302" cy="-34.932" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-15.302" cy="5.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-15.302" cy="45.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.698" cy="-34.932" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.698" cy="5.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="24.698" cy="45.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.698" cy="-34.932" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.698" cy="5.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="64.698" cy="45.068" r="0.251" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-5.144" cy="-31.622" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-5.144" cy="8.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-5.144" cy="48.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="34.856" cy="-31.622" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="34.856" cy="8.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="34.856" cy="48.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="74.856" cy="-31.622" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="74.856" cy="8.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="74.856" cy="48.378" r="0.315" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-0.703" cy="-5.104" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-0.703" cy="34.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-0.703" cy="74.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="39.297" cy="-5.104" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="39.297" cy="34.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="39.297" cy="74.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="79.297" cy="-5.104" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="79.297" cy="34.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="79.297" cy="74.896" r="0.337" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.541" cy="-18.431" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.541" cy="21.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.541" cy="61.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.459" cy="-18.431" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.459" cy="21.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.459" cy="61.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.459" cy="-18.431" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.459" cy="21.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.459" cy="61.569" r="0.453" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-31.809" cy="-2.361" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-31.809" cy="37.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-31.809" cy="77.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="8.191" cy="-2.361" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="8.191" cy="37.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="8.191" cy="77.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="48.191" cy="-2.361" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="48.191" cy="37.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="48.191" cy="77.639" r="0.457" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.337" cy="-4.25" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.337" cy="35.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.337" cy="75.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.663" cy="-4.25" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.663" cy="35.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.663" cy="75.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.663" cy="-4.25" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.663" cy="35.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.663" cy="75.75" r="0.34" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.552" cy="-33.362" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.552" cy="6.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.552" cy="46.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.448" cy="-33.362" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.448" cy="6.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.448" cy="46.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.448" cy="-33.362" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.448" cy="6.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.448" cy="46.638" r="0.294" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.394" cy="-27.946" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.394" cy="12.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.394" cy="52.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.606" cy="-27.946" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.606" cy="12.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.606" cy="52.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.606" cy="-27.946" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.606" cy="12.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.606" cy="52.054" r="0.431" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.865" cy="-12.883" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.865" cy="27.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.865" cy="67.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.135" cy="-12.883" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.135" cy="27.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.135" cy="67.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.135" cy="-12.883" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.135" cy="27.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.135" cy="67.117" r="0.351" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.602" cy="-7.259" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.602" cy="32.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.602" cy="72.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.398" cy="-7.259" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.398" cy="32.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.398" cy="72.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.398" cy="-7.259" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.398" cy="32.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.398" cy="72.741" r="0.394" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.368" cy="-20.751" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.368" cy="19.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-27.368" cy="59.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.632" cy="-20.751" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.632" cy="19.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="12.632" cy="59.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.632" cy="-20.751" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.632" cy="19.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="52.632" cy="59.249" r="0.461" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.72" cy="-0.996" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.72" cy="39.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-37.72" cy="79.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.28" cy="-0.996" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.28" cy="39.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="2.28" cy="79.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.28" cy="-0.996" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.28" cy="39.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="42.28" cy="79.004" r="0.257" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-10.008" cy="-6.205" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-10.008" cy="33.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-10.008" cy="73.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="29.992" cy="-6.205" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="29.992" cy="33.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="29.992" cy="73.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="69.992" cy="-6.205" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="69.992" cy="33.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="69.992" cy="73.795" r="0.255" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-8.49" cy="-25.353" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-8.49" cy="14.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-8.49" cy="54.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="31.51" cy="-25.353" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="31.51" cy="14.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="31.51" cy="54.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="71.51" cy="-25.353" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="71.51" cy="14.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="71.51" cy="54.647" r="0.424" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.637" cy="-38.131" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.637" cy="1.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-39.637" cy="41.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.363" cy="-38.131" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.363" cy="1.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="0.363" cy="41.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.363" cy="-38.131" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.363" cy="1.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="40.363" cy="41.869" r="0.304" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.793" cy="-32.139" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.793" cy="7.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-1.793" cy="47.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.207" cy="-32.139" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.207" cy="7.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="38.207" cy="47.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.207" cy="-32.139" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.207" cy="7.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="78.207" cy="47.861" r="0.477" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.814" cy="-2.318" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.814" cy="37.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-2.814" cy="77.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.186" cy="-2.318" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.186" cy="37.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="37.186" cy="77.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.186" cy="-2.318" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.186" cy="37.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="77.186" cy="77.682" r="0.353" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.808" cy="-19.012" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.808" cy="20.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="-25.808" cy="60.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.192" cy="-19.012" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.192" cy="20.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="14.192" cy="60.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.192" cy="-19.012" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.192" cy="20.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<circle cx="54.192" cy="60.988" r="0.483" fill="param(outline) #000000" stroke="none"/>
-<path d="M-34.408,-11.605 L-34.989,-8.19 L-37.644,-10.415 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-34.408,28.395 L-34.989,31.81 L-37.644,29.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-34.408,68.395 L-34.989,71.81 L-37.644,69.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.592,-11.605 L5.011,-8.19 L2.356,-10.415 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.592,28.395 L5.011,31.81 L2.356,29.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.592,68.395 L5.011,71.81 L2.356,69.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.592,-11.605 L45.011,-8.19 L42.356,-10.415 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.592,28.395 L45.011,31.81 L42.356,29.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.592,68.395 L45.011,71.81 L42.356,69.585 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-39.232,-1.081 L-39.121,-3.318 L-37.246,-2.093 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-39.232,38.919 L-39.121,36.682 L-37.246,37.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-39.232,78.919 L-39.121,76.682 L-37.246,77.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M0.768,-1.081 L0.879,-3.318 L2.754,-2.093 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M0.768,38.919 L0.879,36.682 L2.754,37.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M0.768,78.919 L0.879,76.682 L2.754,77.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M40.768,-1.081 L40.879,-3.318 L42.754,-2.093 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M40.768,38.919 L40.879,36.682 L42.754,37.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M40.768,78.919 L40.879,76.682 L42.754,77.907 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-14.198,-3.983 L-15.648,-1.739 L-16.853,-4.123 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-14.198,36.017 L-15.648,38.261 L-16.853,35.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-14.198,76.017 L-15.648,78.261 L-16.853,75.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M25.802,-3.983 L24.352,-1.739 L23.147,-4.123 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M25.802,36.017 L24.352,38.261 L23.147,35.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M25.802,76.017 L24.352,78.261 L23.147,75.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M65.802,-3.983 L64.352,-1.739 L63.147,-4.123 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M65.802,36.017 L64.352,38.261 L63.147,35.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M65.802,76.017 L64.352,78.261 L63.147,75.877 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-17.527,-26.14 L-19.707,-27.613 L-17.334,-28.752 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-17.527,13.86 L-19.707,12.387 L-17.334,11.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-17.527,53.86 L-19.707,52.387 L-17.334,51.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M22.473,-26.14 L20.293,-27.613 L22.666,-28.752 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M22.473,13.86 L20.293,12.387 L22.666,11.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M22.473,53.86 L20.293,52.387 L22.666,51.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M62.473,-26.14 L60.293,-27.613 L62.666,-28.752 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M62.473,13.86 L60.293,12.387 L62.666,11.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M62.473,53.86 L60.293,52.387 L62.666,51.248 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-34.983,-34.084 L-37.792,-32.395 L-37.832,-35.672 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-34.983,5.916 L-37.792,7.605 L-37.832,4.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-34.983,45.916 L-37.792,47.605 L-37.832,44.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.017,-34.084 L2.208,-32.395 L2.168,-35.672 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.017,5.916 L2.208,7.605 L2.168,4.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.017,45.916 L2.208,47.605 L2.168,44.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.017,-34.084 L42.208,-32.395 L42.168,-35.672 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.017,5.916 L42.208,7.605 L42.168,4.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45.017,45.916 L42.208,47.605 L42.168,44.328 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-35.677,-38.515 L-32.065,-39.673 L-32.889,-35.97 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-35.677,1.485 L-32.065,0.327 L-32.889,4.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-35.677,41.485 L-32.065,40.327 L-32.889,44.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4.323,-38.515 L7.935,-39.673 L7.111,-35.97 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4.323,1.485 L7.935,0.327 L7.111,4.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4.323,41.485 L7.935,40.327 L7.111,44.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M44.323,-38.515 L47.935,-39.673 L47.111,-35.97 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M44.323,1.485 L47.935,0.327 L47.111,4.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M44.323,41.485 L47.935,40.327 L47.111,44.03 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-22.937,-32.098 L-22.808,-28.989 L-25.557,-30.447 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-22.937,7.902 L-22.808,11.011 L-25.557,9.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-22.937,47.902 L-22.808,51.011 L-25.557,49.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M17.063,-32.098 L17.192,-28.989 L14.443,-30.447 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M17.063,7.902 L17.192,11.011 L14.443,9.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M17.063,47.902 L17.192,51.011 L14.443,49.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M57.063,-32.098 L57.192,-28.989 L54.443,-30.447 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M57.063,7.902 L57.192,11.011 L54.443,9.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M57.063,47.902 L57.192,51.011 L54.443,49.553 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6.186" cy="-25.802" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-6.186" cy="14.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-6.186" cy="54.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="33.814" cy="-25.802" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="33.814" cy="14.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="33.814" cy="54.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="73.814" cy="-25.802" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="73.814" cy="14.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="73.814" cy="54.198" r="0.429" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-36.39" cy="-24.236" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-36.39" cy="15.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-36.39" cy="55.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="3.61" cy="-24.236" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="3.61" cy="15.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="3.61" cy="55.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="43.61" cy="-24.236" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="43.61" cy="15.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="43.61" cy="55.764" r="0.334" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.946" cy="-0.137" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.946" cy="39.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.946" cy="79.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.054" cy="-0.137" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.054" cy="39.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.054" cy="79.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.054" cy="-0.137" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.054" cy="39.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.054" cy="79.863" r="0.51" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-24.216" cy="-14.083" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-24.216" cy="25.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-24.216" cy="65.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="15.784" cy="-14.083" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="15.784" cy="25.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="15.784" cy="65.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="55.784" cy="-14.083" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="55.784" cy="25.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="55.784" cy="65.917" r="0.4" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-20.306" cy="-8.134" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-20.306" cy="31.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-20.306" cy="71.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="19.694" cy="-8.134" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="19.694" cy="31.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="19.694" cy="71.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="59.694" cy="-8.134" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="59.694" cy="31.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="59.694" cy="71.866" r="0.453" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-32.824" cy="-19.946" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-32.824" cy="20.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-32.824" cy="60.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="7.176" cy="-19.946" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="7.176" cy="20.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="7.176" cy="60.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="47.176" cy="-19.946" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="47.176" cy="20.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="47.176" cy="60.054" r="0.252" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.95" cy="-4.612" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.95" cy="35.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-31.95" cy="75.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.05" cy="-4.612" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.05" cy="35.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="8.05" cy="75.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.05" cy="-4.612" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.05" cy="35.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="48.05" cy="75.388" r="0.49" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-5.377" cy="-39.235" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-5.377" cy="0.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-5.377" cy="40.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="34.623" cy="-39.235" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="34.623" cy="0.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="34.623" cy="40.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="74.623" cy="-39.235" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="74.623" cy="0.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="74.623" cy="40.765" r="0.396" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-26.192" cy="-15.818" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-26.192" cy="24.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-26.192" cy="64.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="13.808" cy="-15.818" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="13.808" cy="24.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="13.808" cy="64.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="53.808" cy="-15.818" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="53.808" cy="24.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="53.808" cy="64.182" r="0.506" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-3.897" cy="-19.453" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-3.897" cy="20.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-3.897" cy="60.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="36.103" cy="-19.453" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="36.103" cy="20.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="36.103" cy="60.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="76.103" cy="-19.453" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="76.103" cy="20.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="76.103" cy="60.547" r="0.298" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-27.185" cy="-21.42" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-27.185" cy="18.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-27.185" cy="58.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="12.815" cy="-21.42" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="12.815" cy="18.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="12.815" cy="58.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="52.815" cy="-21.42" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="52.815" cy="18.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="52.815" cy="58.58" r="0.493" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.732" cy="-32.358" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.732" cy="7.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.732" cy="47.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.268" cy="-32.358" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.268" cy="7.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.268" cy="47.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.268" cy="-32.358" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.268" cy="7.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.268" cy="47.642" r="0.267" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-10.575" cy="-5.897" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-10.575" cy="34.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-10.575" cy="74.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="29.425" cy="-5.897" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="29.425" cy="34.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="29.425" cy="74.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="69.425" cy="-5.897" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="69.425" cy="34.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="69.425" cy="74.103" r="0.536" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-37.293" cy="-39.092" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-37.293" cy="0.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-37.293" cy="40.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="2.707" cy="-39.092" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="2.707" cy="0.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="2.707" cy="40.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="42.707" cy="-39.092" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="42.707" cy="0.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="42.707" cy="40.908" r="0.432" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-22.929" cy="-12.185" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-22.929" cy="27.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-22.929" cy="67.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="17.071" cy="-12.185" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="17.071" cy="27.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="17.071" cy="67.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="57.071" cy="-12.185" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="57.071" cy="27.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="57.071" cy="67.815" r="0.259" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-0.629" cy="-26.094" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-0.629" cy="13.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-0.629" cy="53.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="39.371" cy="-26.094" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="39.371" cy="13.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="39.371" cy="53.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="79.371" cy="-26.094" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="79.371" cy="13.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="79.371" cy="53.906" r="0.539" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-38.296" cy="-11.765" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-38.296" cy="28.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-38.296" cy="68.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="1.704" cy="-11.765" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="1.704" cy="28.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="1.704" cy="68.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="41.704" cy="-11.765" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="41.704" cy="28.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="41.704" cy="68.235" r="0.438" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-34.668" cy="-13.789" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-34.668" cy="26.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-34.668" cy="66.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="5.332" cy="-13.789" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="5.332" cy="26.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="5.332" cy="66.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="45.332" cy="-13.789" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="45.332" cy="26.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="45.332" cy="66.211" r="0.488" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-8.82" cy="-1.649" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-8.82" cy="38.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-8.82" cy="78.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="31.18" cy="-1.649" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="31.18" cy="38.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="31.18" cy="78.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="71.18" cy="-1.649" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="71.18" cy="38.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="71.18" cy="78.351" r="0.317" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-12.183" cy="-24.124" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-12.183" cy="15.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-12.183" cy="55.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="27.817" cy="-24.124" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="27.817" cy="15.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="27.817" cy="55.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="67.817" cy="-24.124" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="67.817" cy="15.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="67.817" cy="55.876" r="0.434" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-25.56" cy="-7.316" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-25.56" cy="32.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-25.56" cy="72.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="14.44" cy="-7.316" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="14.44" cy="32.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="14.44" cy="72.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="54.44" cy="-7.316" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="54.44" cy="32.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="54.44" cy="72.684" r="0.486" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-17.447" cy="-27.022" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-17.447" cy="12.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-17.447" cy="52.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="22.553" cy="-27.022" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="22.553" cy="12.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="22.553" cy="52.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="62.553" cy="-27.022" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="62.553" cy="12.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="62.553" cy="52.978" r="0.477" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-29.178" cy="-4.952" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-29.178" cy="35.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-29.178" cy="75.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="10.822" cy="-4.952" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="10.822" cy="35.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="10.822" cy="75.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="50.822" cy="-4.952" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="50.822" cy="35.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="50.822" cy="75.048" r="0.507" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.574" cy="-3.685" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.574" cy="36.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-23.574" cy="76.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.426" cy="-3.685" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.426" cy="36.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="16.426" cy="76.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.426" cy="-3.685" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.426" cy="36.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="56.426" cy="76.315" r="0.479" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-35.505" cy="-10.389" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-35.505" cy="29.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-35.505" cy="69.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="4.495" cy="-10.389" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="4.495" cy="29.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="4.495" cy="69.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="44.495" cy="-10.389" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="44.495" cy="29.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="44.495" cy="69.611" r="0.409" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-2.23" cy="-17.624" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-2.23" cy="22.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="-2.23" cy="62.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="37.77" cy="-17.624" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="37.77" cy="22.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="37.77" cy="62.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="77.77" cy="-17.624" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="77.77" cy="22.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<circle cx="77.77" cy="62.376" r="0.344" fill="param(outline) #000000" stroke="none"/>
+<path d="M-33.069,-1.004 L-36.766,-1.326 L-34.622,-4.355 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-33.069,38.996 L-36.766,38.674 L-34.622,35.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-33.069,78.996 L-36.766,78.674 L-34.622,75.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.931,-1.004 L3.234,-1.326 L5.378,-4.355 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.931,38.996 L3.234,38.674 L5.378,35.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.931,78.996 L3.234,78.674 L5.378,75.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.931,-1.004 L43.234,-1.326 L45.378,-4.355 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.931,38.996 L43.234,38.674 L45.378,35.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.931,78.996 L43.234,78.674 L45.378,75.645 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-3.422,-9.121 L-1.067,-7.888 L-3.321,-6.478 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-3.422,30.879 L-1.067,32.112 L-3.321,33.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-3.422,70.879 L-1.067,72.112 L-3.321,73.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36.578,-9.121 L38.933,-7.888 L36.679,-6.478 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36.578,30.879 L38.933,32.112 L36.679,33.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36.578,70.879 L38.933,72.112 L36.679,73.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76.578,-9.121 L78.933,-7.888 L76.679,-6.478 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76.578,30.879 L78.933,32.112 L76.679,33.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76.578,70.879 L78.933,72.112 L76.679,73.522 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12.491,-11.561 L-14.192,-12.94 L-12.142,-13.712 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12.491,28.439 L-14.192,27.06 L-12.142,26.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12.491,68.439 L-14.192,67.06 L-12.142,66.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27.509,-11.561 L25.808,-12.94 L27.858,-13.712 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27.509,28.439 L25.808,27.06 L27.858,26.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27.509,68.439 L25.808,67.06 L27.858,66.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67.509,-11.561 L65.808,-12.94 L67.858,-13.712 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67.509,28.439 L65.808,27.06 L67.858,26.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67.509,68.439 L65.808,67.06 L67.858,66.288 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-19.994,-28.857 L-18.23,-31.067 L-17.213,-28.428 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-19.994,11.143 L-18.23,8.933 L-17.213,11.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-19.994,51.143 L-18.23,48.933 L-17.213,51.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.006,-28.857 L21.77,-31.067 L22.787,-28.428 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.006,11.143 L21.77,8.933 L22.787,11.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.006,51.143 L21.77,48.933 L22.787,51.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60.006,-28.857 L61.77,-31.067 L62.787,-28.428 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60.006,11.143 L61.77,8.933 L62.787,11.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60.006,51.143 L61.77,48.933 L62.787,51.572 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.444,-38.432 L-32.056,-36.933 L-32.536,-39.082 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.444,1.568 L-32.056,3.067 L-32.536,0.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.444,41.568 L-32.056,43.067 L-32.536,40.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.556,-38.432 L7.944,-36.933 L7.464,-39.082 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.556,1.568 L7.944,3.067 L7.464,0.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.556,41.568 L7.944,43.067 L7.464,40.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.556,-38.432 L47.944,-36.933 L47.464,-39.082 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.556,1.568 L47.944,3.067 L47.464,0.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.556,41.568 L47.944,43.067 L47.464,40.918 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-23.585,-7.773 L-20.241,-7.824 L-21.885,-4.911 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-23.585,32.227 L-20.241,32.176 L-21.885,35.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-23.585,72.227 L-20.241,72.176 L-21.885,75.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.415,-7.773 L19.759,-7.824 L18.115,-4.911 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.415,32.227 L19.759,32.176 L18.115,35.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.415,72.227 L19.759,72.176 L18.115,75.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56.415,-7.773 L59.759,-7.824 L58.115,-4.911 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56.415,32.227 L59.759,32.176 L58.115,35.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56.415,72.227 L59.759,72.176 L58.115,75.089 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.855,-1.653 L-32.051,1.531 L-34.196,-1.109 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.855,38.347 L-32.051,41.531 L-34.196,38.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30.855,78.347 L-32.051,81.531 L-34.196,78.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.145,-1.653 L7.949,1.531 L5.804,-1.109 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.145,38.347 L7.949,41.531 L5.804,38.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.145,78.347 L7.949,81.531 L5.804,78.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.145,-1.653 L47.949,1.531 L45.804,-1.109 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.145,38.347 L47.949,41.531 L45.804,38.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.145,78.347 L47.949,81.531 L45.804,78.891 Z" stroke="param(outline) #000000" stroke-width="param(outline-width) 1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

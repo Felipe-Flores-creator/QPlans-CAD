@@ -3,6 +3,8 @@ Paleta de bloques, Calculadora rápida y Tutorial.
 """
 import copy
 import math
+import os
+import re
 
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor, QBrush
@@ -315,13 +317,18 @@ class PropertiesPanel(_Dock):
         self.head.addItem('%s (%d)' % (E.KIND_NAMES.get(kinds[0], kinds[0]) if len(kinds) == 1 else 'Todo', len(ents)))
         self.head.addItem('— Generales —')
         for key, label in self.FIELDS:
-            vals = {_fmt(e.a.get(key)) for e in ents if key in e.a}
+            vals = {_fmt(e.a.get(key)) for e in _owners(key, ents) if key in e.a}
             if not vals or (vals == {''} and key not in ('capa', 'color')):
                 continue
             v = vals.pop() if len(vals) == 1 else '*VARIOS*'
             if key == 'color':
                 v = describe(v) if v != '*VARIOS*' else v
             self._row(label, v, True, key)
+        from ..commands.dims import arrow_key, arrow_tips
+        sizes = {_fmt(float(e.d['st'][arrow_key(e.d)])) for e in ents
+                 if e.kind == 'DIM' and not e.a.get('bloque') and arrow_tips(e.d)}
+        if sizes:
+            self._row('Tamaño flechas', sizes.pop() if len(sizes) == 1 else '*VARIOS*', True, '#flechas')
         # geometría
         if len(ents) == 1:
             e = ents[0]
@@ -351,6 +358,27 @@ class PropertiesPanel(_Dock):
                 if e.key == 'pto':
                     p = E.point_of(g)
                     self._row('Posición', '%s, %s' % (G.fmt(p[0], 4), G.fmt(p[1], 4)), False)
+        elif len(ents) > 1:
+            # varios objetos: superficie y longitud acumuladas, como la «Área acumulativa» de AutoCAD
+            from ..commands._util import poly_from_closed
+            from ..core import units as U
+            area = length = 0.0
+            n_closed = n_lin = 0
+            for e in ents:
+                try:
+                    if e.key in ('lin', 'pol'):
+                        length += e.geom.length()
+                        n_lin += 1
+                        g = poly_from_closed(e) if e.key == 'lin' else e.geom
+                        if g is not None and not g.isEmpty():
+                            area += g.area()
+                            n_closed += 1
+                except Exception:
+                    ignorado('ui.docks.totales')
+            if n_closed:
+                self._row('Área total (%d cerrados)' % n_closed, U.fmt_area(area, doc), False)
+            if n_lin:
+                self._row('Longitud total (%d objetos)' % n_lin, U.fmt_len(length, doc), False)
         self._filling = False
 
     def _row(self, label, value, editable, key=None):
@@ -385,6 +413,16 @@ class PropertiesPanel(_Dock):
                         d = dict(e.d)
                         d['r'] = r
                         doc.update(e, E.curve_geom('CIRCLE', d), datos=d)
+            elif key == '#flechas':
+                from ..commands.dimassoc import _DocCtx
+                from ..commands.dims import arrow_tips, edit_arrows
+                v = _parse_val('altura', txt, [])
+                if v is None or not v > 0:
+                    self.plugin.message('El tamaño de las flechas debe ser un número mayor que cero.')
+                else:
+                    for e in ents:
+                        if e.kind == 'DIM' and not e.a.get('bloque') and arrow_tips(e.d):
+                            edit_arrows(_DocCtx(doc), e, v)
             else:
                 v = _parse_val(key, txt, ents)
                 if v is None:
@@ -392,12 +430,30 @@ class PropertiesPanel(_Dock):
                 else:
                     if key == 'capa':
                         doc.ensure_layer(v)
-                    for e in ents:
-                        doc.update(e, None, **{key: v})
+                    from ..commands import dims
+                    from ..commands.dimassoc import _DocCtx
+                    from ..engine import selection as SEL
+                    for e in _owners(key, ents):
+                        if e.kind == 'DIMTEXT' and key in ('altura', 'rotacion', 'texto') and SEL.own_dim(doc, e):
+                            # el número de una cota: se guarda en la cota para que no se pierda al regenerarla
+                            if key == 'texto':
+                                dims.edit_dim_text(_DocCtx(doc), e, v)
+                            else:
+                                dims.edit_number(_DocCtx(doc), e, **{key: v})
+                        else:
+                            doc.update(e, None, **{key: v})
         finally:
             doc.end()
         doc.refresh()
-        self.engine.set_selection([x for x in (doc.get(e.key, e.uid) for e in ents) if x])
+        self.engine._revalidate_selection()     # relee los objetos; una cota regenerada sigue designada
+
+
+def _owners(key, ents):
+    """Objetos a los que se refiere la propiedad. Contenido y altura son de los textos: en una cota entera, del
+    número y no de sus líneas."""
+    if key in ('texto', 'altura', 'rotacion') and any(e.kind == 'DIMTEXT' for e in ents):
+        return [e for e in ents if e.kind not in ('DIM', 'DIMARROW')]
+    return ents
 
 
 def _fmt(v):
@@ -614,55 +670,52 @@ class QuickCalc(_Dock):
 
 
 # ====================================================================== tutorial
-LESSONS = [
-    ('1. La línea de comandos',
-     'Todo se puede hacer escribiendo, igual que en AutoCAD. Escriba <b>L</b> y pulse <b>Intro</b> (o Espacio) para '
-     'LINEA. Haga clic en dos puntos. Pulse <b>Intro</b> para terminar. Pulse <b>Intro</b> otra vez en "Comando:" '
-     'para repetir el último comando. <b>Esc</b> cancela.', 'LINE'),
-    ('2. Coordenadas',
-     'Mientras LINEA pide un punto escriba <b>0,0</b> Intro, luego <b>@100,0</b> (relativa) Intro, luego '
-     '<b>@50&lt;90</b> (polar: distancia&lt;ángulo) Intro. Con la entrada dinámica (F12) basta mover el ratón en una '
-     'dirección y escribir la distancia.', 'LINE'),
-    ('3. Ayudas: orto, polar y referencias',
-     '<b>F8</b> orto, <b>F10</b> polar, <b>F3</b> referencias a objetos, <b>F11</b> rastreo, <b>F9</b> forzcursor, '
-     '<b>F7</b> rejilla. Mayús + clic derecho abre el menú de referencias de una sola vez (FIN, MED, CEN, INT...). '
-     'También puede escribir FIN, MED, CEN... cuando se pide un punto.', 'DSETTINGS'),
-    ('4. Seleccionar como en AutoCAD',
-     'Clic sobre objetos. Ventana de izquierda a derecha (azul) = solo lo que queda dentro. De derecha a izquierda '
-     '(verde, captura) = todo lo que toca. Mayús + clic quita de la selección. En "Designe objetos" puede escribir '
-     'T (todo), U (último), P (previo), VP/CP (polígono), B (borde).', 'SELECT'),
-    ('5. Modificar',
-     'Pruebe DESPLAZA (M), COPIA (CO), GIRA (RO), ESCALA (SC), SIMETRIA (MI), DESFASE (O), RECORTA (TR), ALARGA (EX), '
-     'EMPALME (F), CHAFLAN (CHA), MATRIZ (AR). Con objetos seleccionados aparecen los pinzamientos azules: clic en uno '
-     '(se vuelve rojo) y Espacio cambia entre Estirar, Desplazar, Girar, Escala y Simetría.', 'MOVE'),
-    ('6. Capas',
-     'CAPA (LA) abre el administrador de capas. La lista de la cinta cambia la capa actual o, con objetos '
-     'seleccionados, mueve esos objetos a la capa elegida. Las propiedades "PorCapa" toman el color, tipo de línea y '
-     'grosor de la capa.', 'LAYER'),
-    ('7. Texto y cotas',
-     'TEXTO (DT) y TEXTOM (T/MT). Cotas: COTA (DIM) detecta el tipo según el objeto; ACOTAL (DLI), ACOTALI (DAL), '
-     'ACOTARADIO (DRA), ACOTAANG (DAN). El tamaño se controla con ESTILOCOTA (D) y DIMSCALE.', 'DIM'),
-    ('8. Bloques',
-     'BLOQUE (B) crea una definición; INSERT (I) la coloca; ATTDEF añade atributos; BEDIT edita la definición y '
-     'actualiza todas las inserciones.', 'BLOCK'),
-    ('9. Trazar',
-     'TRAZAR (PLOT, Ctrl+P) genera PDF/PNG/SVG con escala, papel, cajetín y monochrome.ctb. PUBLICAR genera varias '
-     'láminas en un PDF.', 'PLOT'),
-    ('10. Dónde está cada cosa',
-     'F1 abre esta ayuda con buscador: cada herramienta de la guía de AutoCAD aparece con su comando, su alias y el '
-     'estado en QPlans-CAD (completo, parcial, equivalente QGIS o solo referencia).', 'HELP'),
-]
+from .lessons import LESSONS  # noqa: E402
+
+_XY = re.compile(r'(?<![@\w.])(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)')
+
+
+def shift_script(text, bx, by):
+    """Traslada las coordenadas absolutas «x,y» de un guion (las relativas @dx,dy no cambian)."""
+    return _XY.sub(lambda m: '%s,%s' % (G.fmt(float(m.group(1)) + bx, 4), G.fmt(float(m.group(2)) + by, 4)), text)
 
 
 class Tutorial(_Dock):
+    """Curso guiado: lo básico y «Ahorrar tiempo» (copias, matrices, áreas, automatización) «Vivienda y estructura» y «Textos y materiales», con ejercicios
+    que se dibujan solos en una zona libre del dibujo."""
+
     def __init__(self, plugin, parent=None):
         super().__init__('Tutorial: de AutoCAD a QPlans-CAD', 'QPlansCADTutorial', plugin, parent)
         self.i = 0
+        self.pick = QComboBox()
+        self.pick.setToolTip('Elija una lección')
+        self._rows = []                 # fila del combo -> índice de lección (los capítulos no son lecciones)
+        chapter = None
+        for n, L in enumerate(LESSONS):
+            if L['chapter'] != chapter:
+                chapter = L['chapter']
+                self.pick.addItem('── %s ──' % chapter)
+                item = self.pick.model().item(self.pick.count() - 1)
+                item.setEnabled(False)
+                self._rows.append(None)
+            self.pick.addItem(L['title'])
+            self._rows.append(n)
+        self.pick.currentIndexChanged.connect(self._picked)
+        self.lay.addWidget(self.pick)
         self.title = QLabel()
         self.title.setStyleSheet('font-size: 12pt; font-weight: bold;')
+        self.title.setWordWrap(True)
         self.lay.addWidget(self.title)
+        self.count = QLabel()
+        self.count.setStyleSheet('color: #9fb0c0;')
+        self.lay.addWidget(self.count)
         self.text = QTextBrowser()
+        self.text.setOpenExternalLinks(True)
         self.lay.addWidget(self.text)
+        self.prepb = QPushButton('Preparar ejercicio')
+        self.prepb.setToolTip('Dibuja la figura de práctica de esta lección en una zona libre del dibujo y la encuadra')
+        self.prepb.clicked.connect(self._prepare)
+        self.lay.addWidget(self.prepb)
         row = QHBoxLayout()
         self.prev = QPushButton('◀ Anterior')
         self.prev.clicked.connect(lambda: self.go(self.i - 1))
@@ -673,17 +726,84 @@ class Tutorial(_Dock):
         for b in (self.prev, self.tryb, self.next):
             row.addWidget(b)
         self.lay.addLayout(row)
-        self.go(0)
+        start = 0
+        try:
+            from qgis.core import QgsSettings
+            start = int(QgsSettings().value('qplans_cad/tutorial_lesson', 0))
+        except Exception:
+            ignorado('ui.docks.tutorial')
+        self.go(start)
 
     def go(self, i):
         self.i = max(0, min(len(LESSONS) - 1, i))
-        t, body, cmd = LESSONS[self.i]
-        self.title.setText(t)
-        self.text.setHtml(body)
+        L = LESSONS[self.i]
+        self.title.setText(L['title'])
+        self.count.setText('%s · lección %d de %d' % (L['chapter'], self.i + 1, len(LESSONS)))
+        self.text.setHtml(L['html'])
         self.prev.setEnabled(self.i > 0)
         self.next.setEnabled(self.i < len(LESSONS) - 1)
-        self.tryb.setText('Probar %s' % cmd)
+        self.tryb.setText('Probar %s' % L['cmd'])
+        self.prepb.setVisible(bool(L.get('prep')))
+        row = self._rows.index(self.i)
+        if self.pick.currentIndex() != row:
+            self.pick.blockSignals(True)
+            self.pick.setCurrentIndex(row)
+            self.pick.blockSignals(False)
+        try:
+            from qgis.core import QgsSettings
+            QgsSettings().setValue('qplans_cad/tutorial_lesson', self.i)
+        except Exception:
+            ignorado('ui.docks.tutorial')
+
+    def _picked(self, row):
+        n = self._rows[row] if 0 <= row < len(self._rows) else None
+        if n is not None:
+            self.go(n)
 
     def _try(self):
-        self.engine.run_command(LESSONS[self.i][2])
+        if not self.plugin.active():
+            self.plugin.activate()
+        self.engine.run_command(LESSONS[self.i]['cmd'])
+        self.plugin.canvas.setFocus()
+
+    def _prepare(self):
+        """Dibuja el ejercicio a la derecha de lo que ya hay (nunca encima) y encuadra esa zona."""
+        prep = LESSONS[self.i].get('prep')
+        if not prep:
+            return
+        if not self.plugin.active():
+            self.plugin.activate()
+        doc = self.engine.doc
+        if doc is None:
+            self.plugin.message('Primero cree un dibujo (NUEVO) o abra uno (ABRE); luego pulse Preparar ejercicio.')
+            return
+        if self.engine.gen is not None:
+            self.engine.cancel()
+        x0, y0, x1, y1 = prep['box']
+        ext = doc.extent()
+        # cada ejercicio reserva su zona entera (también lo que el alumno pondrá después, como una tabla)
+        right = getattr(self, '_reserved', {}).get(id(doc))
+        if ext.isNull() and right is None:
+            bx, by = -x0, -y0
+        else:
+            xmax = max(v for v in (None if ext.isNull() else ext.xMaximum(), right) if v is not None)
+            bx = math.ceil(xmax + 10 - x0)
+            by = math.floor((0.0 if ext.isNull() else ext.yMinimum()) - y0)
+        self._reserved = getattr(self, '_reserved', {})
+        self._reserved[id(doc)] = bx + x1
+        self.engine.selection = []
+        self.engine.selectionChanged.emit()
+        self.plugin.zoom_to_rect(x0 + bx, y0 + by, x1 + bx, y1 + by)
+        if prep.get('file'):
+            name, text = prep['file']
+            path = os.path.join(self.plugin.default_folder(), name)
+            try:
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(shift_script(text, bx, by))
+                self.plugin.message('Guion de ejemplo guardado en: %s' % path)
+            except OSError as ex:
+                self.plugin.message('No se pudo guardar el guion de ejemplo: %s' % ex)
+        if prep.get('scr'):
+            self.engine.run_script(shift_script(prep['scr'], bx, by))
+        self.plugin.message('Ejercicio «%s» listo. Siga los pasos del tutorial.' % LESSONS[self.i]['title'])
         self.plugin.canvas.setFocus()

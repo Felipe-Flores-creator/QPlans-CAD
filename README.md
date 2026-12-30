@@ -20,6 +20,8 @@ La interfaz y la ayuda están en español. Los dibujos se guardan como GeoPackag
 ## Documentación
 
 - [Manual del complemento](qplans_cad/README.md)
+- [Ahorrar tiempo: clonar, matrices, áreas y automatización](qplans_cad/AUTOMATIZACION.md)
+- [Planos de vivienda y estructura](qplans_cad/VIVIENDA.md)
 - [Lista completa de comandos](qplans_cad/COMANDOS.md)
 
 ## Estructura del repositorio

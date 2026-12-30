@@ -7,12 +7,13 @@ Tabla generada a partir del registro de comandos. Estado:
 - **Equivalente QGIS**: abre la herramienta de QGIS que cumple esa función.
 - **Solo referencia**: muestra qué hace en AutoCAD (texto de la guía) y cómo resolverlo; no dibuja.
 
-Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164 de referencia.
+Totales: 673 comandos — 412 completos, 72 parciales, 26 equivalentes QGIS, 163 de referencia.
 
 ## 1. Interfaz general
 
 | Comando | Español | Alias | Estado | Nota |
 |---|---|---|---|---|
+| `CADFULLSCREEN` | PANTALLACOMPLETA | ESPACIOCAD, PANTALLACOMPLETA, PCOMPLETA | Completo | Ctrl+Mayús+F o el botón ⛶ de la cinta; Esc para volver. Oculta menús, barras y paneles de QGIS. |
 | `CLEANSCREENON` | PANTALLALIMPIA | PANTALLALIMPIA | Completo | Ctrl+0 |
 | `COMMANDLINE` | LÍNEACOMANDOS | COMMANDLINEHIDE, LINEACOMANDOS, LÍNEACOMANDOS | Completo | Ctrl+9 |
 | `FILETABCLOSE` |  |  | Solo referencia | Use DRAWINGS para cambiar de dibujo. |
@@ -39,7 +40,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `NEW` | NUEVO | NUEVO, QNEW, RNUEVO | Completo | Crea un dibujo (GeoPackage) eligiendo el sistema de referencia y, opcionalmente, una plantilla (.gpkg). |
 | `OPEN` | ABRE | ABRE, ABRIR, FILEOPEN | Completo | Abre dibujos .gpkg de QPlans-CAD; los .dxf (y .dwg con ODA File Converter) se convierten a un dibujo nuevo. |
 | `PARTIALOPEN` |  |  | Equivalente QGIS | Abra el dibujo con OPEN y apague capas con LAYER; QGIS solo dibuja lo visible en pantalla. |
-| `PLOT` | TRAZAR | IMPRIMIR, PLOTTERMANAGER, PRINT, TRAZAR | Completo | Papel, orientación, área (Extensión, Pantalla, Ventana, Límites), escala, monocromo (estilo de trazado monochrome.ctb), grosores, cajetín y sello. Salida PDF, PNG, SVG o composición de QGIS para imprimir. |
+| `PLOT` | TRAZAR | IMPRIMIR, PLOTTERMANAGER, PRINT, TRAZAR | Completo | Papel, orientación, área (Extensión, Pantalla, Ventana, Límites), escala, monocromo (estilo de trazado monochrome.ctb), grosores, cajetín, norte, escala gráfica, simbología y sello. Salida PDF, PNG, SVG o composición de QGIS para imprimir. |
 | `PUBLISH` | PUBLICAR | BATCHPLOT, PUBLICAR | Completo | Un PDF de varias hojas: una por cada vista guardada (VIEW) o por cada composición del proyecto. |
 | `PURGE` | LIMPIA | LIMPIA, LIMPIAR, PU | Completo | Elimina capas, bloques, tipos de línea, estilos de texto y grupos que no se usan. |
 | `QSAVE` | GUARDARR | GUARDAR, GUARDARR, SAVE | Completo | Los cambios ya se escriben en el GeoPackage al hacerlos; GUARDAR además registra la fecha y el historial. |
@@ -59,7 +60,8 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `3DPOLY` | 3DPOL | 3DPOL, 3P | Parcial | Se dibuja como polilínea 2D sin arcos; la elevación se guarda en la propiedad Elevación. |
 | `ALIGN` | ALINEAR | AL, ALINEAR | Completo | Uno o dos pares de puntos, con escala opcional. |
 | `ARC` | ARCO | A, ARCO | Completo | Los 11 métodos: 3 puntos; Inicio-Centro-Fin/Ángulo/Longitud; Inicio-Fin-Ángulo/Dirección/Radio; Centro-Inicio-Fin/Ángulo/Longitud y Continuar (Intro en el primer punto). |
-| `AREA` | AREA | AA | Completo |  |
+| `AREA` | AREA | AA | Completo | Añadir/Restar con varios objetos seguidos. |
+| `AREATABLE` | CUADROSUPERFICIES | CSUP, CUADROAREAS, CUADROSUPERFICIES, CUADROÁREAS, SUPERFICIES, TABLASUPERFICIES | Completo | Mide de una vez varios recintos (objetos cerrados, o clic dentro de zonas cerradas por líneas), pone en cada uno una etiqueta de superficie que se actualiza sola y arma la tabla con el total. |
 | `ARRAYCLASSIC` | MATRIZCLASICA | MATRIZCLASICA | Parcial | Cuadro de diálogo simplificado; crea copias independientes (no asociativas). |
 | `ARRAYEDIT` | EDITARMATRIZ | EDITARMATRIZ | Completo | Cambia filas, columnas, intervalos, número de elementos o método y regenera la matriz (también las de trayectoria). Editar el objeto de origen o la curva actualiza la matriz sola. |
 | `ARRAYPATH` | MATRIZTRAYECTORIA | MATRIZTRAYECTORIA | Completo |  |
@@ -109,6 +111,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `LAYER` | CAPA | CAPA, DDLMODES, LA, LAYERPALETTE | Completo | Abre el administrador de capas: crear, renombrar, suprimir, actual, activar, inutilizar, bloquear, trazar, color, tipo de línea, grosor, transparencia y descripción. |
 | `LAYERP` | CAPAP | CAPAP | Completo | Deshace el último cambio en la configuración de capas. |
 | `LAYERSTATE` | ESTADOCAPA | ESTADOCAPA, LAS | Completo | Guardar, Restaurar, Suprimir y listar estados de capa. |
+| `LAYERTEMPLATE` | PLANTILLACAPAS | GROSORESCAPAS, PLANTILLACAPAS | Completo | Pone a cada capa el grosor de impresión que le toca: muros cortados gruesos, muebles finos, cotas y ejes muy finos. «Dibujo» ajusta las capas que ya hay; Vivienda, Estructura, Urbano o Redes además crean las que falten. No cambia los colores. |
 | `LAYFRZ` | INUTILIZARCAPA | INUTILIZARCAPA | Completo |  |
 | `LAYISO` | AISLARCAPA | AISLARCAPA | Completo | Desactiva las demás capas (opción Bloquear y atenuar no disponible). |
 | `LAYLCK` | BLOQUEARCAPA | BLOQUEARCAPA | Completo |  |
@@ -148,6 +151,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `POLYGON` | POLÍGONO | POL, POLIGONO, POLÍGONO | Completo |  |
 | `PTYPE` | DDPTYPE | DDPTYPE, ESTILOPUNTO | Completo |  |
 | `QSELECT` | SELECRÁPIDA | SELECRAPIDA, SELECRÁPIDA | Completo | Por tipo de objeto, propiedad, operador y valor. |
+| `SELECTSHAPE` | FORMASELECCIÓN | FORMASELECCION, FORMASELECCIÓN | Completo | Forma del área para seleccionar con el ratón: Rectángulo, Lazo (a mano alzada), Polígono o Círculo. Hacia la derecha = solo lo de dentro; hacia la izquierda = todo lo que toca. |
 | `QUICKCALC` | CALCRÁPIDA | CALCRAPIDA, CALCRÁPIDA, QC | Completo |  |
 | `RAY` | RAYO | RAYO | Completo | Se dibuja como una línea de 1 000 000 unidades. |
 | `RECTANG` | RECTANG | REC, RECTANGLE | Completo | Chaflán, Empalme, Elevación, Grosor, Área, Cotas y Rotación. "Altura de objeto" crea un sólido extruido. |
@@ -188,7 +192,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `DATAEXTRACTION` | EXTRACCIÓNDATOS | DX, EATTEXT, EXTRACCIONDATOS, EXTRACCIÓNDATOS | Parcial | Exporta a CSV las propiedades de los objetos (tipo, capa, longitud, área, texto, bloque y atributos). |
 | `DATALINK` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA DATALINK para ver alternativas en QPlans-CAD y QGIS. |
 | `DGNLAYERS` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA DGNLAYERS para ver alternativas en QPlans-CAD y QGIS. |
-| `FIELD` | CAMPO | CAMPO | Completo | Fecha, hora, archivo, autor, título, área/longitud/perímetro de un objeto, número de objetos o una expresión de QGIS. Se actualizan con UPDATEFIELD. |
+| `FIELD` | CAMPO | CAMPO | Completo | Fecha, hora, archivo, autor, título, área/longitud/perímetro de un objeto, número de objetos o una expresión de QGIS. Los de área, longitud y perímetro se actualizan solos al modificar el objeto. |
 | `FRAME` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA FRAME para ver alternativas en QPlans-CAD y QGIS. |
 | `GEOGRAPHICLOCATION` | UBICACIÓNGEOGRÁFICA | GEO, GEOMAP, UBICACIONGEOGRAFICA, UBICACIÓNGEOGRÁFICA | Equivalente QGIS | El dibujo ya está georreferenciado por su SRC. Este comando cambia el SRC del dibujo o añade un mapa base OpenStreetMap. |
 | `GEOMAPIMAGE` |  |  | Solo referencia | GEOGRAPHICLOCATION > Mapa base añade OpenStreetMap. |
@@ -221,7 +225,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `DIMANGULAR` | ACOÁNGULO | ACOANGULO, ACOÁNGULO, DAN, DIMANG | Completo | Entre dos líneas, de un arco, de un círculo con dos puntos o por tres puntos (Intro). |
 | `DIMARC` | ACOARCO | ACOARCO, DAR | Completo |  |
 | `DIMBASELINE` | ACOLINEABASE | ACOLINEABASE, DBA | Completo |  |
-| `DIMBREAK` | INTERRUPCIÓNCOTA | INTERRUPCIONCOTA, INTERRUPCIÓNCOTA | Solo referencia | Las cotas de QPlans-CAD no se interrumpen automáticamente: use una cobertura (WIPEOUT) para tapar el cruce. |
+| `DIMBREAK` | INTERRUPCIÓNCOTA | CORTARCOTAS, INTERRUPCIONCOTA, INTERRUPCIÓNCOTA | Completo | Abre un hueco en las líneas de referencia de las cotas designadas donde cruzan otras cotas. Quitar las vuelve a dejar enteras. Para cotas lineales y alineadas. |
 | `DIMCONTINUE` | ACOCONTINUA | ACOCONTINUA, DCO | Completo |  |
 | `DIMDIAMETER` | ACODIÁMETRO | ACODIAMETRO, ACODIÁMETRO, DDI, DIMDIA | Completo |  |
 | `DIMDISASSOCIATE` | DISOCIARCOTA | DDA, DISOCIARCOTA | Completo | Quita la asociación de las cotas designadas: dejan de seguir a sus objetos. |
@@ -235,6 +239,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `DIMRADIUS` | ACORADIO | ACORADIO, DIMRAD, DRA | Completo |  |
 | `DIMREASSOCIATE` | REASOCIARCOTA | DRE, REASOCIARCOTA | Completo | Vuelve a asociar una cota: indique de nuevo sus puntos sobre los objetos. Intro conserva el punto actual. |
 | `DIMSPACE` | ESPACIOACOTACIÓN | ESPACIOACOTACION, ESPACIOACOTACIÓN | Completo |  |
+| `DIMTIDY` | ORDENARCOTAS | DESPEJARCOTAS, ORDENARCOTAS | Completo | Reacomoda los números de las cotas lineales designadas que se enciman o no caben. No mueve los que se pusieron a mano, ni cambia las medidas. |
 | `DIMTEDIT` | EDITTEXTOCOTA | DIMTED, EDITTEXTOCOTA | Completo | Nueva ubicación del texto, Inicio y Ángulo. |
 | `FIND` | BUSCAR | BUSCAR | Completo | Buscar y reemplazar en textos, atributos y textos de cota. |
 | `HPGAPTOL` |  |  | Solo referencia | esta herramienta no está implementada. Use F1 / AYUDA HPGAPTOL para ver alternativas en QPlans-CAD y QGIS. |
@@ -598,6 +603,151 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 |---|---|---|---|---|
 | `ORTHO` | ORTO | ORTHOMODE, ORTO | Completo | F8 o Ctrl+L |
 
+## Pestaña Urbano
+
+| Comando | Español | Alias | Estado | Nota |
+|---|---|---|---|---|
+| `WALL` | MURO | MURO, MUROS, PARED, WALLADD | Completo | Como el muro de AutoCAD Architecture: espesor (0.15 m), justificación, radio de curvas, tramos en arco y relleno. Paramétrico: pinzamientos para engrosar y alargar; doble clic para editar. |
+| `SIDEWALK` | VEREDA | ACERA, VEREDA, VEREDAS | Completo | Vereda de 2 m con juntas de paños y curvas (Radio o Arco). Paramétrica: pinzamientos y doble clic. |
+| `CURB` | SOLERA | BORDILLO, SOLERA, SOLERAS | Completo | Solera de 0.15 m con curvas (Radio o Arco). Paramétrica: pinzamientos y doble clic. |
+| `ROAD` | CALLE | CALLE, CALZADA, CAMINO, CARRETERA, VIA | Completo | Calzada por donde circulan los autos, sobre su eje: 7 m y 2 pistas con su eje central, con curvas (Radio o Arco). Solo la calzada: Solera, PLatabanda y Vereda se agregan con sus opciones (0 = no). Paramétrica: pinzamientos de ancho y uno en el centro de cada tramo para curvarlo; doble clic para editar. |
+| `BRIDGE` | PUENTE | PASARELA, PUENTE | Completo | Tablero de 8 m sobre el eje, barandas y aletas de estribos, con curvas. Paramétrico. |
+| `HOUSE` | CASA | CASA, VIVIENDA | Completo | Vivienda: dos esquinas de la fachada y el fondo (10 m). Techo a elegir: Cuatro aguas, Dos aguas, Una agua, Mansarda, Mariposa o Plano (opción Techo, o doble clic después). Opciones Polígono (planta libre con relleno y achurado) y Objeto (convierte un contorno cerrado). Paramétrica. |
+| `BUILDING` | EDIFICIO | EDIFICACION, EDIFICACIÓN, EDIFICIO | Completo | Edificio: dos puntos de fachada y el fondo (15 m); techo plano con antepecho por defecto, u otro diseño con la opción Techo. Polígono para una planta libre. Paramétrico. |
+| `URBEDIT` | EDITARURBANO | EDITARURBANO, EDURB | Completo | Cambia las medidas de un elemento ya dibujado: muro, calle, casa, cañería, puerta, ventana, escalera, pilar, viga, losa... (ancho, largo, radio de curvas, pistas, tipo de hoja). También con doble clic sobre el elemento. |
+| `TREE` | ÁRBOL | ARBOL, ARBOLES, ÁRBOL | Completo | Árbol (copa de 4 m). Se colocan varios seguidos. |
+| `PALM` | PALMERA | PALMA, PALMERA | Completo | Palmera (5 m). Se colocan varias seguidas. |
+| `SHRUB` | ARBUSTO | ARBUSTO, SETO | Completo | Arbusto (1.5 m). Se colocan varios seguidos. |
+| `BENCH` | BANCA | BANCA, BANCO, ESCAÑO | Completo | Banca (1.8 × 0.55 m). Alinear la orienta con la vereda. |
+| `STREETLIGHT` | POSTE | FAROL, LUMINARIA, POSTE | Completo | Poste de luminaria. |
+| `TRAFFICLIGHT` | SEMÁFORO | SEMAFORO, SEMAFOROS, SEMÁFORO | Completo | Semáforo (brazo de 3 m sobre la calzada). Girar o Alinear orienta el brazo hacia la calzada. |
+| `TRASHBIN` | BASURERO | BASURERO, PAPELERO | Completo | Basurero (Ø 0.6 m). |
+| `CAR` | AUTO | AUTO, AUTOMOVIL, VEHICULO | Completo | Automóvil (4.5 × 1.8 m). |
+| `OBJPROFILE` | PERFILOBJETO | PERFILOBJ, PERFILOBJETO, POB, VERPERFIL | Completo | Abre la paleta Perfil del objeto: el poste o árbol visto de lado, con secciones que se designan con un clic para cambiar sus medidas y anotar su estado o la poda. También con doble clic sobre el objeto. |
+| `DRAWPROFILE` | DIBUJARPERFIL | DIBUJARPERFIL, DPF, PERFILADIBUJO | Completo | Dibuja el perfil del poste, semáforo o árbol designado como detalle (capa URB-PERFILES; las podas pendientes en URB-PODA). El punto que se indica es el pie del objeto, a nivel del suelo. |
+| `MAINTMARKS` | MARCASESTADO | MARCASESTADO, MARCASMANTENCION | Completo | Activa o desactiva los anillos de estado alrededor de postes y árboles con algo anotado en su perfil (amarillo = revisar, naranja = intervenir, rojo = retirar). Solo se ven en pantalla; no se imprimen. |
+| `MAINTREPORT` | INFORMEMANTENCION | INFORMEMANTENCION, LISTAMANTENCION, LMT | Completo | Exporta a CSV (Excel) la lista de mantención de postes, semáforos y vegetación: cada sección con estado o poda anotada en su perfil, con coordenadas, notas y la última intervención. |
+
+## Pestaña Hidráulica
+
+| Comando | Español | Alias | Estado | Nota |
+|---|---|---|---|---|
+| `WATERPIPE` | AGUAPOTABLE | AGUAPOTABLE, CANERIA, CAÑERIA, MATRIZAGUA | Completo | Cañería de agua potable por su eje: diámetro (mm), material y rótulo "AP PVC Ø110". Paramétrica: pinzamientos para curvar o alargar, doble clic para editar. AN = ángulos rectos. |
+| `SEWER` | ALCANTARILLADO | AGUASSERVIDAS, ALCANTARILLADO, COLECTOR | Completo | Colector de aguas servidas: diámetro, material y pendiente (%), con flechas de escurrimiento. Se dibuja aguas abajo; EDITARURBANO > Invertir cambia el sentido. |
+| `STORMPIPE` | AGUASLLUVIA | AGUASLLUVIA, COLECTORALL | Completo | Colector de aguas lluvia (línea de trazos): diámetro, material y pendiente, con flechas. |
+| `SUBDRAIN` | DREN | DREN, DRENAJE | Completo | Dren subterráneo (tubo perforado): diámetro, material y pendiente, con flechas. |
+| `DITCH` | CANAL | CANAL, CUNETA, ZANJA | Completo | Canal o cuneta abierta: ancho, revestimiento y pendiente, con relleno de agua y flechas. |
+| `MANHOLE` | CÁMARA | CAMARA, CAMARAINSPECCION | Completo | Cámara de inspección (Ø 1.2 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `STORMINLET` | SUMIDERO | SUMIDERO | Completo | Sumidero de aguas lluvia (1.0 × 0.5 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `HYDRANT` | GRIFO | GRIFO, HIDRANTE | Completo | Grifo contra incendios. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `VALVE` | VÁLVULA | LLAVE, VALVULA, VÁLVULA | Completo | Válvula. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WATERMETER` | MEDIDORAGUA | MEDIDORAGUA | Completo | Medidor de agua (MAP). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WATERTANK` | ESTANQUE | ESTANQUE, TANQUE | Completo | Estanque de agua (Ø 5 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `PUMP` | BOMBA | BOMBA | Completo | Bomba / planta elevadora. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WELL` | POZO | NORIA, POZO | Completo | Pozo o captación de agua (Ø 1.2 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SEPTICTANK` | FOSASÉPTICA | FOSA, FOSASEPTICA | Completo | Fosa séptica (3 × 1.5 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+
+## Pestaña Eléctrica
+
+| Comando | Español | Alias | Estado | Nota |
+|---|---|---|---|---|
+| `POWERLINE` | LINEAAEREA | CABLEADO, LINEAAEREA, TENDIDO | Completo | Tendido eléctrico aéreo: tensión (BT, MT, AT, cada una en su capa), número de conductores y, con Vano, postes cada cierta distancia. |
+| `UGCABLE` | LINEASUBTERRANEA | CABLESUBTERRANEO, LINEASUBTERRANEA | Completo | Línea eléctrica subterránea (trazos): tensión, conductores y diámetro del ducto. |
+| `SERVICEDROP` | ACOMETIDA | ACOMETIDA | Completo | Acometida: cable desde el poste o la cámara hasta el medidor de la casa. |
+| `EPOLE` | POSTEELÉCTRICO | POSTEELEC, POSTEELECTRICO | Completo | Poste eléctrico con cruceta. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `TRANSFORMER` | TRANSFORMADOR | TRAFO, TRANSFORMADOR | Completo | Transformador. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `GENERATOR` | GENERADOR | GENERADOR, GRUPOELECTROGENO | Completo | Generador / grupo electrógeno (1.5 × 1.3 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `POWERSOURCE` | FUENTE | BATERIA, FUENTE, FUENTEPODER | Completo | Fuente de energía (empalme, batería). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `ELPANEL` | TABLERO | TABLERO, TABLEROELECTRICO | Completo | Tablero eléctrico. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `ELMETER` | MEDIDORLUZ | MEDIDORELECTRICO, MEDIDORLUZ | Completo | Medidor eléctrico. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SUBSTATION` | SUBESTACIÓN | SSEE, SUBESTACION | Completo | Subestación eléctrica (6 × 4 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SOLARPANEL` | PANELSOLAR | FOTOVOLTAICO, PANELSOLAR | Completo | Panel solar (2 × 1 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `GROUNDING` | TIERRA | MALLATIERRA, PUESTATIERRA, TIERRA | Completo | Puesta a tierra. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `ELBOX` | CÁMARAELÉCTRICA | CAMARAELEC, CAMARAELECTRICA | Completo | Cámara eléctrica (0.8 × 0.8 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `GUYWIRE` | TENSOR | RIENDA, TENSOR | Completo | Tensor o rienda de poste (2 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+
+## Pestaña Vivienda
+
+| Comando | Español | Alias | Estado | Nota |
+|---|---|---|---|---|
+| `WALLJOIN` | UNIRMUROS | ENCUENTROS, LIMPIARMUROS, UNIRMUROS | Completo | 1 = los encuentros entre muros, tabiques y pilares se limpian solos (por defecto); 0 = cada muro con su contorno completo. Al responder se rehacen los muros del dibujo: sirve también para limpiar uno antiguo. |
+| `DOOR` | PUERTA | PUERTA, PUERTAS | Completo | Clic sobre un muro y luego hacia donde abre. Toma el espesor del muro y lo abre; si el muro se mueve o se estira, lo sigue. Tipos: Abatir, Doble hoja, Vaivén, Corredera, Embutida y Plegable. |
+| `WINDOW` | VENTANA | VENTANA | Completo | Clic sobre un muro: ancho, alto y antepecho. Tipos: Corredera, Fija, Abatir y Proyectante. El muro se abre solo y se cierra si se borra. |
+| `OPENING` | VANO | PASO, VANO, VANOS | Completo | Abertura sin puerta en un muro, con la proyección del dintel en trazos. |
+| `OPENINGTABLE` | CUADROVANOS | CUADROPUERTAS, CUADROVANOS, CUADROVENTANAS | Completo | Numera puertas, ventanas y vanos iguales con la misma marca (P1, V1...), la escribe en el plano y arma el cuadro con tipo, ancho, alto, antepecho y cantidad. De todo el dibujo o de lo que se designe. El cuadro se actualiza solo. |
+| `AUTODIM` | ACOTARPLANTA | ACOTARPLANTA, COTASPLANTA | Completo | Acota una planta hecha con MURO, TABIQUE o MUROHORMIGÓN: por cada fachada, una línea con puertas, ventanas y quiebres, otra con los ejes de los muros y otra con el total. Al repetirlo reemplaza las cotas automáticas anteriores. |
+| `ROOM` | RECINTO | HABITACION, RECINTO, RECINTOS | Completo | Clic dentro de un espacio cerrado por muros: nombre y superficie útil entre caras interiores. Se recalcula solo al mover los muros; las puertas no lo interrumpen. |
+| `ROOMTABLE` | CUADRORECINTOS | CUADRORECINTOS | Completo | Cuadro con el nombre, la terminación de piso, la superficie y el perímetro de cada RECINTO, y el total. De todo el dibujo o de lo que se designe. |
+| `PARTITION` | TABIQUE | TABIQUE, TABIQUERIA, TABIQUES | Completo | Tabique interior por su eje (10 cm). Llega a la cara de los muros y pilares y se une a los demás tabiques. Acepta PUERTA, VENTANA y VANO. |
+| `COUNTER` | MESÓN | ENCIMERA, MESON, MUEBLECOCINA | Completo | Mesón de cocina o baño por la cara del muro, con el mueble aéreo en trazos. |
+| `CLOSET` | CLÓSET | ARMARIO, CLOSETS, ROPERO | Completo | Clóset por su fondo, con barra, colgadores y puertas correderas. |
+| `RAILING` | BARANDA | BARANDA, BARANDAS, PASAMANOS | Completo | Baranda o pasamanos de terraza, balcón o escalera, con postes cada cierta distancia (Vano). |
+| `COLDWATER` | AGUAFRÍA | AGUAFRIA | Completo | Cañería interior de agua fría con rótulo «AF PPR Ø20». |
+| `HOTWATER` | AGUACALIENTE | AGUACALIENTE | Completo | Cañería interior de agua caliente (trazos) con rótulo «AC PPR Ø20». |
+| `WASTEPIPE` | DESAGÜE | DESAGUE, DESAGUES, DESCARGA | Completo | Desagüe interior con diámetro, material, pendiente y flechas de escurrimiento. |
+| `GASPIPE` | CAÑERÍAGAS | CANERIAGAS, REDGAS | Completo | Cañería interior de gas con rótulo «GAS Cobre Ø20». |
+| `CONDUIT` | CANALIZACIÓN | CANALIZACION, CIRCUITO | Completo | Canalización eléctrica entre cajas, con circuito (C1), conductores y diámetro del ducto. Arco la curva. |
+| `STAIR` | ESCALERA | ESCALERA, ESCALERAS | Completo | Escalera recta, en L, en U o caracol: calcula las contrahuellas según la altura de piso a piso, avisa si es cómoda (2 contrahuellas + huella entre 60 y 65 cm) y dibuja corte y flecha de subida. |
+| `ELEVATOR` | ASCENSOR | ASCENSOR, ELEVADOR | Completo | Caja de ascensor con cabina y puerta: esquina del frente, dirección del frente y hacia dónde queda. |
+| `LEVELMARK` | COTANIVEL | COTANIVEL, NPT | Completo | Cota de nivel en planta: N.P.T. (piso terminado), N.O.G. (obra gruesa) o N.T.N. (terreno natural). |
+| `SECTIONMARK` | MARCACORTE | LINEACORTE, MARCACORTE | Completo | Línea de corte A-A en planta, con círculos, marca y triángulos hacia donde se mira. |
+| `TOILET` | INODORO | EXCUSADO, INODORO, WC | Completo | Inodoro (0.38 × 0.67 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `BIDET` | BIDÉ | BIDE | Completo | Bidé (0.36 × 0.56 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `BASIN` | LAVAMANOS | LAVAMANOS, LAVATORIO | Completo | Lavamanos (0.55 × 0.45 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `VANITY` | VANITORIO | VANITORIO | Completo | Vanitorio (0.90 × 0.50 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `BATHTUB` | TINA | BANERA, BAÑERA, TINA | Completo | Tina (1.50 × 0.70 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SHOWER` | DUCHA | DUCHA, RECEPTACULO | Completo | Receptáculo de ducha (0.80 × 0.80 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `RADIATOR` | RADIADOR | RADIADOR | Completo | Radiador de calefacción (1.00 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `KITCHENSINK` | LAVAPLATOS | FREGADERO, LAVAPLATOS | Completo | Lavaplatos con secador (1.00 × 0.50 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `COOKTOP` | COCINA | COCINA | Completo | Cocina de cuatro platos (0.60 × 0.60 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `FRIDGE` | REFRIGERADOR | NEVERA, REFRIGERADOR | Completo | Refrigerador (0.70 × 0.70 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DISHWASHER` | LAVAVAJILLAS | LAVAVAJILLAS | Completo | Lavavajillas (0.60 × 0.60 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WASHER` | LAVADORA | LAVADORA, SECADORA | Completo | Lavadora o secadora (0.60 × 0.60 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `LAUNDRYTUB` | LAVADERO | LAVADERO | Completo | Lavadero (0.60 × 0.50 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WATERHEATER` | CALEFONT | CALEFON, CALEFONT, TERMO | Completo | Calefont o termo (0.40 × 0.25 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DOUBLEBED` | CAMADOBLE | CAMA, CAMA2PLAZAS, CAMADOBLE | Completo | Cama de dos plazas (1.50 × 2.00 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SINGLEBED` | CAMASIMPLE | CAMA1PLAZA, CAMASIMPLE | Completo | Cama de una plaza (1.00 × 2.00 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `NIGHTSTAND` | VELADOR | VELADOR | Completo | Velador (0.44 × 0.40 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SOFA` | SOFÁ | SOFA3 | Completo | Sofá de tres cuerpos (2.10 × 0.90 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `ARMCHAIR` | SILLÓN | POLTRONA, SILLON | Completo | Sillón (0.95 × 0.90 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `COFFEETABLE` | MESACENTRO | MESACENTRO | Completo | Mesa de centro (1.00 × 0.60 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DININGTABLE` | COMEDOR | COMEDOR, COMEDOR6 | Completo | Comedor de seis sillas (mesa de 1.60 × 0.90 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DININGTABLE4` | COMEDOR4 | COMEDOR4 | Completo | Comedor de cuatro sillas (mesa de 1.20 × 0.80 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `CHAIR` | SILLA | SILLA | Completo | Silla (0.42 × 0.40 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DESK` | ESCRITORIO | ESCRITORIO | Completo | Escritorio con silla (1.20 × 0.60 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `TVUNIT` | RACKTV | RACKTV, TELEVISOR | Completo | Mueble y televisor (1.60 × 0.40 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `BOOKCASE` | ESTANTE | ESTANTE, LIBRERO | Completo | Estante o librero (0.80 × 0.30 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `OUTLET` | ENCHUFE | ENCHUFE, TOMACORRIENTE | Completo | Enchufe. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `OUTLET2` | ENCHUFEDOBLE | ENCHUFEDOBLE | Completo | Enchufe doble. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `LIGHTSWITCH` | INTERRUPTOR | INTERRUPTOR | Completo | Interruptor simple (9/12). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `LIGHTSWITCH2` | INTERRUPTORDOBLE | INTERRUPTORDOBLE | Completo | Interruptor doble (9/15). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `TWOWAYSWITCH` | CONMUTADOR | CONMUTADOR | Completo | Interruptor de combinación (9/24). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `CEILINGLIGHT` | CENTROLUZ | CENTROLUZ, LUZCENTRO | Completo | Centro de luz. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WALLLIGHT` | APLIQUE | APLIQUE | Completo | Aplique de muro. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `FLUORESCENT` | TUBOLED | TUBOLED | Completo | Equipo lineal LED o fluorescente (1.20 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `DATAOUTLET` | PUNTODATOS | PUNTODATOS, PUNTOTV | Completo | Punto de TV, teléfono o datos. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `INTERCOM` | CITÓFONO | CITOFONO | Completo | Citófono. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `SMOKEDETECTOR` | DETECTORHUMO | DETECTORHUMO | Completo | Detector de humo. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `FLOORDRAIN` | PILETA | DESAGUEPISO, PILETA | Completo | Pileta o desagüe de piso (0.16 × 0.16 m). Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `WATERTAP` | PUNTOAGUA | LLAVEAGUA, PUNTOAGUA | Completo | Punto o llave de agua. Se colocan varios seguidos; Girar o Alinear los orienta. |
+| `GASTAP` | PUNTOGAS | LLAVEGAS, PUNTOGAS | Completo | Punto o llave de gas. Se colocan varios seguidos; Girar o Alinear los orienta. |
+
+## Pestaña Estructura
+
+| Comando | Español | Alias | Estado | Nota |
+|---|---|---|---|---|
+| `RCWALL` | MUROHORMIGÓN | MUROESTRUCTURAL, MUROHA, MUROHORMIGON | Completo | Muro de hormigón armado por su eje. En los encuentros manda sobre MURO y TABIQUE, que llegan a su cara. Acepta PUERTA, VENTANA y VANO. |
+| `COLUMN` | PILAR | COLUMNA, PILAR, PILARES | Completo | Pilar rectangular, circular o en L; un clic por pilar, con marca que avanza sola. Corta los muros que lo tocan. |
+| `BEAM` | VIGA | VIGA, VIGAS | Completo | Viga por su eje con rótulo «V1 20/50» (ancho/alto en cm). Tipo: Viga (en trazos), Invertida (continua), Cadena y Dintel. La marca avanza sola. |
+| `SLAB` | LOSA | LOSA, LOSAS | Completo | Losa por vértices, rectángulo o clic dentro de un recinto: marca, espesor y sentido de trabajo (la flecha va en la luz menor). |
+| `SHAFT` | VACÍO | PASADALOSA, VACIO | Completo | Vacío, shaft o pasada de losa: contorno con diagonales y nombre. |
+| `STRIPFOOTING` | CIMIENTO | CIMIENTO, CIMIENTOS, ZAPATACORRIDA | Completo | Cimiento corrido por su eje, con el sobrecimiento encima y rótulo ancho×alto en cm. |
+| `FOOTING` | ZAPATA | ZAPATA, ZAPATAS | Completo | Zapata aislada: un clic en el centro del pilar. Rótulo «Z1 120×120×40» en cm; la marca avanza sola. |
+| `GRIDLINE` | EJEESTRUCTURAL | EJECONSTRUCTIVO, EJEESTRUCTURAL | Completo | Eje del plano con su círculo y marca (1, 2, 3... o A, B, C...): dos puntos por eje; la marca avanza sola. |
+| `REBAR` | ENFIERRADURA | ARMADURA, ENFIERRADURA, FIERRO | Completo | Barra de acero por su recorrido, con rótulo «4Ø12 L=320» o, con Paso, «Ø10@20 L=320» (largo en cm, con ganchos incluidos). |
+| `RCSECTION` | SECCIÓNHA | DETALLEPILAR, DETALLEVIGA, SECCIONHA | Completo | Sección de viga o pilar a tamaño real: estribo, barras superiores e inferiores y rótulos. |
+| `AXISGRID` | MALLAEJES | GRILLAEJES, MALLAEJES | Completo | Malla de ejes 1, 2, 3... y A, B, C... a partir de las separaciones («4 3.5 2x3»), con pilares en las intersecciones si se quiere. |
+
 ## Otros
 
 | Comando | Español | Alias | Estado | Nota |
@@ -608,6 +758,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `ACTPLAY` | REPRODUCIRACCIÓN | ACTMANAGER, REPRODUCIRACCION, REPRODUCIRACCIÓN | Completo | Ejecuta una macro grabada. Opción Suprimir y Exportar a .scr. |
 | `AIOBJECTSCALEADD` | AGREGARESCALAOBJETO | AGREGARESCALAOBJETO | Parcial | Hace anotativos los objetos designados a la escala de anotación actual. |
 | `AIOBJECTSCALEREMOVE` | QUITARESCALAOBJETO | QUITARESCALAOBJETO | Parcial | Quita la condición de anotativo a los objetos designados (quedan con su tamaño actual). |
+| `ANNOTATIVE` | ANOTATIVO | ANNOTATIVEDWG, ANOTATIVO | Completo | Activa o desactiva la creación de textos, cotas y directrices anotativos. Con ANOTATIVO, la altura de texto se indica en milímetros de papel. |
 | `BACTION` |  |  | Solo referencia | QPlans-CAD no tiene bloques dinámicos. Alternativa: cree un bloque por variante (Puerta80, Puerta90) o use BLOCKREPLACE para cambiar de variante. |
 | `BPARAMETER` |  |  | Solo referencia | QPlans-CAD no tiene bloques dinámicos. Alternativa: cree un bloque por variante (Puerta80, Puerta90) o use BLOCKREPLACE para cambiar de variante. |
 | `CAL` | CAL | CALCULAR | Completo | Expresiones con + - * / ^, sqrt, sin (grados con d2r), pi... También dentro de otro comando: escriba 'CAL. |
@@ -620,15 +771,21 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `EXPLAN` | PLANEXPRESS | PLANEXPRESS | Parcial |  |
 | `FILL` | RELLENAR | RELLENAR | Completo |  |
 | `GRIDTOGGLE` | REJILLAACT | REJILLAACT | Completo | F7 o Ctrl+G |
+| `GRIPEDIT` | PINZAMIENTO |  | Completo | Interno: edición con pinzamientos. |
+| `HATCHDISASSOCIATE` | DISOCIARSOMBREADO | DISOCIARSOMBREADO | Completo | Quita la asociación de los sombreados designados: dejan de seguir a su contorno. |
 | `HATCHTOBACK` | SOMBREADOATRAS | SOMBREADOATRAS | Completo |  |
 | `HIDE3D` | OCULTA | OCULTA | Equivalente QGIS | La eliminación de líneas ocultas se ve en la vista 3D. |
+| `HPASSOC` | SOMBREADOASOCIATIVO | SOMBREADOASOCIATIVO | Completo | 1 = los sombreados nuevos siguen a su contorno al modificarlo (por defecto); 0 = independientes. |
 | `HYPERLINKOPEN` | ABRIRHIPERVÍNCULO | ABRIRHIPERVINCULO, ABRIRHIPERVÍNCULO | Completo |  |
+| `JUSTCUT` | RECORTEJUSTO | CORTEJUSTO, RECORTEJUSTO, RJ | Completo | Trace una línea de corte: cada objeto que atraviesa queda partido en dos objetos independientes con su medida exacta (una casa cortada por la mitad queda como dos casas). |
 | `LEADER` | DIRECTRIZM |  | Parcial | Se crea como directriz múltiple. |
+| `LENUNIT` | UNIDADLONGITUD | UNIDADLARGO, UNIDADLONGITUD, UNIDADMEDIDA | Completo | Unidad en que se muestran y escriben las longitudes: milímetros, centímetros, metros (por defecto), kilómetros, pies o pulgadas. También se puede escribir la unidad junto al número: 2km, 15cm, 500m. |
 | `LIGHT` |  |  | Solo referencia | Luces: modelado 3D completo no disponible. QPlans-CAD trabaja con plantas extruidas; luces, cámara, sol y animación están en la vista 3D de QGIS. |
 | `LSP` | LISTALISP | LISTALISP | Solo referencia | Las rutinas AutoLISP no se ejecutan; ver APPLOAD (Python). |
 | `MATERIALS` | MATERIALES | MAT, MATBROWSEROPEN, MATERIALATTACH, MATERIALES | Equivalente QGIS | El material 3D se define en Propiedades de la capa "Sombreados y regiones" > Vista 3D. |
 | `MLSTYLE` | ESTILOLM | ESTILOLM | Parcial | Solo existe el estilo STANDARD; la separación se controla con la Escala de MLINE. |
 | `MODEL` | MODELO | MODELO | Equivalente QGIS | El espacio modelo es la vista de mapa de QGIS. |
+| `MOVETOOBJECT` | DESPLAZARAOBJETO | DESPLAZAOBJETO, DESPLAZARAOBJETO, JUNTARAOBJETO | Completo | Lleva la selección junto al objeto más cercano (lo toca y, si están casi alineados, queda paralela). |
 | `MREDO` | REHACERM | REHACERM | Completo |  |
 | `OOPS` | UPS | UPS | Completo | Recupera lo último que se borró con BORRA. |
 | `OPTIONS` | OPCIONES | CONFIG, OP, OPCIONES, PREFERENCES | Completo | Visualización (colores, mira, fondo), Abrir y guardar, Selección (cuadro, pinzamientos), Dibujo (AutoSnap), Perfil (alias en español, inglés o ambos) y ruta de ODA File Converter. |
@@ -637,6 +794,7 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `PDFGUIDE` | GUÍAPDF | GUIAPDF, GUÍAPDF, MANUAL | Completo | Abre la guía explicada de AutoCAD en PDF incluida con el complemento. |
 | `PLAN` | PLANTA | PLANTA | Completo | Gira la vista para que el SCP actual quede horizontal. |
 | `PLOTMONO` | MONOCROMO | CONVERTCTB, CONVERTPSTYLES, MONOCROMO, STYLESMANAGER | Parcial | Equivale al estilo de trazado monochrome.ctb: todo en negro. Los .ctb/.stb no se leen. |
+| `PTLINE` | LÍNEAPUNTOS | LINEAPUNTOS, LP, LÍNEAPUNTOS, PUNTOSEGMENTO, PUNTOSLINEA | Completo | Cada clic deja un punto y lo une con un segmento al punto anterior (puntos y segmentos independientes, como PUNTO + LÍNEA). Deshacer quita el último punto y su segmento; Cerrar une con el primero. |
 | `QTEXT` | TEXTORÁPIDO | TEXTORAPIDO, TEXTORÁPIDO | Completo | Muestra los textos como rectángulos (acelera dibujos grandes). |
 | `REDO` | REHACER | REHACER | Completo |  |
 | `REINIT` | REINICIAR | REINICIAR | Completo | Vuelve a cargar alias y ajustes. |
@@ -644,10 +802,12 @@ Totales: 538 comandos — 276 completos, 72 parciales, 26 equivalentes QGIS, 164
 | `RESUME` | REANUDAR | REANUDAR | Completo |  |
 | `SELECT` | DESIGNA | DESIGNA | Completo |  |
 | `SHELL` |  |  | Solo referencia | Vaciado: modelado 3D completo no disponible. QPlans-CAD trabaja con plantas extruidas; luces, cámara, sol y animación están en la vista 3D de QGIS. |
+| `SMOOTHVERTEX` | SUAVIZAR | SUAVIZAR, SUAVIZARVERTICE, SUV | Completo | Convierte la esquina de una polilínea (o de dos líneas que se tocan) en una curva tangente. Se arrastra para dar la curvatura o se escribe el radio; la curva queda editable con su pinzamiento central o volviendo a usar SUAVIZAR sobre ella (radio 0 = esquina viva). Opción Todos: toda la polilínea. |
 | `SNAPTOGGLE` | FORZCURSORACT | FORZCURSORACT | Completo | F9 o Ctrl+B |
+| `SNAPTOL` | TOLSNAP | TOLERANCIASNAP, TOLREFENT, TOLSNAP | Completo | Activa el snap (referencia a objetos, F3) y fija su tolerancia: en píxeles de pantalla o como distancia real (por ejemplo 0.5 m). Mostrar dibuja el círculo de alcance junto al cursor; Apagar desactiva el snap. |
 | `STATUSBAR` | BARRAESTADO | BARRAESTADO | Completo |  |
 | `TABLEDIT` | EDITTABLA | EDITTABLA | Completo |  |
-| `TEXTEDIT` | EDITTEXTO | DDEDIT, ED, EDITTEXTO | Completo | También con doble clic sobre el texto. |
+| `TEXTEDIT` | EDITTEXTO | DDEDIT, ED, EDITARTEXTO, EDITTEXTO | Completo | También con doble clic sobre el texto, o clic derecho › Editar texto. Cambia contenido, altura y rotación. |
 | `TEXTTOFRONT` | TEXTODELANTE | TEXTODELANTE | Completo |  |
 | `TRANSPARENCYDISPLAY` | MOSTRARTRANSPARENCIA | MOSTRARTRANSPARENCIA | Completo |  |
 | `TUTORIAL` | PRÁCTICA | EJERCICIOS, PRACTICA, PRÁCTICA | Completo | Ejercicios guiados que se resuelven igual que en AutoCAD. |

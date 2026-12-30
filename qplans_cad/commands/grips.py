@@ -30,14 +30,22 @@ def grips_for(doc, ent):
         ins = (doc.meta.get('inserciones') or {}).get(ent.a['inst'])
         if ins:
             out = [(tuple(ins['p']), 'm', 0)]
-            if str(ins.get('name', '')).startswith(('URB_', 'NET_')):
+            if str(ins.get('name', '')).startswith(('URB_', 'NET_', 'VIV_', 'EST_')):
                 from . import urban
                 out.append((urban.symbol_grip(doc, ins), 'us', 0))     # agrandar / achicar el símbolo
             return out
         if k == 'DIMTEXT':
-            return [(E.point_of(ent.geom), 't', 0)]
+            return [(E.point_of(ent.geom), 't', 0)] + text_grips(ent)
         if k == 'DIM' and d.get('tipo') in ('lin', 'ali'):
-            return [(tuple(d['p1']), 'dp', 'p1'), (tuple(d['p2']), 'dp', 'p2'), (tuple(d['pd']), 'dp', 'pd')]
+            from .dims import arrow_grips
+            return [(tuple(d['p1']), 'dp', 'p1'), (tuple(d['p2']), 'dp', 'p2'), (tuple(d['pd']), 'dp', 'pd')] + arrow_grips(d)
+        if k == 'DIM' and d.get('tipo') in ('ang', 'arclen'):
+            v, pd = tuple(d['v']), tuple(d['pd'])       # en el medio del arco: lo acerca o aleja del vértice
+            from .dims import arrow_grips
+            return [(G.polar(v, d['a0'] + G.norm_ang(d['a1'] - d['a0']) / 2, G.dist(v, pd)), 'dp', 'pd')] + arrow_grips(d)
+        if k == 'DIM' and d.get('tipo') in ('rad', 'dia', 'jog'):
+            from .dims import arrow_grips
+            return arrow_grips(d)
         if k == 'LEADER' and d.get('pts'):
             return [(tuple(p), 'lv', i) for i, p in enumerate(d['pts'])]
         return []
@@ -119,6 +127,13 @@ def text_grip_preview(ent, kind, p, base):
     return [box + [box[0]], [E.point_of(ent.geom), p]]
 
 
+def dim_grip_preview(doc, ent, idx, p):
+    """Líneas de la cota al llevar uno de sus pinzamientos hasta p."""
+    from .dimassoc import _DocCtx
+    from .dims import _dim_lines
+    return _dim_lines(_DocCtx(doc), dict(ent.d, **{idx: list(p)}))
+
+
 def _stretch(ctx, ent, kind, idx, p, base):
     d = json.loads(json.dumps(ent.d))
     k = ent.kind
@@ -133,11 +148,21 @@ def _stretch(ctx, ent, kind, idx, p, base):
     if kind in ('tr', 'th'):
         attrs = text_grip_attrs(ent, kind, p, base)
         if attrs:
-            ctx.update(ent, None, **attrs)
+            if k == 'DIMTEXT':
+                from .dims import edit_number
+                edit_number(ctx, ent, **attrs)      # queda guardado en la cota; líneas y flechas no cambian
+            else:
+                ctx.update(ent, None, **attrs)
             if 'altura' in attrs:
                 ctx.msg('Altura del texto = %s' % ctx.fmt_len(attrs['altura']))
             else:
                 ctx.msg('Rotación del texto = %s°' % G.fmt(attrs['rotacion'], 2))
+        return
+    if kind == 'ta':
+        from .dims import arrow_size_at, edit_arrows
+        size = arrow_size_at(d, idx, p)
+        if edit_arrows(ctx, ent, size):
+            ctx.msg('Tamaño de las flechas = %s' % ctx.fmt_len(size))
         return
     if kind == 'm':
         group = ctx.doc.related(ent)

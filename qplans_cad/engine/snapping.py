@@ -19,6 +19,9 @@ NAMES = {'END': 'Punto final', 'MID': 'Punto medio', 'CEN': 'Centro', 'GCE': 'Ce
          'QUA': 'Cuadrante', 'INT': 'Intersección', 'EXT': 'Extensión', 'INS': 'Inserción', 'PER': 'Perpendicular',
          'TAN': 'Tangente', 'NEA': 'Cercano', 'APP': 'Intersección ficticia', 'PAR': 'Paralelo', 'GRID': 'Rejilla'}
 
+# elementos paramétricos cuyo punto de inserción es su centro
+CENTRED = {'COLUMN', 'FOOTING'}
+
 
 def _segs_of(ent):
     if ent.key == 'pto':
@@ -61,6 +64,7 @@ class Snapper:
                 cands.append((PRIORITY.get(code, 50), d, q, code))
         all_segs = []
         ins = doc.meta.get('inserciones') or {}
+        urb = doc.meta.get('urbanos') or {}
         seen_ins = set()
         for e in ents:
             segs = _segs_of(e)
@@ -74,6 +78,10 @@ class Snapper:
             if 'INS' in modes and e.a.get('inst') in ins and e.a['inst'] not in seen_ins:
                 seen_ins.add(e.a['inst'])
                 add(tuple(ins[e.a['inst']]['p']), 'INS')
+            if 'CEN' in modes and e.a.get('inst') in urb and e.a['inst'] not in seen_ins:
+                seen_ins.add(e.a['inst'])
+                if urb[e.a['inst']].get('tipo') in CENTRED:         # vigas, ejes y zapatas van al centro del pilar
+                    add(tuple(urb[e.a['inst']]['v'][0][:2]), 'CEN')
             if 'NOD' in modes and e.kind == 'DIM':
                 for k in ('p1', 'p2', 'c', 'v', 'p'):
                     if isinstance(e.d.get(k), list):

@@ -2,7 +2,8 @@
 
 - Mira en cruz con cuadro de selección; referencias a objetos con marcas.
 - Orto (F8 o Mayús mantenida), rastreo polar, forzcursor y rastreo de referencias.
-- Clic en vacío: ventana (izquierda a derecha, azul) o captura (derecha a izquierda, verde).
+- Clic en vacío: ventana (izquierda a derecha, azul) o captura (derecha a izquierda, verde). El área puede ser
+  un rectángulo, un lazo, un polígono o un círculo (SELSHAPE).
 - Pinzamientos azules sobre la selección; clic en uno lo vuelve caliente.
 - Clic derecho = Intro (con comando) o menú contextual (sin comando).
 - Mayús + clic derecho: menú de referencias a objetos.
@@ -58,7 +59,9 @@ class CadMapTool(QgsMapTool):
         self.overlay = OverlayItem(canvas, engine)
         self.dyn = DynInput(canvas)
         self.win_first = None        # primer punto de ventana (mapa)
-        self.win_px = None
+        self.win_shape = 'RECT'      # forma del área en curso
+        self.win_pts = []            # vértices del polígono o recorrido del lazo
+        self.win_cross = None        # True = captura; None = todavía sin sentido definido
         self.press_px = None
         self.hot = None              # pinzamiento caliente {'pt','ent','kind','idx'}
         self.grip_mode = 0
@@ -185,7 +188,7 @@ class CadMapTool(QgsMapTool):
         self.rb_win.reset(Qgis.GeometryType.Polygon)
         self.rb_hover.reset(Qgis.GeometryType.Line)
         self._hover_uid = None
-        self.win_first = None
+        self._reset_window()
         self.overlay.snap = None
         self.overlay.aperture = None
         self.overlay.track = []
@@ -200,7 +203,7 @@ class CadMapTool(QgsMapTool):
         # el resaltado bajo el cursor se recalcula: el objeto pudo moverse, borrarse o deshacerse
         self.rb_hover.reset(Qgis.GeometryType.Line)
         self._hover_uid = None
-        self.win_first = None
+        self._reset_window()
         self.overlay.snap = None
         self.overlay.track = []
         self.overlay.dims = []
@@ -224,12 +227,18 @@ class CadMapTool(QgsMapTool):
             return max(float(st.get('SNAPTOLDIST') or 0.5), 1e-9)
         return self._tol_px(int(st.get('APERTURE') or 10))
 
+    def sizing_arrows(self):
+        """Se está arrastrando el tamaño de las flechas de una cota: cuenta solo la distancia a la punta."""
+        return self.hot is not None and self.hot.get('kind') == 'ta' and self.plugin.grip_modes[self.grip_mode] == 'ESTIRAR'
+
     def _modes(self):
         st = self.engine.settings
+        if self.sizing_arrows():
+            return set()            # el snap saltaría a la punta o a la línea de cota
         if self.engine.snap_override:
             o = self.engine.snap_override
             return set() if o == 'NON' else {o}
-        if not st.get('OSMODE_ON'):
+        if not st.get('OSMODE_ON') or (self.hot is None and not getattr(self.engine.req, 'osnap', True)):
             return set()
         m = int(st.get('OSMODE') or 0)
         return {c for c, b, _ in OSNAP_BITS if m & b}
@@ -255,7 +264,7 @@ class CadMapTool(QgsMapTool):
         st = self.engine.settings
         self.overlay.track = []
         self.overlay.snap = None
-        if not self._wants_point():
+        if not self._wants_point() or self.sizing_arrows():
             return raw, None
         base = self._base()
         tol = self.snap_tolerance()
@@ -405,15 +414,15 @@ class CadMapTool(QgsMapTool):
         self._set_dims(lines, base, p, req)
         # ventana de selección
         if self.win_first is not None:
-            a = self.win_first
-            crossing = raw[0] < a[0]
+            pts = self._window_points(raw)
+            crossing = self._window_crossing(raw)
             col = QColor(60, 190, 90) if crossing else QColor(60, 120, 220)
             self.rb_win.setColor(col)
             fill = QColor(col)
             fill.setAlpha(45)
             self.rb_win.setFillColor(fill)
             self.rb_win.setLineStyle(Qt.PenStyle.DashLine if crossing else Qt.PenStyle.SolidLine)
-            g = QgsGeometry.fromPolygonXY([[QgsPointXY(*x) for x in (a, (raw[0], a[1]), raw, (a[0], raw[1]), a)]])
+            g = QgsGeometry.fromPolygonXY([[QgsPointXY(*x) for x in pts + [pts[0]]]])
             self.rb_win.setToGeometry(g, None)
         else:
             self._hover(raw)
@@ -537,7 +546,7 @@ class CadMapTool(QgsMapTool):
         if ent is None:
             self.rb_hover.reset(Qgis.GeometryType.Line)
             return
-        group = SEL.expand(doc, [ent]) if req is None or req.kind == 'select' else [ent]
+        group = SEL.pick_group(doc, ent) if req is None else SEL.expand(doc, [ent]) if req.kind == 'select' else [ent]
         self._set_lines(self.rb_hover, [l for g in group for l in E.geom_lines(E.outline_geom(g))])
 
     @staticmethod
@@ -553,7 +562,11 @@ class CadMapTool(QgsMapTool):
         btn = e.button()
         shift = bool(e.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         if btn == Qt.MouseButton.RightButton:
-            if shift or (e.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            if self.polygon_open():
+                self.close_polygon(shift)
+            elif self.engine.req is not None and self.engine.req.kind == 'select' and shift:
+                self._shape_menu(e)
+            elif shift or (e.modifiers() & Qt.KeyboardModifier.ControlModifier):
                 self._osnap_menu(e)
             elif self.hot is not None:
                 self._grip_menu(e)
@@ -565,10 +578,16 @@ class CadMapTool(QgsMapTool):
         if btn != Qt.MouseButton.LeftButton:
             return
         eng = self.engine
+        if eng.req is not None and getattr(eng.req, 'click_ends', False):
+            # escribiendo un TEXTO: el clic guarda lo escrito y termina, así se puede tomar cualquier objeto
+            self.plugin.finish_typing()
         p, _ = self.compute(raw)
         # segundo clic de la ventana
         if self.win_first is not None:
-            self._finish_window(raw, shift)
+            if self.polygon_open():
+                self._polygon_click(raw, pos, shift)
+            else:
+                self._finish_window(raw, shift)
             return
         if self.hot is not None:
             self._apply_grip(p)
@@ -586,8 +605,7 @@ class CadMapTool(QgsMapTool):
                 if ent is not None:
                     eng.input_selection([ent], 'pick', shift)
                 else:
-                    self.win_first = raw
-                    self.win_px = pos
+                    self._start_window(raw)
                 return
             return
         if eng.doc is None:
@@ -598,6 +616,11 @@ class CadMapTool(QgsMapTool):
             self.hot = g
             self.grip_mode = 0
             self.grip_copy = False
+            if g['kind'] == 'ta':
+                self.plugin.message('Tamaño de las flechas: aleje o acerque el cursor a la punta y haga clic, o escriba '
+                                    'el tamaño y pulse Intro.')
+                self.update_selection()
+                return
             self.plugin.message('** ESTIRAR **  Precise punto de estiramiento o [Punto base/Copiar/Deshacer/eXit] '
                                 '(Intro o Espacio = siguiente modo)')
             self.update_selection()
@@ -608,26 +631,97 @@ class CadMapTool(QgsMapTool):
                 self.plugin.message('El objeto está en una capa bloqueada.')
                 return
             eng.input_selection([ent], 'pick', shift)
+            if not shift and SEL.is_dim_number(eng.doc, ent):
+                self.plugin.message('Número de la cota: el cuadrito de la esquina cambia su tamaño, el del comienzo lo '
+                                    'mueve y el del final lo gira. Clic en la línea = cota completa.')
         else:
-            self.win_first = raw
-            self.win_px = pos
+            self._start_window(raw)
 
     def canvasReleaseEvent(self, e):
         if e.button() != Qt.MouseButton.LeftButton or self.win_first is None or self.press_px is None:
             return
+        if self.polygon_open():
+            return
         raw, pos = self._map(e)
-        if abs(pos.x() - self.press_px.x()) + abs(pos.y() - self.press_px.y()) > 8:
-            # arrastre: ventana con un solo gesto
+        moved = abs(pos.x() - self.press_px.x()) + abs(pos.y() - self.press_px.y()) > 8
+        if moved or (self.win_shape == 'LAZO' and len(self.win_pts) > 3):
+            # arrastre: ventana con un solo gesto (un lazo suele terminar justo donde empezó)
             self._finish_window(raw, bool(e.modifiers() & Qt.KeyboardModifier.ShiftModifier))
 
-    def _finish_window(self, raw, shift):
-        a = self.win_first
+    # ---- área de selección: rectángulo, lazo, polígono o círculo
+    def _start_window(self, raw):
+        shape = self.engine.settings.get('SELSHAPE')
+        self.win_shape = shape if shape in SEL.SHAPE_NAMES else 'RECT'
+        self.win_first = raw
+        self.win_pts = [raw]
+        self.win_cross = None
+
+    def _reset_window(self):
         self.win_first = None
+        self.win_pts = []
+        self.win_cross = None
         self.rb_win.reset(Qgis.GeometryType.Polygon)
-        if G.same(a, raw, 1e-12):
+
+    def _window_points(self, raw):
+        """Contorno del área con el cursor en raw."""
+        a = self.win_first
+        if self.win_shape == 'CIRCULO':
+            return SEL.circle_points(a, G.dist(a, raw))
+        if self.win_shape == 'RECT':
+            return [a, (raw[0], a[1]), raw, (a[0], raw[1])]
+        if self.win_shape == 'LAZO' and G.dist(self.win_pts[-1], raw) > self._tol_px(3):
+            self.win_pts.append(raw)
+        return self.win_pts + [raw]
+
+    def _window_crossing(self, raw):
+        """El sentido del trazo decide: hacia la derecha solo lo de dentro, hacia la izquierda todo lo que toca.
+        El lazo y el polígono vuelven a su origen, así que en ellos manda el comienzo del trazo."""
+        dx = raw[0] - self.win_first[0]
+        if self.win_shape in ('RECT', 'CIRCULO'):
+            return dx < 0
+        if self.win_cross is None:
+            if self.win_shape == 'LAZO' and abs(dx) > self._tol_px(10):
+                self.win_cross = dx < 0
+            return dx < 0
+        return self.win_cross
+
+    def polygon_open(self):
+        return self.win_first is not None and self.win_shape == 'POLIGONO'
+
+    def _polygon_click(self, raw, pos, shift):
+        q = self.toCanvasCoordinates(QgsPointXY(*self.win_first))
+        if len(self.win_pts) >= 3 and abs(q.x() - pos.x()) <= 8 and abs(q.y() - pos.y()) <= 8:
+            self.close_polygon(shift)
             return
-        crossing = raw[0] < a[0]
-        ents = SEL.window_select(self.engine.doc, a, raw, crossing)
+        if G.dist(self.win_pts[-1], raw) <= self._tol_px(1):
+            return
+        if len(self.win_pts) == 1:
+            self.win_cross = raw[0] < self.win_first[0]
+        self.win_pts.append(raw)
+        self._update_motion(raw)
+
+    def close_polygon(self, shift=False):
+        """Cierra el polígono de selección (Intro, clic derecho, doble clic o clic en el primer punto)."""
+        pts, crossing = self.win_pts, bool(self.win_cross)
+        self._reset_window()
+        if len(pts) < 3:
+            self.plugin.message('El polígono de selección necesita al menos tres puntos.')
+            return
+        self._select_area(SEL.polygon_select(self.engine.doc, pts, crossing), crossing, shift)
+
+    def _finish_window(self, raw, shift):
+        a, shape = self.win_first, self.win_shape
+        pts, crossing = self._window_points(raw), self._window_crossing(raw)
+        self._reset_window()
+        if shape != 'LAZO' and G.same(a, raw, 1e-12):
+            return
+        if shape == 'RECT':
+            ents = SEL.window_select(self.engine.doc, a, raw, crossing)
+        else:
+            ents = SEL.polygon_select(self.engine.doc, pts, crossing)
+        self._select_area(ents, crossing, shift)
+
+    def _select_area(self, ents, crossing, shift):
         locked = self.engine.doc.locked_layers()
         ents = [x for x in ents if x.a['capa'] not in locked]
         self.engine.input_selection(ents, 'crossing' if crossing else 'window', shift)
@@ -636,6 +730,9 @@ class CadMapTool(QgsMapTool):
         raw, pos = self._map(e)
         if e.button() == Qt.MouseButton.MiddleButton:
             self.plugin.zoom_extents()
+            return
+        if e.button() == Qt.MouseButton.LeftButton and self.polygon_open():
+            self.close_polygon(bool(e.modifiers() & Qt.KeyboardModifier.ShiftModifier))
             return
         if e.button() != Qt.MouseButton.LeftButton or self.engine.gen is not None or self.engine.doc is None:
             return
@@ -648,14 +745,14 @@ class CadMapTool(QgsMapTool):
         self.engine.set_selection(SEL.expand(self.engine.doc, [ent]))
         k = ent.kind
         from ..commands import urban, profile
+        # celda de una tabla; un TEXTO dentro de una matriz también tiene "inst", pero se edita como texto
+        table = k == 'TABLE' or (k == 'TEXT' and any(x.kind == 'TABLE' for x in self.engine.selection))
         if urban.record_of(self.engine.doc, ent)[1]:
             self.engine.run_command('URBEDIT')
             return
-        if k in ('TEXT', 'MTEXT', 'ATTDEF', 'FIELD'):
-            self.engine.set_selection([])
+        if k in ('TEXT', 'MTEXT', 'ATTDEF', 'FIELD', 'DIMTEXT') and not table and not (ent.a.get('bloque') and k != 'DIMTEXT'):
+            self.engine.set_selection([ent])
             self.engine.run_command('TEXTEDIT')
-            if self.engine.req is not None and self.engine.req.kind == 'entity':
-                self.engine.input_entity_at(raw)
         elif k != 'ATTRIB' and profile.profile_inst(self.engine.doc, ent):
             self.engine.run_command('OBJPROFILE')     # poste o árbol: su perfil
         elif k == 'ATTRIB' or (ent.a.get('bloque') and k != 'DIMTEXT'):
@@ -664,13 +761,8 @@ class CadMapTool(QgsMapTool):
             self.engine.run_command('HATCHEDIT')
         elif k == 'PLINE':
             self.engine.run_command('PEDIT')
-        elif k == 'TABLE' or (k == 'TEXT' and ent.a.get('inst')):
+        elif table:
             self.engine.run_command('TABLEDIT')
-        elif k == 'DIMTEXT':
-            self.engine.set_selection([])
-            self.engine.run_command('TEXTEDIT')
-            if self.engine.req is not None and self.engine.req.kind == 'entity':
-                self.engine.input_entity_at(raw)
         else:
             self.plugin.show_properties()
 
@@ -692,8 +784,11 @@ class CadMapTool(QgsMapTool):
         if doc is not None and sel and int(self.engine.settings.get('GRIPS') or 1) and len(sel) <= 300:
             from ..commands.grips import grips_for
             seen = set()
+            whole = {e.a.get('inst') for e in sel if e.kind == 'DIM'}
             for ent in sel:
                 for pt, kind, idx in grips_for(doc, ent):
+                    if kind in ('tr', 'th') and ent.kind == 'DIMTEXT' and ent.a.get('inst') in whole:
+                        continue        # cota entera: giro y tamaño del número solo al designarlo aparte
                     key = (round(pt[0], 9), round(pt[1], 9), ent.a.get('inst') or ent.uid)
                     if key in seen:
                         continue
@@ -723,6 +818,16 @@ class CadMapTool(QgsMapTool):
                 from ..commands.grips import text_grip_preview
                 try:
                     return text_grip_preview(self.hot['ent'], kind, p, base)
+                except Exception:
+                    return [[base, p]]
+            if kind == 'ta':
+                from ..commands.dims import arrow_preview, arrow_size_at
+                d = self.hot['ent'].d
+                return arrow_preview(d, arrow_size_at(d, self.hot['idx'], p))
+            if kind == 'dp':
+                from ..commands.grips import dim_grip_preview
+                try:
+                    return dim_grip_preview(self.engine.doc, self.hot['ent'], self.hot['idx'], p) or [[base, p]]
                 except Exception:
                     return [[base, p]]
             if kind == 'sr':
@@ -816,6 +921,13 @@ class CadMapTool(QgsMapTool):
         m.exec(event_pos_global(e))
         m.deleteLater()        # cada clic derecho creaba un menú que nunca se liberaba
 
+    def _shape_menu(self, e):
+        """Mayús + clic derecho en «Designe objetos»: forma del área de selección."""
+        m = QMenu(self.canvas_)
+        self.plugin.fill_shape_menu(m)
+        m.exec(event_pos_global(e))
+        m.deleteLater()
+
     def _one_shot(self, code):
         self.engine.snap_override = code
         self.plugin.message('Referencia de una sola vez: %s' % SNAP_NAMES.get(code, 'Ninguna'))
@@ -825,8 +937,12 @@ class CadMapTool(QgsMapTool):
         m = QMenu(self.canvas_)
         if eng.last_cmd:
             m.addAction('Repetir %s' % eng.last_cmd).triggered.connect(lambda: eng.run_command(eng.last_cmd))
+        self.plugin.fill_shape_menu(m.addMenu('Forma de selección'))
         if eng.selection:
             m.addSeparator()
+            from ..commands.annotate import TEXT_EDITABLE
+            if len(eng.selection) == 1 and eng.selection[0].kind in TEXT_EDITABLE:
+                m.addAction('Editar texto...').triggered.connect(lambda: eng.run_command('TEXTEDIT'))
             for label, cmd in (('Borrar', 'ERASE'), ('Desplazar', 'MOVE'), ('Desplazar a objeto', 'MOVETOOBJECT'),
                                ('Copiar selección', 'COPY'), ('Escala', 'SCALE'),
                                ('Girar', 'ROTATE'), ('Simetría', 'MIRROR'), ('Igualar propiedades', 'MATCHPROP')):

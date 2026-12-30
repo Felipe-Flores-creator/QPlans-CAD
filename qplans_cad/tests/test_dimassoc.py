@@ -148,6 +148,70 @@ new = [e for e in dim_by_type('lin') if near(e.d['p1'], (100, 0))][0]
 check(not new.d.get('assoc'), 'DIMASSOC 0: sin asociación')
 t('DIMASSOC', '2')
 
+# ---- cotas angulares: 'v' es el vértice del ángulo, no una lista de vértices de polilínea
+from qplans_cad.core import geom as G
+from qplans_cad.commands import grips as GR
+import json
+import math
+
+
+def ang_dim(*cursor):
+    """Acota el ángulo de 45° en (300, 0) con el cursor en la posición dada."""
+    t('DAN')
+    eng.input_entity_at((308.0, 0.0))
+    eng.input_entity_at((306.0, 6.0))
+    t('%s,%s' % cursor)
+    return dim_by_type('ang')[-1]
+
+
+t('LINEA', '300,0', '310,0', '')
+t('LINEA', '300,0', '310,10', '')
+for cur, val in (((305, 2), 45), ((299, 5), 135), ((295, -2), 45), ((301, -5), 135)):
+    a = ang_dim(*cur)
+    check(abs(a.d['val'] - val) < 1e-6, 'cursor en %s: %s° (%.3f)' % (cur, val, a.d['val']))
+    eng.set_selection(doc.by_attr('inst', a.a['inst']))
+    t('BORRA')
+a = ang_dim(304, 2)
+try:
+    segs = E.entity_segs(a)
+    snap = plugin.tool.snapper.snap((304.0, 2.0), 1.0, {'END', 'MID', 'NOD', 'CEN', 'INT', 'NEA'}, None)
+    check(bool(segs) and snap[0] is not None, 'referencias a objetos sobre una cota angular')
+except Exception as ex:
+    check(False, 'referencias a objetos sobre una cota angular: %r' % ex)
+grip = [g for g in GR.grips_for(doc, a) if g[1:] == ('dp', 'pd')]
+check(len(grip) == 1, 'la cota angular tiene pinzamiento en el arco')
+if grip:
+    prev = GR.dim_grip_preview(doc, a, 'pd', (302.0, 1.0))
+    check(bool(prev) and near(prev[0][0], (300 + math.sqrt(5), 0)), 'vista previa del arco al arrastrar el pinzamiento')
+    eng.grip_request = {'ents': [a], 'grip': {'ent': a, 'pt': grip[0][0], 'kind': 'dp', 'idx': 'pd'},
+                        'mode': 'ESTIRAR', 'p': (302.0, 1.0)}
+    eng.run_command('GRIPEDIT')
+    a = dim_by_type('ang')[-1]
+    check(abs(G.dist(a.d['v'], a.d['pd']) - math.sqrt(5)) < 1e-9 and abs(a.d['val'] - 45) < 1e-6,
+          'el pinzamiento achica el arco sin cambiar el ángulo')
+eng.set_selection(doc.by_attr('inst', a.a['inst']))
+t('DESPLAZA', '0,0', '0,20')
+a = dim_by_type('ang')[-1]
+check(near(a.d['v'], (300, 20)) and near(a.d['pd'], (302, 21)), 'mover la cota angular mueve su vértice y su arco')
+for M, name in ((G.Affine.rotate(1.0, (0, 0)), 'girar'), (G.Affine.mirror((0, 0), (0, 1)), 'reflejar'),
+                (G.Affine.scale_about(2.0, (0, 0)), 'escalar')):
+    d2 = E.transform_data('DIM', a.d, M)
+    pt = lambda d, k: G.polar(tuple(d['v']), d[k], 1.0)
+    ends = [G.angle_of(d2['v'], M.apply(pt(a.d, k))) for k in ('a0', 'a1')]
+    if M.mirrored:
+        ends.reverse()
+    check(abs(G.norm_ang(d2['a1'] - d2['a0']) - math.pi / 4) < 1e-9
+          and all(near(G.polar((0, 0), x, 1), pt(dict(d2, v=[0, 0]), k)) for x, k in zip(ends, ('a0', 'a1'))),
+          '%s conserva el ángulo y su orientación' % name)
+
+# ---- longitud de arco: mismo dato 'v'
+t('ARCO', '410,0', '407,7', '400,10')
+t('ACOARCO')
+eng.input_entity_at(G.seg_mid(E.entity_segs(kind('ARC')[0])[0]))
+t('409,9')
+al = dim_by_type('arclen')
+check(len(al) == 1 and bool(E.entity_segs(al[0])), 'referencias sobre una cota de longitud de arco')
+
 check(not errors, 'sin errores: %s' % errors[:3])
 plugin.unload()
 print('\n%s' % ('TODO OK' if not fails else '%d FALLOS' % fails))

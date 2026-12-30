@@ -373,6 +373,8 @@ _CLIP_MIME = 'application/x-qplans-cad'
 def _to_clip(ctx, ents, base=None):
     from qgis.PyQt.QtWidgets import QApplication
     from qgis.PyQt.QtCore import QMimeData
+    from .walls import with_openings
+    ents = with_openings(ctx.doc, ents)
     data = {'base': list(base or (0.0, 0.0)),
             'ents': [{'key': e.key, 'kind': e.kind, 'wkt': e.geom.asWkt(),
                       'a': {k: v for k, v in e.a.items() if k not in ('uid', 'orden')}} for e in ents]}
@@ -560,6 +562,12 @@ def TOOLPALETTES(ctx):
 @command('CLEANSCREENON', ['PANTALLALIMPIA'], undo=False, needs_doc=False, es='PANTALLALIMPIA', note='Ctrl+0')
 def CLEANSCREENON(ctx):
     ctx.engine.plugin.toggle_clean_screen()
+
+
+@command('CADFULLSCREEN', ['PANTALLACOMPLETA', 'PCOMPLETA', 'ESPACIOCAD'], undo=False, needs_doc=False,
+         es='PANTALLACOMPLETA', note='Ctrl+Mayús+F o el botón ⛶ de la cinta; Esc para volver. Oculta menús, barras y paneles de QGIS.')
+def CADFULLSCREEN(ctx):
+    ctx.engine.plugin.toggle_cad_fullscreen()
 
 
 @command('NAVBAR', ['BARRANAV'], status=QGIS, undo=False, needs_doc=False, es='BARRANAV',

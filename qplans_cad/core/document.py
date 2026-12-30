@@ -50,7 +50,7 @@ DEFAULT_VARS = {
     'LAYLOCKFADECTL': 50, 'XDWGFADECTL': 50, 'MLINESCALE': 0.15, 'LENUNIT': 'm', 'MLINEJUST': 0,
     'SKETCHINC': 1.0, 'ARRAYASSOCIATIVITY': 1, 'DIMTXT': 2.5, 'DIMASZ': 2.5, 'DIMEXO': 0.625,
     'DIMEXE': 1.25, 'DIMGAP': 0.625, 'DIMDEC': 2, 'DIMPOST': '', 'DIMLFAC': 1.0, 'DIMTSZ': 0.0,
-    'DIMCLRD': 'PorCapa', 'DIMCEN': 2.5, 'DIMDLI': 3.75, 'BACKGROUND': '#212830',
+    'DIMCLRD': 'PorCapa', 'DIMCEN': 2.5, 'DIMDLI': 3.75, 'DIMTFILL': 1, 'DIMFIT': 1, 'BACKGROUND': '#212830',
 }
 
 DEFAULT_LINETYPES = {
@@ -96,6 +96,7 @@ class CadDocument(QObject):
         self.meta = {}
         self._meta_fid = {}
         self._fid = {k: {} for k in TABLES}
+        self._text_box = None      # fid -> caja que ocupa cada texto (se arma al primer uso)
         self.undo_stack = []
         self.redo_stack = []
         self._tx = None
@@ -282,6 +283,7 @@ class CadDocument(QObject):
 
     def rebuild_index(self):
         self.max_order = 0
+        self._text_box = None
         self.patterns = set()       # patrones de sombreado usados (para armar solo esas reglas de dibujo)
         for key, lyr in self.layers.items():
             m = {}
@@ -314,6 +316,8 @@ class CadDocument(QObject):
             prev_i = self._tx.setdefault('meta_at', {}).get(key)
         before = copy.deepcopy(self.meta.get(key)) if log and prev_i is None else None
         self.meta[key] = value
+        if key == 'estilos_texto':
+            self._text_box = None       # otra fuente: los textos ocupan otro espacio
         txt = json.dumps(value, ensure_ascii=False)
         prov = self.meta_layer.dataProvider()
         if key in self._meta_fid:
@@ -342,6 +346,8 @@ class CadDocument(QObject):
         v = dict(self.meta.get('vars', {}))
         v[name.upper()] = value
         self.set_meta('vars', v, undo=False)
+        if name.upper() == 'DIMTFILL':
+            self.dirty_style = True         # el fondo de los números es parte de la simbología
 
     # ------------------------------------------------------------ capas CAD
     def cad_layers(self):
@@ -552,6 +558,7 @@ class CadDocument(QObject):
         for f, (g, a) in zip(out, lst):
             self._fid[key][a['uid']] = f.id()
             ents.append(E.Entity(key, f.id(), f.geometry(), dict(a)))
+            self._note_text(ents[-1])
         lyr.updateExtents()
         self.dirty_entities = True
         return ents
@@ -599,7 +606,9 @@ class CadDocument(QObject):
         if fid is None:
             return
         prov = lyr.dataProvider()
-        prov.changeGeometryValues({fid: self._fix_geom(key, g)})
+        g = self._fix_geom(key, g)
+        prov.changeGeometryValues({fid: g})
+        self._note_text(E.Entity(key, fid, g, a))
         flds = lyr.fields()
         prov.changeAttributeValues({fid: {flds.indexOf(n): a.get(n, E.DEFAULTS[n]) for n in E.FIELD_NAMES}})
         self.dirty_entities = True
@@ -617,6 +626,9 @@ class CadDocument(QObject):
         fids = [f for f in fids if f is not None]
         if fids:
             self.layers[key].dataProvider().deleteFeatures(fids)
+            if key == 'pto' and self._text_box is not None:
+                for f in fids:
+                    self._text_box.pop(f, None)
         for u in uids:
             self._fid[key].pop(u, None)
         self.dirty_entities = True
@@ -707,7 +719,7 @@ class CadDocument(QObject):
         self._tx_depth = depth
         return True
 
-    def entities(self, rect=None, keys=E.LAYER_KEYS, expr=None, visible_only=True):
+    def entities(self, rect=None, keys=E.LAYER_KEYS, expr=None, visible_only=True, fids=None):
         """Itera las entidades (por defecto solo las de capas visibles)."""
         hidden = self.hidden_layers() if visible_only else set()
         for key in keys:
@@ -717,6 +729,8 @@ class CadDocument(QObject):
                 req.setFilterRect(rect)
             if expr:
                 req.setFilterExpression(expr)
+            if fids is not None:
+                req.setFilterFids(fids)
             for f in lyr.dataProvider().getFeatures(req):
                 ent = self._to_entity(key, f)
                 if visible_only:
@@ -725,6 +739,38 @@ class CadDocument(QObject):
                     if self.isolated is not None and ent.uid not in self.isolated:
                         continue
                 yield ent
+
+    def _note_text(self, ent):
+        """Mantiene al día la caja de un texto recién creado o modificado."""
+        if self._text_box is None or ent.key != 'pto':
+            return
+        if ent.kind not in E.TEXT_KINDS:
+            self._text_box.pop(ent.fid, None)
+            return
+        st = (self.meta.get('estilos_texto') or {}).get(ent.a.get('estilo') or 'Standard') or {}
+        box = E.text_box(ent, st.get('fuente') or 'Arial')
+        xs, ys = [q[0] for q in box], [q[1] for q in box]
+        self._text_box[ent.fid] = (min(xs), min(ys), max(xs), max(ys))
+
+    def touching(self, rect, keys=E.LAYER_KEYS):
+        """Como entities(rect), pero los textos cuentan por todo el espacio que ocupan sus letras. En la capa un
+        texto es solo su punto de inserción: con entities(rect) había que hacer clic justo en ese punto."""
+        seen = set()
+        for ent in self.entities(rect=rect, keys=keys):
+            if ent.key == 'pto':
+                seen.add(ent.fid)
+            yield ent
+        if 'pto' not in keys:
+            return
+        if self._text_box is None:
+            self._text_box = {}
+            for ent in self.entities(keys=('pto',), visible_only=False):
+                self._note_text(ent)
+        x0, y0, x1, y1 = rect.xMinimum(), rect.yMinimum(), rect.xMaximum(), rect.yMaximum()
+        fids = [f for f, b in self._text_box.items()
+                if b[0] <= x1 and b[2] >= x0 and b[1] <= y1 and b[3] >= y0 and f not in seen]
+        if fids:
+            yield from self.entities(keys=('pto',), fids=fids)
 
     def count(self):
         # índice en memoria (uid -> fid): evita un COUNT(*) a OGR en cada consulta

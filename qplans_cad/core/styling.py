@@ -10,7 +10,7 @@ from qgis.core import (Qgis, QgsExpression, QgsFeatureRequest, QgsFillSymbol, Qg
                        QgsPalLayerSettings, QgsProperty, QgsRuleBasedRenderer, QgsSimpleFillSymbolLayer,
                        QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer, QgsLinePatternFillSymbolLayer,
                        QgsPointPatternFillSymbolLayer, QgsGradientFillSymbolLayer, QgsSymbolLayer,
-                       QgsTextFormat, QgsVectorLayerSimpleLabeling, QgsPropertyCollection, QgsSVGFillSymbolLayer)
+                       QgsTextBufferSettings, QgsTextFormat, QgsVectorLayerSimpleLabeling, QgsPropertyCollection, QgsSVGFillSymbolLayer)
 
 from .document import DEFAULT_LINETYPES
 from .log import ignorado
@@ -68,6 +68,10 @@ def fg_color(doc):
     return '#ffffff' if _is_dark(doc.var('BACKGROUND', '#212830')) else '#000000'
 
 
+# en una composición (al trazar) el fondo es papel blanco; en pantalla, el color de fondo del dibujo
+ON_PAPER = '(@layout_name IS NOT NULL)'
+
+
 def _layer_case(doc, prop, default, field_alias=None):
     parts = ['WHEN "capa" = %s THEN %s' % (q(l['nombre']), q(l.get(prop)) if isinstance(l.get(prop), str)
                                          else repr(l.get(prop))) for l in doc.cad_layers()]
@@ -86,15 +90,16 @@ def color_expr(doc, field='color'):
             field, field, field, lay)
     tr = 'CASE WHEN "transparencia" >= 0 THEN "transparencia" ELSE %s END' % _layer_case(doc, 'transparencia', 0)
     return ("with_variable('c', %s, with_variable('t', %s, set_color_part("
-            "CASE WHEN lower(@c) = '#ffffff' THEN %s ELSE @c END, 'alpha', 255 * (1 - coalesce(@t, 0) / 100.0))))"
-            % (base, tr, q(fg)))
+            "CASE WHEN lower(@c) = '#ffffff' THEN CASE WHEN %s THEN '#000000' ELSE %s END ELSE @c END, "
+            "'alpha', 255 * (1 - coalesce(@t, 0) / 100.0))))" % (base, tr, ON_PAPER, q(fg)))
 
 
 def width_expr(doc):
     if not int(doc.var('LWDISPLAY', 1)):
         return '0.0'
     return ('with_variable(\'w\', CASE WHEN "grosor" >= 0 THEN "grosor" ELSE %s END, '
-            'CASE WHEN @w <= 0.25 THEN 0.0 ELSE @w END)' % _layer_case(doc, 'grosor', 0.25))
+            'CASE WHEN %s THEN max(@w, 0.05) WHEN @w <= 0.25 THEN 0.0 ELSE @w END)'
+            % (_layer_case(doc, 'grosor', 0.25), ON_PAPER))
 
 
 def linetype_expr(doc):
@@ -176,6 +181,8 @@ def _fill_solid(doc, bg=False):
     fl.setStrokeStyle(Qt.PenStyle.NoPen)
     if bg:
         fl.setColor(QColor(doc.var('BACKGROUND', '#212830')))
+        fl.setDataDefinedProperty(QgsSymbolLayer.Property.FillColor, QgsProperty.fromExpression(
+            "CASE WHEN %s THEN '#ffffff' ELSE %s END" % (ON_PAPER, q(doc.var('BACKGROUND', '#212830')))))
     else:
         fl.setDataDefinedProperty(QgsSymbolLayer.Property.FillColor, QgsProperty.fromExpression(color_expr(doc)))
     sym = QgsFillSymbol()
@@ -359,6 +366,12 @@ def text_labeling(doc):
     fmt.setSizeUnit(MU)
     fmt.setSize(2.5)
     fmt.setColor(QColor(fg_color(doc)))
+    # fondo del número de una cota: despeja las líneas y sombreados que le pasan por detrás (DIMTFILL)
+    halo = QgsTextBufferSettings()
+    halo.setEnabled(False)
+    halo.setSizeUnit(MU)
+    halo.setSize(0.5)
+    fmt.setBuffer(halo)
     s.setFormat(fmt)
     try:
         s.placementSettings().setOverlapHandling(Qgis.LabelOverlapHandling.AllowOverlapAtNoCost)
@@ -385,10 +398,18 @@ def text_labeling(doc):
     dd.setProperty(P.PositionY, QgsProperty.fromExpression('$y'))
     dd.setProperty(P.LabelRotation, QgsProperty.fromExpression('360 - coalesce("rotacion", 0)'))
     dd.setProperty(P.Family, QgsProperty.fromExpression(font_expr(doc)))
+    # QGIS solo admite CASE WHEN condición (no CASE valor WHEN ...): con la otra forma la justificación se ignoraba
     dd.setProperty(P.Hali, QgsProperty.fromExpression(
-        "CASE substr(\"justif\", 2, 1) WHEN 'C' THEN 'Center' WHEN 'R' THEN 'Right' ELSE 'Left' END"))
+        "CASE WHEN substr(\"justif\", 2, 1) = 'C' THEN 'Center' WHEN substr(\"justif\", 2, 1) = 'R' THEN 'Right' "
+        "ELSE 'Left' END"))
     dd.setProperty(P.Vali, QgsProperty.fromExpression(
-        "CASE substr(\"justif\", 1, 1) WHEN 'M' THEN 'Half' WHEN 'T' THEN 'Cap' ELSE 'Base' END"))
+        "CASE WHEN substr(\"justif\", 1, 1) = 'M' THEN 'Half' WHEN substr(\"justif\", 1, 1) = 'T' THEN 'Cap' "
+        "ELSE 'Base' END"))
+    if int(doc.var('DIMTFILL', 1) or 0):
+        dd.setProperty(P.BufferDraw, QgsProperty.fromExpression('"entidad" = \'DIMTEXT\''))
+        dd.setProperty(P.BufferSize, QgsProperty.fromExpression('coalesce("altura", 2.5) * 0.2'))
+        dd.setProperty(P.BufferColor, QgsProperty.fromExpression(
+            "CASE WHEN %s THEN '#ffffff' ELSE %s END" % (ON_PAPER, q(doc.var('BACKGROUND', '#212830')))))
     show = "(%s) AND \"entidad\" <> 'POINT' AND coalesce(\"texto\", '') <> ''" % visibility_expr(doc)
     if int(doc.var('QTEXTMODE', 0) or 0):
         show = 'FALSE'

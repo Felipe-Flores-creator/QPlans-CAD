@@ -140,12 +140,19 @@ def curve_geom(kind, d):
     return None
 
 
+def has_verts(d):
+    """True si d['v'] es una lista de vértices de polilínea. En las cotas angulares y de longitud de arco
+    'v' es un solo punto [x, y]: el vértice del ángulo."""
+    v = d.get('v')
+    return bool(v) and isinstance(v[0], (list, tuple))
+
+
 def curve_segs(kind, d):
     if kind == 'CIRCLE':
         return [('A', tuple(d['c']), d['r'], 0.0, G.TAU)]
     if kind == 'ARC':
         return [('A', tuple(d['c']), d['r'], d['a0'], d['sw'])]
-    if 'v' in d:
+    if has_verts(d):
         return G.pline_segs([tuple(v) for v in d['v']], d.get('closed', False))
     return None
 
@@ -257,6 +264,21 @@ def readable(rot_deg):
     return r
 
 
+def _transform_angular(d, M):
+    """Vértice, ángulos y extremos de una cota angular o de longitud de arco (pd y r van aparte)."""
+    v = tuple(d['v'])
+    nv = M.apply(v)
+    a0, a1 = (G.angle_of(nv, M.apply(G.polar(v, d[k], 1.0))) for k in ('a0', 'a1'))
+    for k in ('e0', 'e1'):
+        if d.get(k):
+            d[k] = _tp(M, d[k])
+    if M.mirrored:                          # al reflejar se invierte el sentido de giro
+        a0, a1 = a1, a0
+        if 'e0' in d or 'e1' in d:
+            d['e0'], d['e1'] = d.get('e1'), d.get('e0')
+    d['v'], d['a0'], d['a1'] = list(nv), a0, a1
+
+
 def transform_data(kind, d, M):
     d = json.loads(json.dumps(d))
     s = M.scale
@@ -285,16 +307,24 @@ def transform_data(kind, d, M):
     for key in ('fit', 'ctrl', 'pts'):
         if key in d:
             d[key] = [_tp(M, p) for p in d[key]]
-    if 'v' in d:
+    if has_verts(d):
         nv = []
         for v in d['v']:
             p = M.apply((v[0], v[1]))
             b = v[2] if len(v) > 2 else 0.0
             nv.append([p[0], p[1], -b if M.mirrored else b])
         d['v'] = nv
+    if kind == 'DIM' and d.get('tipo') in ('ang', 'arclen'):
+        _transform_angular(d, M)
+    if kind == 'DIM' and d.get('tipo') != 'ord':
+        for key in ('pa', 'tp'):            # punto de la cota de radio y posición del texto
+            if d.get(key):
+                d[key] = _tp(M, d[key])
     for key in ('p1', 'p2', 'pd', 'c', 'pt', 'ins', 'base', 'v1', 'v2'):
         if key in d and isinstance(d[key], list) and len(d[key]) == 2:
             d[key] = _tp(M, d[key])
+    if kind == 'DIM' and d.get('cortes'):
+        d['cortes'] = [_tp(M, p) for p in d['cortes']]
     ha = d.get('hassoc')
     if isinstance(ha, dict) and isinstance(ha.get('pt'), list) and len(ha['pt']) == 2:
         ha['pt'] = _tp(M, ha['pt'])         # punto interno del sombreado asociativo: se mueve con él

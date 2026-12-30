@@ -38,7 +38,101 @@ check(not plugin.active() and plugin.ribbon.isHidden() and plugin.cmdline.isHidd
       '✕ cierra QPlans-CAD (cinta, línea de comandos y barra de estado)')
 plugin.activate()
 check(plugin.active() and not plugin.ribbon.isHidden(), 'el botón QPlans-CAD lo vuelve a abrir')
-check(plugin.ribbon.tabs.count() == 12, 'pestañas de la cinta: %d' % plugin.ribbon.tabs.count())
+# ---- fondo: sigue a QPlans-CAD, no a la herramienta en uso
+from qgis.PyQt.QtGui import QColor as _QC
+from qgis.gui import QgsMapToolPan as _Pan
+from qgis.PyQt.QtWidgets import QApplication as _QA
+_cv = plugin.canvas
+_bg = lambda: _cv.canvasColor().name()
+plugin.close_cad()
+_cv.setCanvasColor(_QC('#ffffff'))
+plugin.ribbon.show(); iface.mainWindow().show()
+plugin._qgis_ready()
+check(plugin.active() and _bg() == '#212830', 'QGIS abre con la cinta a la vista: modo CAD y fondo oscuro')
+_pan = _Pan(_cv); _cv.setMapTool(_pan)
+check(not plugin.active() and _bg() == '#212830', 'con la mano de QGIS el fondo sigue oscuro')
+plugin.settings.set('BACKGROUND_UI', 'qgis')
+check(_bg() == '#ffffff', 'elegir el fondo de QGIS lo devuelve al momento')
+plugin.settings.set('BACKGROUND_UI', 'cad')
+check(_bg() == '#212830', 'y elegir oscuro lo pone al momento')
+_cv.setCanvasColor(_QC('#ffeedd')); _QA.processEvents()
+check(_bg() == '#212830', 'al abrir otro proyecto se repone el fondo oscuro')
+plugin.close_cad()
+check(_bg() == '#ffeedd', 'al cerrar QPlans-CAD vuelve el fondo de ese proyecto')
+plugin.activate()
+# ---- botones de la barra de estado: nunca ensanchan la ventana
+_st = plugin.status_widget
+_ref = plugin.toggle_btns['OSMODE_ON']
+check(_st.minimumSizeHint().width() < 160, 'la barra de estado pide poco: %d' % _st.minimumSizeHint().width())
+_st.setParent(None); _st.show()
+_st.resize(_st.sizeHint()); _QA.processEvents()
+check(not _st.hidden_items and _st.more.isHidden(), 'con espacio se ven todos los botones')
+_st.resize(220, 24); _QA.processEvents()
+check(not _ref.isHidden() and not _st.more.isHidden() and plugin.coords.isHidden(), 'sin espacio: REFENT a la vista y el resto en »')
+check(all(w.isHidden() or w.geometry().right() <= 220 for w, _p in _st.items), 'nada se corta')
+iface.mainWindow().statusBar().addPermanentWidget(_st)
+iface.mainWindow().hide()
+# ---- pantalla completa CAD: oculta barras, paneles y menús de QGIS y los devuelve tal cual
+from qgis.PyQt.QtWidgets import QDockWidget, QToolBar
+_mw = iface.mainWindow()
+_tb = QToolBar('Barra QGIS de prueba', _mw); _mw.addToolBar(_tb)
+_dk = QDockWidget('Capas (prueba)', _mw); _mw.addDockWidget(__import__('qgis.PyQt.QtCore', fromlist=['Qt']).Qt.DockWidgetArea.LeftDockWidgetArea, _dk)
+_mw.show(); _tb.show(); _dk.show()
+check(plugin.ribbon.full_btn.text() == '⛶' and not plugin.ribbon.full_btn.isChecked(), 'la cinta tiene el botón ⛶')
+plugin.ribbon.full_btn.click()
+check(plugin.cad_fullscreen() and _tb.isHidden() and _dk.isHidden() and _mw.menuBar().isHidden() and _mw.isFullScreen()
+      and plugin.ribbon.full_btn.isChecked() and not plugin.ribbon.isHidden() and not plugin.cmdline.isHidden(),
+      'pantalla completa CAD: oculta QGIS y deja la cinta y la línea de comandos')
+plugin.ribbon.full_btn.click()
+check(not plugin.cad_fullscreen() and not _tb.isHidden() and not _dk.isHidden() and not _mw.isFullScreen()
+      and not plugin.ribbon.full_btn.isChecked(), 'al salir vuelven las barras y paneles de QGIS')
+eng.run_command('PANTALLACOMPLETA')
+check(plugin.cad_fullscreen(), 'comando PANTALLACOMPLETA')
+plugin.ribbon.close_btn.click()
+check(not plugin.cad_fullscreen() and not _tb.isHidden() and not _dk.isHidden(), 'la ✕ también sale de la pantalla completa')
+# ---- Esc devuelve la ventana como estaba, también desde la pantalla completa propia de QGIS
+from qgis.PyQt.QtWidgets import QApplication
+from qplans_cad.compat import QAction as _QAction
+class _FS:                              # imita QgisApp::toggleFullScreen, con su cuenta interna del modo
+    on = was_max = False
+    def toggle(self, *_):
+        if self.on:
+            _mw.showMaximized() if self.was_max else _mw.showNormal()
+            self.was_max = False
+        else:
+            self.was_max = _mw.isMaximized()
+            _mw.showFullScreen()
+        self.on = not self.on
+_fs = _FS()
+_act = _QAction('Alternar modo de pantalla completa', _mw); _act.setObjectName('mActionToggleFullScreen')
+_act.triggered.connect(_fs.toggle)
+_do = {'cad': plugin.toggle_cad_fullscreen, 'qgis': _act.trigger, 'limpia': plugin.toggle_clean_screen, 'esc': plugin.escape}
+def _estado():
+    return (_mw.isFullScreen(), _mw.isMaximized(), _mw.menuBar().isHidden(), _tb.isHidden(), _dk.isHidden(),
+            plugin.ribbon.isHidden(), plugin.cad_fullscreen(), plugin._clean is None, _fs.on)
+for _max in (True, False):
+    _mw.showMaximized() if _max else _mw.showNormal()
+    plugin.activate(); QApplication.processEvents()
+    for _seq in ('cad esc', 'qgis esc', 'qgis cad esc', 'qgis cad cad', 'cad limpia esc', 'limpia cad esc', 'limpia limpia',
+                 'qgis limpia esc', 'cad qgis', 'qgis cad esc qgis esc qgis qgis'):
+        _ini = _estado()
+        for _p in _seq.split():
+            _do[_p](); QApplication.processEvents()
+        check(_estado() == _ini and not _ini[0], 'pantalla completa «%s»: la ventana %s vuelve igual' % (
+            _seq, 'maximizada' if _max else 'normal'))
+_fs.on = True                           # la cuenta de QGIS, desfasada
+plugin.toggle_cad_fullscreen(); QApplication.processEvents()
+check(_mw.isFullScreen() and plugin.cad_fullscreen(), 'entra aunque la cuenta de QGIS esté desfasada')
+plugin.escape(); QApplication.processEvents()
+check(not _mw.isFullScreen() and not _fs.on, 'y al salir la deja al día')
+_act.trigger(); QApplication.processEvents()
+check(plugin.esc_shortcut.isEnabled(), 'pantalla completa de QGIS: Esc funciona también desde las paletas')
+plugin.ribbon.close_btn.click()
+check(_mw.isFullScreen() and not plugin.esc_shortcut.isEnabled(), 'con QPlans-CAD cerrado, Esc queda libre para QGIS')
+_act.trigger(); _act.setObjectName('')
+_mw.removeToolBar(_tb); _mw.removeDockWidget(_dk); _mw.hide()
+plugin.activate()
+check(plugin.ribbon.tabs.count() == 14, 'pestañas de la cinta: %d' % plugin.ribbon.tabs.count())
 print('   pestañas:', [plugin.ribbon.tabs.tabText(i) for i in range(plugin.ribbon.tabs.count())])
 check(plugin.cmdline.model.rowCount() > 800, 'sugerencias de autocompletar: %d' % plugin.cmdline.model.rowCount())
 
@@ -129,6 +223,63 @@ type_('')  # repetir último (CIRCLE)
 check(eng.cmd_name == 'CIRCLE', 'Intro repite el último comando')
 plugin.cmdline._escape()
 check(eng.gen is None, 'Esc cancela')
+# designar un objeto escribiendo un punto sobre él o U (último), como en los guiones de AutoCAD
+msgs.clear()
+type_('RECTANG', '200,0', '204,3')
+type_('AREA', 'O', '200,0')
+check(any('Área = 12' in m for m in msgs), 'AREA > Objeto designado con un punto escrito: %s' % msgs[-2:])
+type_('LINE', '200,10', '210,10', '')
+n_pt = len([e for e in doc.entities() if e.kind == 'POINT'])
+type_('DIVIDE', 'U', '5')
+check(len([e for e in doc.entities() if e.kind == 'POINT']) - n_pt == 4, 'DIVIDE con U (último objeto)')
+msgs.clear()
+type_('RECTANG', '205,0', '207,3')
+type_('AREA', 'A', 'O', '200,0', '200,10', '205,0', '', '')
+check(eng.gen is None and any('Área total = 18' in m for m in msgs),
+      'AREA modo Añadir: varios objetos seguidos (la línea abierta no suma) y termina con Intro')
+# paleta Propiedades con varios objetos: área y longitud totales
+eng.set_selection([e for e in doc.entities() if e.kind == 'PLINE' and e.geom.boundingBox().xMinimum() >= 199])
+plugin.props_dock.refresh()
+_t = plugin.props_dock.t
+_rows = {_t.item(i, 0).text(): _t.item(i, 1).text() for i in range(_t.rowCount()) if _t.item(i, 1)}
+check(_rows.get('Área total (2 cerrados)') == '18 m²', 'Propiedades suma el área de varios objetos: %s' % _rows)
+eng.set_selection([])
+# etiqueta de superficie (CAMPO) que se actualiza sola, y cuadro de superficies
+type_('CAMPO', 'AREA', '205,0', '206,1.5', 'S: ', '')
+fld = [e for e in doc.entities() if e.kind == 'FIELD'][-1]
+check(fld.a['texto'] == 'S: 6 m²', 'CAMPO de área con unidad: %s' % fld.a['texto'])
+r2 = [e for e in doc.entities() if e.kind == 'PLINE' and abs(e.geom.boundingBox().xMinimum() - 205) < 1e-9][0]
+eng.set_selection([r2])
+type_('ESCALA', '205,0', '2')
+fld = doc.get('pto', fld.uid)
+check(fld.a['texto'] == 'S: 24 m²', 'el CAMPO se actualiza solo al escalar el recinto: %s' % fld.a['texto'])
+type_('U')
+check(doc.get('pto', fld.uid).a['texto'] == 'S: 6 m²', 'U deshace recinto y etiqueta juntos')
+msgs.clear()
+type_('CUADROSUPERFICIES', '', 'V', '199,-1', '208,4', '', '', '210,4')
+check(any('TOTAL: 2 recintos, 18 m²' in m for m in msgs), 'CUADROSUPERFICIES: %s' % [m for m in msgs if 'TOTAL' in m])
+check(any(e.kind == 'TEXT' and e.a.get('texto') == '18' for e in doc.entities()), 'la tabla tiene la fila TOTAL = 18')
+type_('UNDO', '6')                   # deshace todo lo de esta sección: el resto de la prueba no lo ve
+check(not [e for e in doc.entities() if e.geom.boundingBox().xMinimum() >= 199], 'deshacer deja el dibujo como estaba')
+
+# tutorial: lecciones con ejercicio que se dibuja en una zona libre
+from qplans_cad.ui.lessons import LESSONS
+tut = plugin.tutorial_dock
+check(len(LESSONS) == 45 and tut.pick.count() == 52, 'tutorial: 45 lecciones en 7 capítulos')
+n23 = next(i for i, L in enumerate(LESSONS) if L['cmd'] == 'AREATABLE')
+before = {e.uid for e in doc.entities()}
+ext = doc.extent()
+tut.go(n23)
+tut._prepare()
+for _ in range(3000):
+    app.processEvents()
+    if not eng.script and eng.gen is None:
+        break
+new = [e for e in doc.entities() if e.uid not in before]
+check(len(new) == 6 and min(e.geom.boundingBox().xMinimum() for e in new) > ext.xMaximum(),
+      'Preparar ejercicio dibuja la práctica a la derecha de lo existente (%d objetos)' % len(new))
+type_('UNDO', '6')
+tut.go(0)
 
 # referencias a objetos con la herramienta de mapa
 tool = plugin.tool

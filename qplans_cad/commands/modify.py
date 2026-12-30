@@ -409,6 +409,7 @@ def STRETCH(ctx):
     from . import urban as U
     axes, ents = U.axes_in(ctx.doc, ents)       # muros, calles...: se estira su eje y se regeneran
     axes = [ax for ax in axes if any(inside(v[:2]) for v in ax.d['v'])]
+    whole, shapes, ents = U.split_stretch(ctx.doc, ents, inside)   # puertas, escaleras y bloques: enteros o nada
 
     def axis_moved(ax, dx, dy):
         return [[v[0] + dx, v[1] + dy, v[2]] if inside(v[:2]) else list(v) for v in ax.d['v']]
@@ -418,6 +419,9 @@ def STRETCH(ctx):
         out = _stretch_preview(ents, inside, dx, dy)
         for ax in axes[:50]:
             out.extend(U.preview_lines(ax.with_verts(axis_moved(ax, dx, dy), ax.d['closed'])))
+        out.extend(transformed_outline(whole, G.Affine.translate(dx, dy)))
+        for _i, rec in shapes:
+            out.extend(U.preview_lines(U.stretched(rec, inside, dx, dy)))
         return out
     b = yield GetPoint('Precise punto base', options=['Desplazamiento'])
     if is_kw(b, 'DESPLAZAMIENTO'):
@@ -428,6 +432,10 @@ def STRETCH(ctx):
         dx, dy = q[0] - b[0], q[1] - b[1]
     for e in ents:
         _stretch_entity(ctx, e, inside, dx, dy)
+    if whole:
+        apply_transform(ctx, whole, G.Affine.translate(dx, dy))
+    for inst, rec in shapes:
+        U.rebuild(ctx, inst, U.stretched(rec, inside, dx, dy))
     for ax in axes:
         ax.set_verts(ctx, axis_moved(ax, dx, dy), ax.d['closed'])
 
@@ -456,7 +464,7 @@ def _stretch_geom(e, inside, dx, dy):
             return None
         kind, data, g = E.segs_to_entity_data([arc])
         return g, {'datos': json.dumps(data)}
-    if 'v' in d:
+    if E.has_verts(d):
         nv = []
         for v in d['v']:
             if inside((v[0], v[1])):

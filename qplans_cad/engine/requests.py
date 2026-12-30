@@ -131,8 +131,10 @@ class GetPoint(Request):
     kind = 'point'
 
     def __init__(self, prompt, base=None, options=None, default=None, preview=None, allow_none=False,
-                 rubber=True, sketch=False, free_text=False, ortho_dir=None, adjoin=None):
+                 rubber=True, sketch=False, free_text=False, ortho_dir=None, adjoin=None, osnap=True):
         super().__init__(prompt, options, default, allow_none)
+        # False: punto libre (dentro de un recinto, hacia qué lado...); una referencia cercana lo desviaría
+        self.osnap = osnap
         self.free_text = free_text  # si no es un punto, se devuelve el texto escrito
         self.base = base
         # dirección (vector) a la que se ajusta el cursor en ángulos rectos: a lo largo de ella o perpendicular

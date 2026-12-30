@@ -34,11 +34,25 @@ def transformed_outline(ents, M, family=''):
     return [[M.apply(p) for p in part] for part in lines]
 
 
+def _reshapes(M):
+    return M.mirrored or abs(M.scale - 1.0) > 1e-9
+
+
 def apply_transform(ctx, ents, M, copy=False):
     """Aplica una transformación afín a las entidades (o a copias)."""
     mirr = bool(int(ctx.var('MIRRTEXT', 0)))
-    from . import urban
+    from . import urban, walls
     urb = ctx.doc.meta.get('urbanos') or {}
+    ents = walls.with_openings(ctx.doc, ents)       # las puertas y ventanas van con su muro
+    from ..engine import selection as SEL
+    if copy:
+        ents = SEL.whole_dims(ctx.doc, ents)        # no hay número de cota sin su cota
+    else:
+        numbers = SEL.lone_numbers(ctx.doc, ents)
+        if numbers:
+            _transform_numbers(ctx, numbers, M, mirr)
+            uids = {e.uid for e in numbers}
+            ents = [e for e in ents if e.uid not in uids]
     if copy:
         items = []
         inst_map = {}
@@ -54,6 +68,8 @@ def apply_transform(ctx, ents, M, copy=False):
         pairs = [(o, n) for o, n in inst_map.items() if o in urb]
         if pairs:
             urban.transform_records(ctx, pairs, M)   # la copia también es paramétrica
+            if _reshapes(M):
+                walls.regenerate(ctx.doc, [n for _o, n in pairs])
         transform_insertions(ctx, list(inst_map.items()), M)
         from .arrayassoc import transform_arrays
         transform_arrays(ctx, ents, M, out)
@@ -64,11 +80,25 @@ def apply_transform(ctx, ents, M, copy=False):
     insts = {e.a.get('inst') for e in ents if e.a.get('inst') in urb}
     if insts:
         urban.transform_records(ctx, [(i, i) for i in insts], M)   # el eje y las medidas siguen al objeto
+        if _reshapes(M):
+            walls.regenerate(ctx.doc, insts)
     moved = {e.a.get('inst') for e in ents if e.a.get('inst')}
     transform_insertions(ctx, [(i, i) for i in moved], M)
     from .arrayassoc import transform_arrays
     transform_arrays(ctx, ents, M)
     return ents
+
+
+def _transform_numbers(ctx, numbers, M, mirr):
+    """Mueve, gira o escala solo el número de unas cotas: sus líneas y flechas quedan como están."""
+    from .dims import edit_number
+    for e in numbers:
+        g, ch = E.transform_entity(e, M, mirr)
+        p = E.point_of(g)
+        turned = M.mirrored or abs(M.rotation) > 1e-12
+        edit_number(ctx, e, altura=ch['altura'] if abs(M.scale - 1.0) > 1e-12 else None,
+                    rotacion=ch['rotacion'] if turned else None,
+                    tp=p if G.dist(p, E.point_of(e.geom)) > 1e-9 else None)
 
 
 def transform_insertions(ctx, pairs, M):

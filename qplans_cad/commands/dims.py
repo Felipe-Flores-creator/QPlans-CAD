@@ -11,7 +11,7 @@ import math
 
 from qgis.core import QgsGeometry, QgsPointXY
 
-from . import command, alias, FULL, PARTIAL, INFO
+from . import command, alias, FULL, PARTIAL
 from ._util import is_kw, new_id, ensure
 from .annotate import arrow_poly
 from ..core import entities as E
@@ -52,6 +52,88 @@ def _arrow_or_tick(tip, ang, d):
     return ('poly', arrow_poly(tip, ang, d['asz']))
 
 
+def dim_style(ctx, data):
+    """Tamaños de la cota. Una cota nueva toma los del estilo actual y los guarda en sus datos."""
+    if 'st' not in data and 'anno_k' not in data:
+        from ..core import anno as A
+        if A.is_on(ctx.doc):
+            data['anno_k'] = A.k_of(ctx.doc)        # cota anotativa: tamaños de papel a la escala de anotación
+    if 'st' not in data and 'ajuste' not in data:
+        data['ajuste'] = int(ctx.var('DIMFIT', 1) or 0)    # las cotas ya dibujadas no cambian de aspecto
+    d = dict(dvars(ctx, data.get('anno_k') if 'st' not in data else None))
+    d.update(data.get('st', {}))
+    data['st'] = {k: d[k] for k in ('txt', 'asz', 'exo', 'exe', 'gap', 'dec', 'post', 'lfac', 'tsz')}
+    return d
+
+
+def _label(data, s):
+    return data['override'].replace('<>', s) if data.get('override') else s
+
+
+def linear_layout(data, d):
+    """Líneas, flechas y número de una cota lineal o alineada: (líneas, [(punta, ángulo)], número, afuera).
+
+    Si el número no cabe entre las líneas de referencia pasa afuera, sobre la prolongación de la línea de cota; si
+    no caben las flechas, apuntan desde afuera (DIMFIT = 1)."""
+    p1, p2, pd = tuple(data['p1']), tuple(data['p2']), tuple(data['pd'])
+    ang = data.get('ang', 0.0) if data['tipo'] == 'lin' else G.angle_of(p1, p2)
+    u = (math.cos(ang), math.sin(ang))
+    n = G.perp(u)
+    off1 = G.dot(G.sub(pd, p1), n)
+    off2 = G.dot(G.sub(pd, p2), n)
+    d1 = G.add(p1, G.mul(n, off1))
+    d2 = G.add(p2, G.mul(n, off2))
+    val = abs(G.dot(G.sub(p2, p1), u)) * d['lfac']
+    lines = []
+    for p, dd, off in ((p1, d1, off1), (p2, d2, off2)):
+        sg = 1 if off >= 0 else -1
+        if abs(off) > d['exo']:
+            lines.append([G.add(p, G.mul(n, sg * d['exo'])), G.add(dd, G.mul(n, sg * d['exe']))])
+    dirv = G.angle_of(d1, d2) if not G.same(d1, d2) else ang
+    rot = _readable(dirv)
+    up = G.perp((math.cos(math.radians(rot)), math.sin(math.radians(rot))))
+    L = G.dist(d1, d2)
+    w = E.text_size(_label(data, fmt_value(val, d)), d['txt'])[0]
+    fit = bool(data.get('ajuste')) and L > 1e-9
+    outside = fit and not data.get('tp') and data.get('trot') is None and not data.get('dentro') and w > L
+    flip = fit and d['tsz'] <= 0 and L < 2.2 * d['asz']
+    a, b, mid = d1, d2, G.mid(d1, d2)
+    if flip:
+        a, b = G.polar(d1, dirv, -2 * d['asz']), G.polar(d2, dirv, 2 * d['asz'])
+    if outside:
+        start = (2 * d['asz'] if flip else d['exe']) + d['gap']
+        mid = G.polar(d2, dirv, start + w / 2)
+        b = G.polar(d2, dirv, start + w)
+    lines.append([a, b])
+    turn = math.pi if flip else 0.0
+    arrows = [(d1, dirv + math.pi + turn), (d2, dirv + turn)]
+    tp = tuple(data.get('tp') or G.add(mid, G.mul(up, d['gap'])))
+    return lines, arrows, (tp, val, rot), outside
+
+
+def _cut_lines(lines, points, r):
+    """Abre un hueco de radio r en las líneas donde pasan por esos puntos (INTERRUPCIÓNCOTA)."""
+    for q in points:
+        out = []
+        for l in lines:
+            if len(l) != 2 or G.same(l[0], l[1]):
+                out.append(l)
+                continue
+            a, b = l
+            L, u = G.dist(a, b), G.norm(G.sub(b, a))
+            rel = G.sub(tuple(q), a)
+            t = G.dot(rel, u)
+            if abs(G.dot(rel, G.perp(u))) > r * 0.1 or not 0 < t < L:
+                out.append(l)
+                continue
+            if t - r > 0:
+                out.append([a, G.polar(a, G.angle_of(a, b), t - r)])
+            if t + r < L:
+                out.append([G.polar(a, G.angle_of(a, b), t + r), b])
+        lines = out
+    return lines
+
+
 def build_dim(ctx, data, inst=None):
     """Crea las entidades de una cota a partir de sus datos. Devuelve inst."""
     inst = inst or new_id()
@@ -59,38 +141,15 @@ def build_dim(ctx, data, inst=None):
         from . import dimassoc
         if dimassoc.enabled(ctx.doc):
             dimassoc.associate(ctx.doc, data)
-    if 'st' not in data and 'anno_k' not in data:
-        from ..core import anno as A
-        if A.is_on(ctx.doc):
-            data['anno_k'] = A.k_of(ctx.doc)        # cota anotativa: tamaños de papel a la escala de anotación
-    d = dict(dvars(ctx, data.get('anno_k') if 'st' not in data else None))
-    d.update(data.get('st', {}))
-    data['st'] = {k: d[k] for k in ('txt', 'asz', 'exo', 'exe', 'gap', 'dec', 'post', 'lfac', 'tsz')}
+    d = dim_style(ctx, data)
     t = data['tipo']
     lines, arrows, text = [], [], None
     lay = ctx.var('DIMLAYER', '') or None
     if t in ('lin', 'ali'):
-        p1, p2, pd = tuple(data['p1']), tuple(data['p2']), tuple(data['pd'])
-        ang = data.get('ang', 0.0) if t == 'lin' else G.angle_of(p1, p2)
-        u = (math.cos(ang), math.sin(ang))
-        n = G.perp(u)
-        off1 = G.dot(G.sub(pd, p1), n)
-        off2 = G.dot(G.sub(pd, p2), n)
-        d1 = G.add(p1, G.mul(n, off1))
-        d2 = G.add(p2, G.mul(n, off2))
-        val = abs(G.dot(G.sub(p2, p1), u)) * d['lfac']
-        for p, dd, off in ((p1, d1, off1), (p2, d2, off2)):
-            sg = 1 if off >= 0 else -1
-            a = G.add(p, G.mul(n, sg * d['exo']))
-            b = G.add(dd, G.mul(n, sg * d['exe']))
-            if abs(off) > d['exo']:
-                lines.append([a, b])
-        lines.append([d1, d2])
-        dirv = G.angle_of(d1, d2) if not G.same(d1, d2) else ang
-        arrows += [_arrow_or_tick(d1, dirv + math.pi, d), _arrow_or_tick(d2, dirv, d)]
-        rot = _readable(dirv)
-        up = G.perp((math.cos(math.radians(rot)), math.sin(math.radians(rot))))
-        tp = tuple(data.get('tp') or G.add(G.mid(d1, d2), G.mul(up, d['gap'])))
+        lines, tips, (tp, val, rot), _out = linear_layout(data, d)
+        if data.get('cortes'):
+            lines = _cut_lines(lines, data['cortes'], cut_radius(d))
+        arrows += [_arrow_or_tick(p, a, d) for p, a in tips]
         text = (tp, val, rot, 'BC', '')
     elif t in ('rad', 'dia', 'jog'):
         c, pa = tuple(data['c']), tuple(data['pa'])
@@ -184,8 +243,7 @@ def build_dim(ctx, data, inst=None):
         s = ('%.' + str(data.get('angdec', 0)) + 'f°') % val
     else:
         s = fmt_value(val, d, prefix)
-    if data.get('override'):
-        s = data['override'].replace('<>', s)
+    s = _label(data, s)
     if data.get('trot') is not None:
         rot = data['trot']
     items.append(('DIMTEXT', QgsGeometry.fromPointXY(QgsPointXY(*tp)),
@@ -218,17 +276,118 @@ def rebuild(ctx, ent, **changes):
     head, data = dim_data(ctx, ent)
     if not data:
         return
+    if 'tp' in changes:
+        data.pop('tidy', None)          # número puesto a mano: ORDENARCOTAS ya no lo mueve
     data.update(changes)
     for k, v in list(data.items()):
         if v is None and k in ('tp', 'override', 'trot'):
             data.pop(k)
-    inst = ent.a['inst']
-    capa = head.a['capa']
-    ctx.delete(dim_parts(ctx, inst))
+    replace_parts(ctx, head, data)
+
+
+# lo que se le haya puesto a cada pieza (número en otro color, capa propia...) sobrevive al regenerarla
+KEEP = ('capa', 'color', 'tipo_linea', 'escala_tl', 'grosor', 'transparencia', 'grupo', 'url')
+
+
+def replace_parts(ctx, head, data):
+    """Vuelve a crear las piezas de la cota con los datos nuevos, conservando el aspecto de cada una."""
+    inst = head.a['inst']
+    old = dim_parts(ctx, inst)
+    look = {}
+    for e in [head] + old:
+        look.setdefault(e.kind, {k: e.a.get(k) for k in KEEP + (('estilo',) if e.kind == 'DIMTEXT' else ())})
+    ctx.delete(old)
     build_dim(ctx, data, inst)
-    if capa:
-        for e in dim_parts(ctx, inst):
-            ctx.update(e, None, capa=capa)
+    for e in dim_parts(ctx, inst):
+        want = look.get(e.kind) or look['DIM']
+        ch = {k: v for k, v in want.items() if v is not None and e.a.get(k) != v}
+        if ch:
+            ctx.update(e, None, **ch)
+
+
+def edit_number(ctx, ent, altura=None, rotacion=None, tp=None):
+    """Cambia el tamaño, el giro o el lugar del número de una cota. Se guarda en los datos de la cota, así que
+    se conserva al estirarla o al cambiar el objeto acotado. Las líneas y las flechas no cambian."""
+    from ..engine import selection as SEL
+    if not SEL.own_dim(ctx.doc, ent):
+        return False
+    _head, data = dim_data(ctx, ent)
+    ch = {}
+    if altura is not None and altura > 0:
+        ch['st'] = dict(data.get('st') or {}, txt=float(altura))
+        if data.get('tipo') in ('lin', 'ali') and not linear_layout(data, dim_style(ctx, dict(data)))[3]:
+            ch['dentro'] = 1            # al agrandarlo a mano no debe saltar afuera de la cota
+    if rotacion is not None:
+        ch['trot'] = float(rotacion)
+    if tp is not None:
+        ch['tp'] = list(tp)
+    if ch:
+        rebuild(ctx, ent, **ch)
+    return True
+
+
+def arrow_tips(data):
+    """Puntas de las flechas (o trazos oblicuos) de una cota: [(punta, ángulo hacia donde apunta)]."""
+    t, st = data.get('tipo'), data.get('st')
+    if not st:
+        return []
+    if t in ('lin', 'ali'):
+        return linear_layout(data, st)[1]
+    if t in ('rad', 'dia', 'jog'):
+        c = tuple(data['c'])
+        a = G.angle_of(c, tuple(data['pa']))
+        tips = [(G.polar(c, a, data['r']), a)]
+        return tips + [(G.polar(c, a + math.pi, data['r']), a + math.pi)] if t == 'dia' else tips
+    if t in ('ang', 'arclen'):
+        v, a0 = tuple(data['v']), data['a0']
+        a1, R = a0 + G.norm_ang(data['a1'] - a0), G.dist(v, tuple(data['pd']))
+        return [(G.polar(v, a0, R), a0 - math.pi / 2), (G.polar(v, a1, R), a1 + math.pi / 2)]
+    return []
+
+
+def arrow_key(data):
+    """Dato que guarda el tamaño de las puntas: el del trazo oblicuo si la cota lo usa, o el de la flecha."""
+    return 'tsz' if float(data['st'].get('tsz') or 0) > 0 else 'asz'
+
+
+def arrow_grips(data):
+    """Un pinzamiento por flecha, en el centro de su base (en el trazo oblicuo, en un extremo)."""
+    tips = arrow_tips(data)
+    if not tips:
+        return []
+    key = arrow_key(data)
+    turn = math.pi if key == 'asz' else math.pi / 4
+    return [(G.polar(p, a + turn, float(data['st'][key])), 'ta', i) for i, (p, a) in enumerate(tips)]
+
+
+def arrow_size_at(data, idx, p):
+    """Tamaño de las flechas al llevar el pinzamiento idx hasta p."""
+    return max(G.dist(arrow_tips(data)[idx][0], p), float(data['st'][arrow_key(data)]) * 0.05)
+
+
+def arrow_preview(data, size):
+    """Contorno de las flechas de la cota con otro tamaño."""
+    data = dict(data, st=dict(data['st'], **{arrow_key(data): size}))
+    out = []
+    for p, a in arrow_tips(data):
+        kind, obj = _arrow_or_tick(p, a, data['st'])
+        out += E.geom_lines(obj) if kind == 'poly' else [obj]
+    return out
+
+
+def edit_arrows(ctx, ent, size):
+    """Cambia el tamaño de las flechas de una sola cota. Se guarda en ella; el número y la medida no cambian."""
+    _head, data = dim_data(ctx, ent)
+    if not data or not size > 0 or not arrow_tips(data):
+        return False
+    rebuild(ctx, ent, st=dict(data['st'], **{arrow_key(data): float(size)}))
+    return True
+
+
+def set_text_height(ctx, ent, h):
+    """Altura de un texto cualquiera; en el número de una cota queda guardada en la cota."""
+    if ent.kind != 'DIMTEXT' or not edit_number(ctx, ent, altura=h):
+        ctx.update(ent, None, altura=h)
 
 
 def edit_dim_text(ctx, text_ent, value):
@@ -410,9 +569,20 @@ def _angular_from(ctx, e1, p1, e2, p2):
     return v, a0, a1, far1, far2
 
 
+def _sector(v, a0, a1, e0, e1, p):
+    """De los cuatro ángulos que forman dos líneas al cruzarse en v, el que contiene el punto p."""
+    rays = sorted((G.norm_ang(a), e) for a, e in ((a0, e0), (a1, e1), (a0 + math.pi, None), (a1 + math.pi, None)))
+    ang = G.angle_of(v, p)
+    i = min(range(4), key=lambda k: G.norm_ang(ang - rays[k][0]))       # último rayo antes del cursor
+    (b0, f0), (b1, f1) = rays[i], rays[(i + 1) % 4]
+    # del lado opuesto no hay línea que acotar: la línea de referencia parte del vértice
+    return {'a0': b0, 'a1': b1, 'e0': list(f0 or v), 'e1': list(f1 or v)}
+
+
 @command('DIMANGULAR', ['DAN', 'ACOANGULO', 'DIMANG'], es='ACOÁNGULO',
          note='Entre dos líneas, de un arco, de un círculo con dos puntos o por tres puntos (Intro).')
 def DIMANGULAR(ctx):
+    two_lines = False
     r = yield from ctx.entity('Designe arco, círculo, línea o <precisar vértice>', keys=('lin',), allow_none=True)
     if r is None:
         v = yield GetPoint('Precise vértice del ángulo')
@@ -435,17 +605,18 @@ def DIMANGULAR(ctx):
             if not r2:
                 return
             v, a0, a1, e0, e1 = _angular_from(ctx, e, p, r2[0], r2[1])
+            two_lines = True
     data = {'tipo': 'ang', 'v': list(v), 'a0': a0, 'a1': a1, 'e0': list(e0) if e0 else None, 'e1': list(e1) if e1 else None}
 
     def mk(pd):
         dd = dict(data)
         dd['pd'] = list(pd)
-        # el cuadrante lo decide el cursor: si está fuera del ángulo se usa el suplementario
-        ang = G.angle_of(v, pd)
-        if G.norm_ang(ang - a0) > G.norm_ang(a1 - a0):
-            dd['a0'], dd['a1'] = a1, a0
-            if G.norm_ang(ang - a1) > G.norm_ang(a0 - a1):
-                dd['a0'], dd['a1'] = a0 + math.pi, a1 + math.pi
+        # el cursor decide qué ángulo se acota: entre dos líneas, uno de los cuatro (siempre menor que 180°);
+        # en arcos, círculos y tres puntos, el interior o el exterior
+        if two_lines:
+            dd.update(_sector(v, a0, a1, e0, e1, pd))
+        elif G.norm_ang(G.angle_of(v, pd) - a0) > G.norm_ang(a1 - a0):
+            dd.update(a0=a1, a1=a0, e0=data['e1'], e1=data['e0'])
         return dd
     p = yield from _text_options(ctx, data, 'Precise ubicación del arco de cota', v, _preview_dim(ctx, mk))
     dd = mk(p)
@@ -687,11 +858,148 @@ def DIMSPACE(ctx):
         ctx.msg('%d cota(s) no lineales omitidas.' % (len(insts) - moved))
 
 
-@command('DIMBREAK', ['INTERRUPCIONCOTA'], status=INFO, es='INTERRUPCIÓNCOTA',
-         note='Las cotas de QPlans-CAD no se interrumpen automáticamente: use una cobertura (WIPEOUT) para tapar el cruce.')
+def cut_radius(d):
+    return max(d['gap'], d['txt'] * 0.3)
+
+
+def _all_dim_segs(doc, rect):
+    """Tramos rectos de las cotas que pasan por el rectángulo: [(inst, a, b)]."""
+    out = []
+    for e in doc.entities(rect=rect, keys=('lin',)):
+        if e.kind == 'DIM' and e.d.get('tipo') in ('lin', 'ali'):
+            out += [(e.a.get('inst'), a, b) for a, b in (l for l in E.geom_lines(e.geom) if len(l) == 2)]
+    return out
+
+
+@command('DIMBREAK', ['INTERRUPCIONCOTA', 'CORTARCOTAS'], es='INTERRUPCIÓNCOTA',
+         note='Abre un hueco en las líneas de referencia de las cotas designadas donde cruzan otras cotas. Quitar las '
+              'vuelve a dejar enteras. Para cotas lineales y alineadas.')
 def DIMBREAK(ctx):
-    ctx.msg('En AutoCAD corta las líneas de cota donde cruzan otros objetos. En QPlans-CAD dibuje una cobertura '
-            '(WIPEOUT) pequeña sobre el cruce y envíela atrás con DRAWORDER.')
+    k = yield GetKeyword('Interrupción de cotas', options=['Automática', 'Quitar'], default='Automática')
+    ents = yield from ctx.select('Designe cotas', filt=_is_dim)
+    insts = []
+    for e in ents or []:
+        if e.a['inst'] not in insts:
+            insts.append(e.a['inst'])
+    ready = []
+    for inst in insts:
+        head, data = dim_data(ctx, dim_parts(ctx, inst)[0])
+        if data and data.get('tipo') in ('lin', 'ali'):
+            if data.get('cortes'):
+                rebuild(ctx, head, cortes=[])
+            ready.append(inst)
+    if str(k).startswith('Q'):
+        ctx.msg('%d cota(s) sin interrupciones.' % len(ready))
+        return
+    done, total = [], 0
+    for inst in ready:
+        head, data = dim_data(ctx, dim_parts(ctx, inst)[0])
+        d = dim_style(ctx, dict(data))
+        r = cut_radius(d)
+        tips = [p for p, _a in linear_layout(data, d)[1]]
+        others = [s for s in _all_dim_segs(ctx.doc, head.geom.boundingBox()) if s[0] != inst]
+        cuts = []
+        for a, b in (l for l in linear_layout(data, d)[0][:-1]):        # solo las líneas de referencia
+            for _i, p, q in others:
+                x = G._line_line(a, b, p, q)
+                if x is None or min(G.dist(x, tip) for tip in tips) <= 2 * r:
+                    continue
+                if any(G.dist(x, c) < r for c in done + cuts):
+                    continue            # la otra cota ya se abrió en este cruce
+                if all(r < G.dot(G.sub(x, m), G.norm(G.sub(o, m))) < G.dist(m, o) - r for m, o in ((a, b), (p, q))):
+                    cuts.append(x)
+        if cuts:
+            rebuild(ctx, head, cortes=[list(c) for c in cuts])
+            done += cuts
+            total += len(cuts)
+    ctx.msg('%d cruce(s) abiertos en %d cota(s).' % (total, len(ready)) if total else 'Las cotas designadas no cruzan otras cotas.')
+
+
+# ------------------------------------------------------------------ números que no se pisan
+def _number_box(tp, rot, w, h, pad):
+    a = math.radians(rot)
+    u, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+
+    def at(x, y):
+        return G.add(tp, G.add(G.mul(u, x), G.mul(n, y)))
+    c = [at(-w / 2 - pad, -pad), at(w / 2 + pad, -pad), at(w / 2 + pad, h + pad), at(-w / 2 - pad, h + pad)]
+    return QgsGeometry.fromPolygonXY([[QgsPointXY(*p) for p in c + [c[0]]]])
+
+
+def tidy(ctx, dims, obstacles=()):
+    """Elige el lugar de cada número para que no se encime con otro. dims: datos de cotas lineales, que se modifican;
+    obstacles: zonas ocupadas (polígonos). Devuelve cuántos números cambió de lugar."""
+    boxes, todo = list(obstacles), []
+    for data in dims:
+        d = dim_style(ctx, data)
+        if data.get('tidy'):
+            data.pop('tp', None)
+            data.pop('tidy', None)
+        lines, tips, (tp, val, rot), out = linear_layout(data, d)
+        w = E.text_size(_label(data, fmt_value(val, d)), d['txt'])[0]
+        rot = data['trot'] if data.get('trot') is not None else rot
+        item = (data, d, tp, rot, w, G.mid(tips[0][0], tips[1][0]))
+        if data.get('tp') or not (out or w > G.dist(tips[0][0], tips[1][0])):
+            boxes.append(_number_box(tp, rot, w, d['txt'], d['txt'] * 0.05))     # caben: se quedan donde están
+            if not data.get('tp'):
+                todo.append((item, len(boxes) - 1))
+        else:
+            todo.append((item, None))
+    moved = 0
+    for (data, d, tp, rot, w, mid), own in sorted(todo, key=lambda t: t[1] is None):
+        h = d['txt']
+        up = (-math.sin(math.radians(rot)), math.cos(math.radians(rot)))
+        spots = [tp] + [G.add(mid, G.mul(up, y)) for k in (1, 2, 3)
+                        for y in (d['gap'] + h * 1.35 * k, -d['gap'] - h * (1.35 * k - 0.35))]
+        for i, q in enumerate(spots):
+            box = _number_box(q, rot, w, h, h * 0.05)
+            if not any(j != own and box.intersects(b) for j, b in enumerate(boxes)):
+                break
+        else:
+            i, box = 0, _number_box(tp, rot, w, h, h * 0.05)
+        if own is None:
+            boxes.append(box)
+        else:
+            boxes[own] = box
+        if i:
+            data['tp'], data['tidy'] = list(spots[i]), 1
+            moved += 1
+    return moved
+
+
+def number_boxes(doc, skip=()):
+    """Zona que ocupa el número de cada cota del dibujo, salvo las de skip."""
+    out = []
+    for e in doc.entities(expr='"entidad" = \'DIMTEXT\'', keys=('pto',)):
+        if e.a.get('inst') not in skip:
+            out.append(E.outline_geom(e))
+    return out
+
+
+@command('DIMTIDY', ['ORDENARCOTAS', 'DESPEJARCOTAS'], es='ORDENARCOTAS',
+         note='Reacomoda los números de las cotas lineales designadas que se enciman o no caben. No mueve los que se '
+              'pusieron a mano, ni cambia las medidas.')
+def DIMTIDY(ctx):
+    ents = yield from ctx.select('Designe cotas que desea ordenar', filt=_is_dim)
+    heads = {}
+    for e in ents or []:
+        if e.a['inst'] not in heads:
+            head, data = dim_data(ctx, e)
+            if data and data.get('tipo') in ('lin', 'ali'):
+                heads[e.a['inst']] = (head, data)
+    if not heads:
+        ctx.msg('No se designaron cotas lineales ni alineadas.')
+        return
+    before = {i: json.dumps(d, sort_keys=True) for i, (_h, d) in heads.items()}
+    for _h, d in heads.values():
+        d['ajuste'] = 1
+    tidy(ctx, [d for _h, d in heads.values()], number_boxes(ctx.doc, heads))
+    n = 0
+    for i, (head, data) in heads.items():
+        if json.dumps(data, sort_keys=True) != before[i]:
+            replace_parts(ctx, head, data)
+            n += 1
+    ctx.msg('%d de %d cota(s) reacomodadas.' % (n, len(heads)))
 
 
 @command('DIMJOGLINE', ['LINEARECODOCOTA'], status=PARTIAL, es='LÍNEARECODOCOTA',
@@ -838,8 +1146,10 @@ def DIMTEDIT(ctx):
 def DIMSTYLE(ctx):
     from ..ui.dialogs import DimStyleDialog
     dlg = DimStyleDialog(ctx.dialog_parent(), {k: ctx.var(k) for k in ('DIMTXT', 'DIMASZ', 'DIMEXO', 'DIMEXE', 'DIMGAP', 'DIMDEC',
-                                                                        'DIMPOST', 'DIMLFAC', 'DIMTSZ', 'DIMSCALE', 'DIMCEN', 'DIMDLI')})
+                                                                        'DIMPOST', 'DIMLFAC', 'DIMTSZ', 'DIMSCALE', 'DIMCEN', 'DIMDLI',
+                                                                        'DIMTFILL', 'DIMFIT')})
     if dlg.run():
         for k, v in dlg.values().items():
             ctx.set_var(k, v)
+        ctx.doc.dirty_style = True
         ctx.msg('Estilo de cota actualizado (afecta a las cotas nuevas; las existentes se actualizan con DIMEDIT Inicio).')

@@ -129,6 +129,14 @@ def DIST(ctx):
         ctx.msg('Distancia = %s' % ctx.fmt_len(sum(G.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))))
 
 
+def _closed_measure(e):
+    """(área, perímetro) de un objeto cerrado, o None si no lo es."""
+    g = poly_from_closed(e) if e.key == 'lin' else (e.geom if e.key == 'pol' else None)
+    if g is None or g.isEmpty():
+        return None
+    return g.area(), (g.length() if e.key == 'pol' else e.geom.length())
+
+
 def _area_loop(ctx, report):
     total = 0.0
     mode = None
@@ -146,37 +154,47 @@ def _area_loop(ctx, report):
             mode = 'sub'
             continue
         if is_kw(p, 'OBJETO'):
-            r = yield from ctx.entity('Designe objetos', allow_none=True)
-            if not r:
-                if mode is None:
+            if mode is None:
+                r = yield from ctx.entity('Designe objetos', allow_none=True)
+                if not r:
                     break
-                continue
-            e = r[0]
-            g = poly_from_closed(e) if e.key == 'lin' else (e.geom if e.key == 'pol' else None)
-            if g is None or g.isEmpty():
-                ctx.msg('El objeto no es cerrado: se informa su longitud %s.' % ctx.fmt_len(e.geom.length()))
-                continue
-            a, per = g.area(), g.length() if e.key == 'pol' else e.geom.length()
-        else:
-            pts = [p]
+                m = _closed_measure(r[0])
+                if m is None:
+                    ctx.msg('El objeto no es cerrado: se informa su longitud %s.' % ctx.fmt_len(r[0].geom.length()))
+                    continue
+                ctx.msg('Área = %s, Perímetro = %s' % (ctx.fmt_area(m[0]), ctx.fmt_len(m[1])))
+                total = m[0]
+                break
+            # modo Añadir / Restar: se designan objetos uno tras otro, como en AutoCAD, hasta Intro
             while True:
-                q = yield GetPoint('Precise punto siguiente', base=pts[-1], allow_none=True,
-                                   preview=lambda c, pts=pts: [pts + [c, pts[0]]])
-                if q is None:
+                r = yield from ctx.entity('(modo %s) Designe objetos (Intro = terminar)' %
+                                          ('AÑADIR' if mode == 'add' else 'RESTAR'), allow_none=True)
+                if not r:
                     break
-                pts.append(q)
-            if len(pts) < 3:
-                continue
-            a = abs(G.polygon_area(pts))
-            per = sum(G.dist(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
-        if mode == 'sub':
-            total -= a
-        else:
-            total += a
+                m = _closed_measure(r[0])
+                if m is None:
+                    ctx.msg('El objeto no es cerrado: no se suma (longitud %s).' % ctx.fmt_len(r[0].geom.length()))
+                    continue
+                total += m[0] if mode == 'add' else -m[0]
+                ctx.msg('Área = %s, Perímetro = %s' % (ctx.fmt_area(m[0]), ctx.fmt_len(m[1])))
+                ctx.msg('Área total = %s' % ctx.fmt_area(total))
+            continue
+        pts = [p]
+        while True:
+            q = yield GetPoint('Precise punto siguiente', base=pts[-1], allow_none=True,
+                               preview=lambda c, pts=pts: [pts + [c, pts[0]]])
+            if q is None:
+                break
+            pts.append(q)
+        if len(pts) < 3:
+            continue
+        a = abs(G.polygon_area(pts))
+        per = sum(G.dist(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
         ctx.msg('Área = %s, Perímetro = %s' % (ctx.fmt_area(a), ctx.fmt_len(per)))
         if mode is None:
             total = a
             break
+        total += a if mode == 'add' else -a
         ctx.msg('Área total = %s' % ctx.fmt_area(total))
     report(total)
 
@@ -274,6 +292,102 @@ def MEASUREGEOM(ctx):
                 ctx.msg('Área = %s, Perímetro = %s' % (ctx.fmt_area(g.area()), ctx.fmt_len(g.length())))
 
 
+# ------------------------------------------------------------------ cuadro de superficies
+def _room_name(texts, g, used):
+    """Primer texto (no campo) cuyo punto de inserción cae dentro del recinto: es su nombre."""
+    for t in texts:
+        if t.uid in used:
+            continue
+        p = E.point_of(t.geom)
+        if g.contains(QgsGeometry.fromPointXY(QgsPointXY(*p))):
+            used.add(t.uid)
+            return (t.a.get('texto') or '').split('\n')[0].strip(), t
+    return None, None
+
+
+@command('AREATABLE', ['CUADROSUPERFICIES', 'CUADROAREAS', 'CUADROÁREAS', 'TABLASUPERFICIES', 'SUPERFICIES', 'CSUP'],
+         es='CUADROSUPERFICIES',
+         note='Mide de una vez varios recintos (objetos cerrados, o clic dentro de zonas cerradas por líneas), '
+              'pone en cada uno una etiqueta de superficie que se actualiza sola y arma la tabla con el total.')
+def AREATABLE(ctx):
+    from ..core import units as U
+    from .annotate import build_table, field_text
+    k = yield GetKeyword('Cómo designar los recintos', options=['Objetos', 'Interior'], default='Objetos')
+    rooms = []                                              # entidades cerradas
+    if str(k).startswith('I'):
+        ctx.msg('Haga clic dentro de cada recinto; se crea su contorno (polilínea cerrada). Intro para terminar.')
+        while True:
+            p = yield GetPoint('Clic dentro de un recinto (Intro = terminar)', allow_none=True)
+            if p is None:
+                break
+            g = find_area(ctx.doc, p)
+            if g is None:
+                ctx.msg('No se encuentra un área cerrada en ese punto.')
+                continue
+            ring = E.geom_lines(g)[0]
+            rooms.append(ctx.add_pline([(q[0], q[1], 0.0) for q in ring[:-1]], True))
+            ctx.engine.plugin.flash_geometry(g)
+            ctx.msg('Recinto %d: %s' % (len(rooms), ctx.fmt_area(g.area())))
+    else:
+        ents = yield from ctx.select('Designe los recintos (polilíneas cerradas, círculos, regiones...)')
+        closed = [e for e in ents if _closed_measure(e) is not None]
+        plain = [e for e in closed if e.kind not in ('HATCH', 'GRADIENT')]
+        rooms = plain or closed                             # los sombreados solo si no hay contornos
+    ensure(rooms, 'No se designó ningún recinto cerrado.')
+    geo = {e.uid: (poly_from_closed(e) if e.key == 'lin' else e.geom) for e in rooms}
+    rooms.sort(key=lambda e: (-round(geo[e.uid].centroid().asPoint().y(), 3), geo[e.uid].centroid().asPoint().x()))
+    texts = [t for t in ctx.doc.entities(keys=('pto',)) if t.kind in ('TEXT', 'MTEXT')]
+    lab = yield GetKeyword('¿Poner en cada recinto una etiqueta con su superficie?', options=['Sí', 'No'], default='Sí')
+    label = str(lab).upper().startswith('S')
+    h = float(ctx.var('TEXTSIZE', 2.5))
+    rows, used = [], set()
+    # se asigna cada nombre al recinto más pequeño que lo contiene (recintos anidados)
+    for e in sorted(rooms, key=lambda e: geo[e.uid].area()):
+        name, t = _room_name(texts, geo[e.uid], used)
+        rows.append((e, name, t))
+    order = {e.uid: i for i, e in enumerate(rooms)}
+    rows.sort(key=lambda r: order[r[0].uid])
+    # tamaño de letra: el de los nombres de los recintos, si los hay (la tabla queda a escala del plano)
+    hs = sorted(float(t.a.get('altura') or 0) for _, _, t in rows if t is not None and t.a.get('altura'))
+    if hs:
+        h = hs[len(hs) // 2]
+    total_a = total_p = 0.0
+    for i, (e, name, t) in enumerate(rows):
+        a, per = _closed_measure(e)
+        total_a += a
+        total_p += per
+        ctx.msg('%-24s %s   perímetro %s' % (name or 'Recinto %d' % (i + 1), ctx.fmt_area(a), ctx.fmt_len(per)))
+        if label:
+            if t is not None:
+                tp = E.point_of(t.geom)
+                th = float(t.a.get('altura') or h)
+                p = (tp[0], tp[1] - th * 1.6)
+            else:
+                th = h
+                c = geo[e.uid].pointOnSurface().asPoint()
+                p = (c.x(), c.y())
+            d = {'campo': 'Area', 'uid': e.uid, 'pre': '' if name else 'Recinto %d: ' % (i + 1), 'unidad': True}
+            ctx.add_text(p, field_text(ctx.doc, d), height=th * 0.8, just='MC', kind='FIELD', datos=d)
+    ctx.msg('TOTAL: %d recintos, %s   perímetro %s' % (len(rows), ctx.fmt_area(total_a), ctx.fmt_len(total_p)))
+    ins = yield GetPoint('Precise punto de inserción de la tabla (Intro = sin tabla)', allow_none=True)
+    if ins is None or isinstance(ins, Kw):
+        return
+    f = U.factor(ctx.doc)
+    prec = int(ctx.var('LUPREC', 2))
+    ab = U.abbr(ctx.doc)
+    cells = [['Cuadro de superficies', '', '', ''],
+             ['N°', 'Recinto', 'Superficie (%s²)' % ab, 'Perímetro (%s)' % ab]]
+    for i, (e, name, t) in enumerate(rows):
+        a, per = _closed_measure(e)
+        cells.append([str(i + 1), name or 'Recinto %d' % (i + 1), G.fmt(a / (f * f), prec), G.fmt(per / f, prec)])
+    last = len(cells)
+    cells.append(['', 'TOTAL', '=SUM(C3:C%d)' % last, '=SUM(D3:D%d)' % last])
+    from ._util import new_id
+    build_table(ctx, new_id(), {'ins': list(ins), 'cw': h * 9, 'rh': h * 2.2, 'h': h, 'cells': cells, 'title': True})
+    ctx.msg('Tabla creada. Las etiquetas se actualizan solas; si cambia un recinto, vuelva a crear la tabla '
+            '(o edítela con TABLEDIT: el total es una fórmula).')
+
+
 # ------------------------------------------------------------------ selección
 @command('SELECTALL', ['AI_SELALL', 'SELTODO'], undo=False, es='SELTODO', note='Ctrl+A')
 def SELECTALL(ctx):
@@ -287,6 +401,20 @@ def SELECT(ctx):
     ents = yield from ctx.select(pickfirst=False)
     ctx.engine.prev_selection = list(ents)
     ctx.engine.set_selection(ents)
+
+
+@command('SELECTSHAPE', ['FORMASELECCION'], undo=False, es='FORMASELECCIÓN',
+         note='Forma del área para seleccionar con el ratón: Rectángulo, Lazo (a mano alzada), Polígono o Círculo. '
+              'Hacia la derecha = solo lo de dentro; hacia la izquierda = todo lo que toca.')
+def SELECTSHAPE(ctx):
+    from ..engine import selection as SEL
+    st = ctx.engine.settings
+    k = yield GetKeyword('Forma del área de selección', options=[n for _c, n, _h in SEL.SHAPES],
+                         default=SEL.SHAPE_NAMES.get(st.get('SELSHAPE'), 'Rectángulo'))
+    for code, name, _how in SEL.SHAPES:
+        if is_kw(k, name.upper()):
+            st.set('SELSHAPE', code)
+            ctx.msg(SEL.shape_message(code))
 
 
 @command('SELECTSIMILAR', ['SELSIMILAR'], undo=False, es='SELSIMILAR', note='Mismo tipo, capa y (para bloques) mismo nombre.')

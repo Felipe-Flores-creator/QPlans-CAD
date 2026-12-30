@@ -9,7 +9,7 @@ Las flechas lo muestran y EDITARURBANO > Invertir lo da vuelta.
 """
 import math
 
-from . import command
+from . import COMMANDS, command
 from . import urban as U
 from ..core import entities as E
 from ..core import geom as G
@@ -401,6 +401,7 @@ def _symbol_command(key, aliases, es):
         yield from U._place_symbol(ctx, key)
     run.__name__ = key
     command(key, aliases, es=es, note=desc + '. Se colocan varios seguidos; Girar o Alinear los orienta.')(run)
+    COMMANDS[key].symbol = 'muro' if key in U.WALL_BACKED else 'libre'     # la ayuda explica cómo se coloca
 
 
 for _k, _al, _es in (

@@ -7,12 +7,12 @@ import os
 
 from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer
 from qgis.PyQt.QtGui import QColor, QIcon, QKeySequence
-from qgis.PyQt.QtWidgets import QDockWidget, QHBoxLayout, QLabel, QMenu, QToolButton, QWidget
+from qgis.PyQt.QtWidgets import QDockWidget, QLabel, QMenu, QToolBar, QToolButton, QWidget
 from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsGeometry, QgsMessageLog, QgsProject, QgsRectangle,
                        QgsPointXY)
 from qgis.gui import QgsRubberBand
 
-from .compat import QAction
+from .compat import QAction, QShortcut
 from .commands import COMMANDS, build_alias_map, load_all
 from .commands.grips import MODES as GRIP_MODES
 from .core import geom as G
@@ -31,6 +31,8 @@ STATUS_TOGGLES = [
     ('RASTREO', 'OTRACK', 'F11', 'Rastreo de referencia a objetos'), ('REFENT', 'OSMODE_ON', 'F3', 'Referencia a objetos'),
     ('DIN', 'DYNMODE', 'F12', 'Entrada dinámica'), ('GLN', 'LWDISPLAY', '', 'Mostrar grosor de línea'),
 ]
+# con poco ancho se conservan a la vista en este orden; los demás pasan al menú «»
+STATUS_ORDER = ['OSMODE_ON', 'ORTHOMODE', 'POLARMODE', 'OTRACK', 'DYNMODE']
 
 FKEYS = {
     Qt.Key.Key_F1: ('cmd', 'HELP'), Qt.Key.Key_F2: ('history', None), Qt.Key.Key_F3: ('toggle', 'OSMODE_ON'),
@@ -46,7 +48,8 @@ CTRL = {
     Qt.Key.Key_1: 'PROPERTIES', Qt.Key.Key_2: 'ADCENTER', Qt.Key.Key_3: 'TOOLPALETTES', Qt.Key.Key_8: 'QUICKCALC',
     Qt.Key.Key_K: 'HYPERLINK',
 }
-CTRL_SHIFT = {Qt.Key.Key_C: 'COPYBASE', Qt.Key.Key_V: 'PASTEBLOCK', Qt.Key.Key_S: 'SAVEAS'}
+CTRL_SHIFT = {Qt.Key.Key_C: 'COPYBASE', Qt.Key.Key_V: 'PASTEBLOCK', Qt.Key.Key_S: 'SAVEAS',
+              Qt.Key.Key_F: 'CADFULLSCREEN'}
 CTRL_TOGGLE = {Qt.Key.Key_L: 'ORTHOMODE', Qt.Key.Key_F: 'OSMODE_ON', Qt.Key.Key_G: 'GRIDMODE', Qt.Key.Key_B: 'SNAPMODE',
                Qt.Key.Key_U: 'POLARMODE', Qt.Key.Key_W: 'SELECTIONCYCLING'}
 
@@ -81,6 +84,27 @@ class _KeyFilter(QObject):
         return False
 
 
+class _WindowWatch(QObject):
+    """Sigue el estado de la ventana de QGIS: recuerda si estaba maximizada antes de la pantalla completa (la de
+    QPlans-CAD o la propia de QGIS) y deshace el espacio de trabajo CAD si la ventana sale por otro camino."""
+
+    def __init__(self, plugin):
+        super().__init__()
+        self.plugin = plugin
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t == QEvent.Type.WindowStateChange:
+            old = ev.oldState()
+            if obj.isFullScreen() and not (old & Qt.WindowState.WindowFullScreen):
+                self.plugin._win_max = bool(old & Qt.WindowState.WindowMaximized)
+            QTimer.singleShot(0, self.plugin.window_state_changed)
+        elif t == QEvent.Type.Close:
+            # QGIS guarda al cerrar qué barras y paneles se ven: que no recuerde los que ocultó QPlans-CAD
+            self.plugin.exit_cad_fullscreen()
+        return False
+
+
 class QPlansCadPlugin:
     def __init__(self, iface):
         self.iface = iface
@@ -97,7 +121,13 @@ class QPlansCadPlugin:
         self.docks = {}
         self._compare_rbs = []
         self._prev_canvas_color = None
+        self._applied_color = None
         self._clean = None
+        self._focus = None          # barras, paneles y menú de QGIS ocultos por la pantalla completa CAD
+        self._win_max = True        # ¿estaba maximizada la ventana antes de la pantalla completa?
+        self.winwatch = None
+        self._cad_open = False      # QPlans-CAD a la vista, aunque se esté usando otra herramienta de QGIS
+        self._locator = None        # (buscador de QGIS, ancho mínimo original) mientras se le permite encogerse
         self.autosave = QTimer()
         self.autosave.timeout.connect(self._autosave)
 
@@ -152,7 +182,14 @@ class QPlansCadPlugin:
         self.tool.setAction(self.action)
         self.keyfilter = _KeyFilter(self)
         self.canvas.installEventFilter(self.keyfilter)
+        # Esc también sale de la pantalla completa con el foco en una paleta o con otra herramienta de QGIS
+        self.esc_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), mw)
+        self.esc_shortcut.setEnabled(False)
+        self.esc_shortcut.activated.connect(self.escape)
+        self.esc_shortcut.activatedAmbiguously.connect(self.escape)
         self.cmdline.edit.installEventFilter(self.keyfilter)
+        self.winwatch = _WindowWatch(self)
+        mw.installEventFilter(self.winwatch)
         # señales
         self.engine.selectionChanged.connect(self._selection_changed)
         self.engine.commandEnded.connect(lambda *_: self.refresh_ui())
@@ -160,10 +197,12 @@ class QPlansCadPlugin:
         self.engine.docChanged.connect(lambda *_: self.refresh_ui())
         self.settings.changed.connect(self._setting_changed)
         self.canvas.mapToolSet.connect(self._tool_changed)
+        self.canvas.canvasColorChanged.connect(self._color_changed)
         QgsProject.instance().readProject.connect(self._project_read)
         QgsProject.instance().cleared.connect(self._project_cleared)
         self._project_read()
         self.apply_settings()
+        self.iface.initializationCompleted.connect(self._qgis_ready)
         self.message('QPlans-CAD listo. Active el modo CAD con el botón de la barra de herramientas y escriba un comando '
                      '(NUEVO, ABRE, L, C...). F1 = ayuda.')
 
@@ -175,11 +214,21 @@ class QPlansCadPlugin:
                 d.flush_activity()
             self.autosave.stop()
             self._clear_compare()
+            self.exit_cad_fullscreen()
+            if self._clean is not None:
+                self.toggle_clean_screen()
+            self.iface.mainWindow().removeEventFilter(self.winwatch)
+            self.winwatch = None
             if self.canvas.mapTool() is self.tool:
                 self.canvas.unsetMapTool(self.tool)
+            self._release_locator()
             self.canvas.removeEventFilter(self.keyfilter)
+            self.esc_shortcut.setEnabled(False)
+            self.esc_shortcut.deleteLater()
             try:
+                self.iface.initializationCompleted.disconnect(self._qgis_ready)
                 self.canvas.mapToolSet.disconnect(self._tool_changed)
+                self.canvas.canvasColorChanged.disconnect(self._color_changed)
                 QgsProject.instance().readProject.disconnect(self._project_read)
                 QgsProject.instance().cleared.disconnect(self._project_cleared)
             except (TypeError, RuntimeError):
@@ -206,10 +255,52 @@ class QPlansCadPlugin:
 
     def toggle_active(self, checked=False):
         if self.active():
+            self._cad_open = False
             self.canvas.unsetMapTool(self.tool)
             self.action.setChecked(False)
         else:
             self.activate()
+
+    # ================================================================== ventana de QGIS
+    def _qgis_ready(self):
+        """QGIS terminó de abrir. Si la cinta quedó a la vista en la sesión anterior, QGIS la vuelve a mostrar pero sin
+        el modo CAD: se activa para que funcionen el fondo, la mira y las teclas."""
+        if self.tool is None:
+            return
+        if (self.ribbon.isVisible() or self.cmdline.isVisible()) and not self.active():
+            self.activate()
+        self._relax_locator()
+        QTimer.singleShot(0, self._fit_window)
+
+    def _relax_locator(self):
+        """La barra de estado fija el ancho mínimo de la ventana, y el buscador de QGIS (Ctrl+K) pide él solo un tercio
+        de una pantalla chica. Si no cabe todo, se le permite encogerse; al descargar el complemento se le devuelve."""
+        mw = self.iface.mainWindow()
+        w = mw.findChild(QWidget, 'LocatorWidget')
+        if w is None or self._locator is not None or mw.screen() is None:
+            return
+        # 250: lo que crece el cuadro de coordenadas de QGIS con coordenadas proyectadas largas
+        if mw.minimumSizeHint().width() + 250 > mw.screen().availableGeometry().width() and w.minimumWidth() > 100:
+            self._locator = (w, w.minimumWidth())
+            w.setMinimumWidth(100)
+
+    def _release_locator(self):
+        if self._locator is not None:
+            w, n = self._locator
+            self._locator = None
+            try:
+                w.setMinimumWidth(n)
+            except RuntimeError:
+                pass
+
+    def _fit_window(self):
+        """Si la ventana quedó más grande que la pantalla, sus botones y el borde derecho no se ven: se maximiza."""
+        mw = self.iface.mainWindow()
+        if self.winwatch is None or not mw.isVisible() or mw.isFullScreen() or mw.isMaximized() or mw.isMinimized():
+            return
+        room = mw.screen().availableGeometry()
+        if mw.width() > room.width() or mw.height() > room.height():
+            mw.showMaximized()
 
     def close_cad(self):
         """Cierra QPlans-CAD (la ✕ de la cinta): cancela el comando, oculta cinta, línea de comandos, barra de
@@ -217,16 +308,19 @@ class QPlansCadPlugin:
         guardados; el botón QPlans-CAD lo vuelve a abrir tal como estaba."""
         if self.engine.gen is not None:
             self.engine.cancel()
+        self.exit_cad_fullscreen()
         if self.active():
             self.canvas.unsetMapTool(self.tool)
             try:
                 self.iface.actionPan().trigger()
             except Exception:
                 ignorado('plugin.close_cad')
+        self._cad_open = False
         self.action.setChecked(False)
         for d in self.docks.values():
             d.hide()
         self.status_widget.hide()
+        self._sync_escape()
         self._restore_canvas_color()
 
     def activate(self):
@@ -235,12 +329,13 @@ class QPlansCadPlugin:
         if self.settings.get('COMMANDLINE'):
             self.cmdline.show()
         self.status_widget.show()
-        if self._prev_canvas_color is None:
-            self._prev_canvas_color = self.canvas.canvasColor()
+        self._relax_locator()
+        self._cad_open = True
         self._apply_canvas_color()
         self.canvas.setMapTool(self.tool)
         self.canvas.setFocus()
         self.action.setChecked(True)
+        self._sync_escape()
         if not self.documents:
             self.message('No hay dibujos abiertos: escriba NUEVO para crear uno o ABRE para abrir un .gpkg o .dxf.')
 
@@ -250,7 +345,9 @@ class QPlansCadPlugin:
         if not on:
             if self.engine.gen is not None:
                 self.engine.cancel()
-            self._restore_canvas_color()
+            if not self._cad_open:          # con la cinta a la vista, usar la mano o el zoom de QGIS no aclara el fondo
+                self._restore_canvas_color()
+        self._sync_escape()
 
     def _menu_cmd(self, cmd):
         if not self.active():
@@ -264,9 +361,29 @@ class QPlansCadPlugin:
         return self.canvas.canvasColor().name()
 
     def _apply_canvas_color(self):
-        if self.settings.get('BACKGROUND_UI') == 'cad':
-            self.canvas.setCanvasColor(QColor(self.background_color()))
-            self.canvas.refresh()
+        if not self._cad_open:
+            return
+        if self.settings.get('BACKGROUND_UI') != 'cad':
+            self._restore_canvas_color()
+            return
+        if self._prev_canvas_color is None:
+            self._prev_canvas_color = self.canvas.canvasColor()
+        color = QColor(self.background_color())
+        self._applied_color = color.name()
+        self.canvas.setCanvasColor(color)
+        self.canvas.refresh()
+
+    def _color_changed(self):
+        QTimer.singleShot(0, self._project_background)      # cuando QGIS termine de abrir o crear el proyecto
+
+    def _project_background(self):
+        """QGIS pone el fondo propio de cada proyecto al abrirlo: se guarda para devolverlo y se repone el elegido."""
+        if self.tool is not None and self._cad_open and self.settings.get('BACKGROUND_UI') == 'cad':
+            now = self.canvas.canvasColor().name()
+            if now != QColor(self.background_color()).name():
+                if now != self._applied_color:      # lo puso QGIS, no QPlans-CAD
+                    self._prev_canvas_color = self.canvas.canvasColor()
+                self._apply_canvas_color()
 
     def _restore_canvas_color(self):
         if self._prev_canvas_color is not None:
@@ -276,17 +393,14 @@ class QPlansCadPlugin:
 
     # ================================================================== barra de estado
     def _build_status_bar(self):
-        w = QWidget()
-        h = QHBoxLayout(w)
-        h.setContentsMargins(0, 0, 0, 0)
-        h.setSpacing(1)
+        from .ui.statusstrip import StatusStrip
+        w = StatusStrip()
         self.coords = QLabel('0.0000, 0.0000')
-        self.coords.setMinimumWidth(60)        # se encoge con la ventana; nunca la ensancha
         self.coords.setToolTip('Coordenadas del cursor en el SCP actual')
-        h.addWidget(self.coords)
+        w.add(self.coords, 90)      # QGIS ya muestra coordenadas: es lo primero que cede
         model = QLabel(' MODELO ')
         model.setToolTip('Espacio modelo. Las presentaciones se hacen con PRESENTACION (composiciones de QGIS).')
-        h.addWidget(model)
+        w.add(model, 80)
         self.toggle_btns = {}
         for text, var, key, desc in STATUS_TOGGLES:
             b = QToolButton()
@@ -301,7 +415,7 @@ class QPlansCadPlugin:
             if var == 'POLARMODE':
                 b.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 b.customContextMenuRequested.connect(self._polar_status_menu)
-            h.addWidget(b)
+            w.add(b, STATUS_ORDER.index(var) if var in STATUS_ORDER else 20)
             self.toggle_btns[var] = b
             if var == 'OSMODE_ON':
                 # tolerancia del snap, visible y editable con un clic
@@ -309,31 +423,36 @@ class QPlansCadPlugin:
                 t.setAutoRaise(True)
                 t.setToolTip('Tolerancia del snap (referencia a objetos). Clic para cambiarla.')
                 t.clicked.connect(lambda _=False: self._snaptol_menu())
-                h.addWidget(t)
+                w.add(t, 12)
                 self.snaptol_btn = t
+        s = QToolButton()
+        s.setAutoRaise(True)
+        s.setToolTip('Forma del área para seleccionar con el ratón: rectángulo, lazo, polígono o círculo. '
+                     'Clic para cambiarla.')
+        s.clicked.connect(lambda _=False: self._selshape_menu())
+        w.add(s, 14)
+        self.selshape_btn = s
         u = QToolButton()
         u.setAutoRaise(True)
         u.setToolTip('Unidad de longitud para mostrar y escribir medidas. Clic para cambiarla.')
         u.clicked.connect(lambda _=False: self._lenunit_menu())
-        h.addWidget(u)
+        w.add(u, 13)
         self.lenunit_btn = u
         a = QToolButton()
         a.setAutoRaise(True)
         a.setToolTip('Escala de anotación (CANNOSCALE): los textos y cotas anotativos se ajustan a ella. '
                      'Clic para cambiarla o activar Anotativo.')
         a.clicked.connect(lambda _=False: self._annoscale_menu())
-        h.addWidget(a)
+        w.add(a, 11)
         self.annoscale_btn = a
         self.iso_lbl = QLabel('')
         self.iso_lbl.setStyleSheet('color:#e0a030; font-weight:bold;')
-        h.addWidget(self.iso_lbl)
+        w.add(self.iso_lbl, 9)
         self.rec_lbl = QLabel('')
         self.rec_lbl.setStyleSheet('color:#e04040; font-weight:bold;')
-        h.addWidget(self.rec_lbl)
+        w.add(self.rec_lbl, 9)
         w.setStyleSheet('QToolButton { padding: 0 3px; font-size: 8pt; } QToolButton:checked { background:#2f6fb5; '
                         'color:white; border-radius:2px; }')
-        # mínimo explícito: con poco espacio, la barra recorta los botones en lugar de ensanchar QGIS
-        w.setMinimumWidth(140)
         self.status_widget = w
         self.iface.mainWindow().statusBar().addPermanentWidget(w)
         w.hide()
@@ -388,6 +507,27 @@ class QPlansCadPlugin:
             lambda: self.engine.run_command('DSETTINGS'))
         m.exec(self.snaptol_btn.mapToGlobal(self.snaptol_btn.rect().topLeft()))
         self._sync_status()
+
+    def fill_shape_menu(self, m):
+        """Formas del área de selección, con la actual marcada."""
+        from .engine import selection as SEL
+        cur = self.settings.get('SELSHAPE')
+        for code, name, how in SEL.SHAPES:
+            a = m.addAction(name)
+            a.setCheckable(True)
+            a.setChecked(code == cur)
+            a.setToolTip(how)
+            a.triggered.connect(lambda _=False, c=code: self.set_selection_shape(c))
+
+    def set_selection_shape(self, code):
+        from .engine import selection as SEL
+        self.settings.set('SELSHAPE', code)
+        self.message(SEL.shape_message(code))
+
+    def _selshape_menu(self):
+        m = QMenu()
+        self.fill_shape_menu(m)
+        m.exec(self.selshape_btn.mapToGlobal(self.selshape_btn.rect().topLeft()))
 
     def _lenunit_menu(self):
         from .core import units
@@ -446,6 +586,9 @@ class QPlansCadPlugin:
         if getattr(self, 'lenunit_btn', None) is not None:
             from .core import units
             self.lenunit_btn.setText(units.abbr(self.engine.doc) if self.engine.doc else 'm')
+        if getattr(self, 'selshape_btn', None) is not None:
+            from .engine import selection as SEL
+            self.selshape_btn.setText('SEL: %s' % SEL.SHAPE_NAMES.get(self.settings.get('SELSHAPE'), 'Rectángulo'))
         if getattr(self, 'annoscale_btn', None) is not None:
             doc = self.engine.doc
             sc = str(doc.var('CANNOSCALE', '1:1')) if doc else '1:1'
@@ -457,6 +600,7 @@ class QPlansCadPlugin:
                 b.setChecked(bool(int(doc.var('LWDISPLAY', 1))) if doc else False)
             else:
                 b.setChecked(bool(self.settings.get(var)))
+        self.status_widget.refit()
 
     def toggle(self, var):
         if var == 'LWDISPLAY':
@@ -486,10 +630,12 @@ class QPlansCadPlugin:
 
     def set_isolation_flag(self, on):
         self.iso_lbl.setText(' AISLADO ' if on else '')
+        self.status_widget.refit()
         self.iso_lbl.setToolTip('Hay objetos aislados u ocultos: DESAISLAROBJETOS para mostrar todo.' if on else '')
 
     def set_recording_flag(self, on):
         self.rec_lbl.setText(' ● GRABANDO ' if on else '')
+        self.status_widget.refit()
 
     # ================================================================== teclado
     def handle_global_key(self, e):
@@ -555,15 +701,7 @@ class QPlansCadPlugin:
         tool = self.tool
         txt = self.cmdline.edit.text()
         if k == Qt.Key.Key_Escape:
-            self.cmdline.edit.clear()
-            if tool.hot is not None:
-                tool.cancel_grip()
-                return True
-            if tool.win_first is not None:
-                tool.clear_temp()
-                return True
-            self.engine.cancel()
-            tool.clear_temp()
+            self.escape()
             return True
         if k == Qt.Key.Key_Delete and self.engine.gen is None:
             if self.engine.selection:
@@ -578,6 +716,47 @@ class QPlansCadPlugin:
                     self.cmdline.edit.clear()
                 return True
         return self.cmdline.feed_key(e)
+
+    def escape(self):
+        """Esc: cancela lo que esté en curso (lo escrito, el pinzamiento, la ventana, el comando o la selección).
+        Si no hay nada que cancelar, sale de la pantalla completa (la de QPlans-CAD, la de QGIS o las dos) y de la
+        pantalla limpia, y deja la ventana como estaba."""
+        tool, eng = self.tool, self.engine
+        typed = bool(self.cmdline.edit.text().strip())
+        self.cmdline.edit.clear()
+        if tool.hot is not None:
+            tool.cancel_grip()
+            return
+        if tool.win_first is not None:
+            tool.clear_temp()
+            return
+        busy = typed or eng.gen is not None or bool(eng.script) or bool(eng.selection)
+        eng.cancel()
+        tool.clear_temp()
+        if busy:
+            return
+        if self._focus is not None:
+            self.exit_cad_fullscreen()
+            return
+        if self._clean is not None:
+            self.toggle_clean_screen()
+        if self._cad_in_fullscreen():
+            self._set_fullscreen(False)
+
+    def _cad_in_fullscreen(self):
+        """QGIS a pantalla completa con QPlans-CAD a la vista. Con QPlans-CAD cerrado, Esc es solo de QGIS."""
+        return self.iface.mainWindow().isFullScreen() and (self.active() or self.ribbon.isVisible())
+
+    def _sync_escape(self):
+        self.esc_shortcut.setEnabled(self._focus is not None or self._clean is not None or self._cad_in_fullscreen())
+
+    def finish_typing(self):
+        """Termina el TEXTO en curso guardando la línea que se estaba escribiendo."""
+        txt = self.cmdline.edit.text()
+        self.cmdline.edit.clear()
+        for s in ([txt] if txt.strip() else []) + ['']:
+            if getattr(self.engine.req, 'click_ends', False):
+                self.engine.input_text(s)
 
     def _grip_text(self, t):
         from .engine import inputparse as IP
@@ -604,6 +783,15 @@ class QPlansCadPlugin:
                 p = G.polar(base, math.radians(v) + self.engine.ucs.angle, 1.0) if mode == 'GIRAR' else (base[0] + v, base[1])
                 tool._apply_grip(p)
                 return
+        if tool.sizing_arrows():
+            v = IP.parse_number(t, self.engine._param_names())
+            if v is None or v <= 0:
+                self.message('Escriba un tamaño mayor que cero.')
+                return
+            from .commands.dims import arrow_tips
+            tip, ang = arrow_tips(tool.hot['ent'].d)[tool.hot['idx']]
+            tool._apply_grip(G.polar(tip, ang, v))
+            return
         p = IP.parse_point(t, base, self.engine.ucs, self.engine.cursor, self.engine._param_names())
         if p is None:
             self.message('Punto no válido.')
@@ -666,21 +854,118 @@ class QPlansCadPlugin:
 
     def toggle_clean_screen(self):
         if self._clean is None:
-            self._clean = [d for d in self.docks.values() if d.isVisible() and d is not self.cmdline]
-            for d in self._clean:
+            docks = [d for d in self.docks.values() if d.isVisible() and d is not self.cmdline]
+            # 'window': la pantalla limpia puso la ventana a pantalla completa y le toca devolverla
+            self._clean = {'docks': docks, 'window': not self.iface.mainWindow().isFullScreen()}
+            for d in docks:
                 d.hide()
-            act = self.iface.mainWindow().findChild(QAction, 'mActionToggleFullScreen')
-            if act:
-                act.trigger()
-            self.message('<Pantalla limpia activada> (Ctrl+0 para volver)')
+            self._set_fullscreen(True)
+            self.message('<Pantalla limpia activada> (Esc o Ctrl+0 para volver)')
         else:
-            for d in self._clean:
-                d.show()
-            self._clean = None
-            act = self.iface.mainWindow().findChild(QAction, 'mActionToggleFullScreen')
-            if act:
-                act.trigger()
+            window = self._clean['window']
+            self._restore_clean()
+            if window and self._focus is None:
+                self._set_fullscreen(False)
             self.message('<Pantalla limpia desactivada>')
+        self._sync_escape()
+
+    def _restore_clean(self):
+        st, self._clean = self._clean, None
+        for d in (st['docks'] if st else []):
+            d.show()
+
+    # ================================================================== pantalla completa CAD
+    def _set_fullscreen(self, on):
+        """Pone o quita la pantalla completa de la ventana de QGIS y, al quitarla, la deja como estaba.
+        Se usa la acción de QGIS (Ver › Alternar modo de pantalla completa) porque QGIS lleva su propia cuenta del
+        modo: con showFullScreen() o showNormal() a secas quedaría desfasada y su opción no respondería. Si ya venía
+        desfasada, el primer disparo solo la pone al día y el segundo hace el cambio."""
+        mw = self.iface.mainWindow()
+        if mw.isFullScreen() == on:
+            return
+        maximized = mw.isMaximized() if on else self._win_max
+        act = mw.findChild(QAction, 'mActionToggleFullScreen')
+        for _ in range(2 if act is not None else 0):
+            act.trigger()
+            if mw.isFullScreen() == on:
+                break
+        if on:
+            if not mw.isFullScreen():
+                mw.showFullScreen()
+        elif mw.isFullScreen() or mw.isMaximized() != maximized:
+            if maximized:
+                mw.showMaximized()
+            else:
+                mw.showNormal()
+            QTimer.singleShot(0, self._fit_window)
+        self._win_max = maximized
+
+    def window_state_changed(self):
+        """La ventana cambió de estado, quizá desde el menú o el atajo de QGIS."""
+        if self.winwatch is None:
+            return
+        if self._focus is not None and not self.iface.mainWindow().isFullScreen():
+            self.exit_cad_fullscreen()
+        self._sync_escape()
+
+    def cad_fullscreen(self):
+        return self._focus is not None
+
+    def toggle_cad_fullscreen(self):
+        if self._focus is None:
+            self.enter_cad_fullscreen()
+        else:
+            self.exit_cad_fullscreen()
+
+    def enter_cad_fullscreen(self):
+        """Espacio de trabajo CAD a pantalla completa: oculta menús, barras de herramientas y paneles de QGIS y
+        deja solo el lienzo con la cinta, la línea de comandos, la barra de estado y las paletas de QPlans-CAD.
+        Se recuerda exactamente qué se ocultó para devolverlo tal cual al salir."""
+        if self._focus is not None:
+            return
+        if not self.active():
+            self.activate()
+        mw = self.iface.mainWindow()
+        own = set(self.docks.values())
+        bars = [t for t in mw.findChildren(QToolBar) if t.parent() is mw and t.isVisible()]
+        docks = [d for d in mw.findChildren(QDockWidget) if d.parent() is mw and d not in own and d.isVisible()]
+        focus = {'bars': bars, 'docks': docks, 'menu': mw.menuBar().isVisible()}
+        for w in bars + docks:
+            w.hide()
+        mw.menuBar().hide()
+        self._set_fullscreen(True)
+        self._focus = focus
+        if self.settings.get('RIBBON'):
+            self.ribbon.show()
+        self.ribbon.set_fullscreen_state(True)
+        self._sync_escape()
+        self.canvas.setFocus()
+        self.message('<Pantalla completa CAD> Menús y paneles de QGIS ocultos. Pulse Esc para volver (también '
+                     'Ctrl+Mayús+F o el botón ⛶ de la cinta).')
+
+    def exit_cad_fullscreen(self):
+        """Devuelve menús, barras, paneles y paletas, y saca la ventana de la pantalla completa aunque QGIS ya lo
+        estuviera al entrar: al volver, la ventana queda como antes de cualquier pantalla completa."""
+        st = self._focus
+        if st is None:
+            return
+        self._focus = None
+        mw = self.iface.mainWindow()
+        try:
+            self._restore_clean()
+            self._set_fullscreen(False)
+            mw.menuBar().setVisible(st['menu'])
+            for w in st['bars'] + st['docks']:
+                try:
+                    w.show()
+                except RuntimeError:        # un complemento descargado borró su panel mientras tanto
+                    pass
+        except RuntimeError:
+            ignorado('plugin.exit_cad_fullscreen')
+        if hasattr(self, 'ribbon'):
+            self.ribbon.set_fullscreen_state(False)
+        self._sync_escape()
+        self.message('<Pantalla completa CAD desactivada>')
 
     def refresh_ui(self):
         if not hasattr(self, 'ribbon'):
@@ -711,7 +996,7 @@ class QPlansCadPlugin:
             self.ribbon.setVisible(bool(self.settings.get('RIBBON')))
             self.cmdline.setVisible(bool(self.settings.get('COMMANDLINE')))
             self.status_widget.setVisible(bool(self.settings.get('STATUSBAR', True)))
-            self._apply_canvas_color()
+        self._apply_canvas_color()
         minutes = int(self.settings.get('SAVETIME') or 0)
         if minutes > 0:
             self.autosave.start(minutes * 60000)
@@ -931,7 +1216,7 @@ class QPlansCadPlugin:
             self.profile_dock.schedule_refresh()
         if key == 'perfiles':
             self.update_status_marks()
-        if key == 'vars' and self.settings.get('BACKGROUND_UI') == 'cad' and self.active():
+        if key == 'vars' and self.settings.get('BACKGROUND_UI') == 'cad':
             self._apply_canvas_color()
 
     def set_current(self, doc):
@@ -942,8 +1227,7 @@ class QPlansCadPlugin:
             if doc.group is not None:
                 self.iface.layerTreeView().setCurrentLayer(doc.layers.get('lin'))
             self.message('Dibujo actual: %s' % doc.name)
-            if self.active():
-                self._apply_canvas_color()
+            self._apply_canvas_color()
         # el aviso AISLADO es de cada dibujo: no debe quedar encendido al pasar a otro
         self.set_isolation_flag(bool(doc is not None and (doc.isolated is not None or doc.hidden)))
         self.refresh_ui()

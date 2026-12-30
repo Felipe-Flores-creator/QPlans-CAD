@@ -26,6 +26,10 @@ class CommandError(Exception):
     """Error que se muestra al usuario sin traza (p. ej. 'Objeto no válido')."""
 
 
+# con solo el número de una cota designado, estos comandos actúan sobre él; los demás, sobre la cota entera
+NUMBER_COMMANDS = ('MOVE', 'ROTATE', 'SCALE', 'SCALETEXT', 'COLOR')
+
+
 class CommandContext:
     """Lo que un comando ve del programa."""
 
@@ -154,7 +158,10 @@ class CommandContext:
 
         if pickfirst and eng.selection and not self._pickfirst_used:
             self._pickfirst_used = True
-            ents = [e for e in eng.take_selection() if ok(e)]
+            ents = eng.take_selection()
+            if eng.cmd_name not in NUMBER_COMMANDS:
+                ents = SEL.whole_dims(doc, ents)      # borrar, copiar... actúan sobre la cota entera
+            ents = [e for e in ents if ok(e)]
             nlock = len([e for e in ents if e.a['capa'] in locked])
             ents = [e for e in ents if e.a['capa'] not in locked]
             if nlock:
@@ -232,6 +239,9 @@ class CommandContext:
                     add_ents(SEL.fence_select(doc, pts), removing)
                 else:
                     add_ents(SEL.polygon_select(doc, pts, t in ('PC', 'CP')), removing)
+            elif t in SEL.SHAPE_WORDS:
+                eng.settings.set('SELSHAPE', SEL.SHAPE_WORDS[t])
+                self.msg(SEL.shape_message(SEL.SHAPE_WORDS[t]))
             elif t in ('G', 'GRUPO', 'GROUP'):
                 name = yield GetString('Indique nombre de grupo')
                 gid = (doc.meta.get('grupos') or {}).get(name or '', {}).get('id')
@@ -244,7 +254,8 @@ class CommandContext:
                     single = True
             elif t == '?':
                 self.msg('Opciones: Ventana(V), Último(U), Captura(C), Cuadro(CU), TODO(T), Borde(B), '
-                         'PolígonoV(PV), PolígonoC(PC), Grupo(G), Añadir(A), Eliminar(R), Previo(P)')
+                         'PolígonoV(PV), PolígonoC(PC), Grupo(G), Añadir(A), Eliminar(R), Previo(P). '
+                         'Forma del área con el ratón: REctángulo, LAzo, POlígono, CÍrculo')
             else:
                 self.msg('*Opción no válida*  (escriba ? para ver las opciones)')
         eng.set_highlight([])
@@ -374,8 +385,30 @@ class CommandEngine(QObject):
             fresh = self.doc.get_many(self.selection)
         except Exception:
             fresh = []
-        self.selection = fresh
+        self.selection = self._with_rebuilt(fresh)
         self.selectionChanged.emit()
+
+    def _with_rebuilt(self, fresh):
+        """Un muro rehecho al cerrar la operación (se abrió una puerta, se limpió un encuentro) puede quedar con
+        otras piezas: si estaba designado, sigue designado completo."""
+        urb = self.doc.meta.get('urbanos') or {}
+        kept = {e.uid for e in fresh}
+        # una cota editada se vuelve a crear: sigue designado lo mismo que antes (solo el número, o entera)
+        dims = {}
+        for e in self.selection:
+            if e.uid not in kept and e.kind in SEL.DIM_KINDS and e.a.get('inst'):
+                dims.setdefault(e.a['inst'], set()).add(e.kind)
+        for inst, kinds in dims.items():
+            new = [e for e in self.doc.by_attr('inst', inst, visible_only=True) if e.kind in kinds and e.uid not in kept]
+            fresh = fresh + new
+            kept |= {e.uid for e in new}
+        lost = {e.a.get('inst') for e in self.selection if e.uid not in kept and e.a.get('inst') in urb}
+        if not lost:
+            return fresh
+        try:
+            return fresh + [e for i in lost for e in self.doc.by_attr('inst', i, visible_only=True) if e.uid not in kept]
+        except Exception:
+            return fresh
 
     def set_selection(self, ents):
         self.selection = list(ents)
@@ -616,6 +649,18 @@ class CommandEngine(QObject):
                 if req.allow_none:
                     return self._send(None)
                 return self._invalid('Designe un objeto.')
+            # como en AutoCAD, también se designa escribiendo un punto sobre el objeto (útil en guiones)
+            # o U / Último para el último objeto creado
+            if t.upper() in ('U', 'ULTIMO', 'ÚLTIMO', 'L', 'LAST') and self.doc is not None and self.last_entity:
+                ent = next((e for e in (self.doc.get(key, self.last_entity) for key in (req.keys or E.LAYER_KEYS))
+                            if e is not None), None)
+                if ent is not None and (req.filt is None or req.filt(ent)):
+                    pts = E.entity_segs(ent) if ent.key == 'lin' else []
+                    return self._send((ent, G.seg_start(pts[0]) if pts else E.point_of(ent.geom.centroid())))
+                return self._invalid('El último objeto no sirve para esta petición.')
+            p = IP.parse_point(t, self.last_point, self.ucs, self.cursor, names, length=self._length)
+            if p is not None:
+                return self.input_entity_at(p)
             return self._invalid('*Opción no válida*')
         if k == 'wait':
             return
@@ -740,8 +785,13 @@ class CommandEngine(QObject):
                 self.recording.append(('txt', '#SEL ' + ','.join(e.uid for e in ents)))
             return self._send((mode, ents, shift))
         if self.gen is None:
-            ents = SEL.expand(self.doc, ents)
+            number = mode == 'pick' and not shift and len(ents) == 1 and SEL.is_dim_number(self.doc, ents[0])
             cur = {e.uid: e for e in self.selection}
+            if number:
+                # clic en el número: queda solo él, aunque la cota estuviera designada entera
+                cur = {u: e for u, e in cur.items() if e.a.get('inst') != ents[0].a['inst']}
+            else:
+                ents = SEL.expand(self.doc, ents)
             for e in ents:
                 if shift:
                     cur.pop(e.uid, None)

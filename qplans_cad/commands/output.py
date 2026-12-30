@@ -5,6 +5,7 @@ QGIS: una hoja con uno o varios elementos de mapa (ventanas gráficas), un
 cajetín y la escala fijada.
 """
 import datetime
+import math
 import os
 
 from qgis.core import (QgsLayoutExporter, QgsLayoutItemLabel, QgsLayoutItemMap, QgsLayoutItemPage, QgsLayoutItemScaleBar,
@@ -19,7 +20,9 @@ PAPERS = {'A4': (297, 210), 'A3': (420, 297), 'A2': (594, 420), 'A1': (841, 594)
           'Carta': (279.4, 215.9), 'Oficio': (330.2, 215.9), 'Tabloide': (431.8, 279.4)}
 
 DEFAULT_PAGE = {'papel': 'A3', 'orient': 'Horizontal', 'escala': 'Ajustar', 'area': 'Extensión', 'margen': 10.0,
-                'mono': False, 'grosores': True, 'cajetin': True, 'sello': False, 'dpi': 300, 'r': None}
+                'mono': False, 'grosores': True, 'cajetin': True, 'sello': False, 'dpi': 300, 'r': None,
+                'norte': True, 'grafica': True, 'leyenda': True}
+PANEL_W = 52.0       # columna derecha con el norte, la escala gráfica y la simbología (mm)
 
 
 def page_settings(doc):
@@ -90,9 +93,10 @@ def build_layout(ctx, st, name=None, rect=None):
     page.setPageSize(QgsLayoutSize(w, h, Qgis_mm()))
     m = float(st['margen'])
     tb_h = 30.0 if st['cajetin'] else 0.0
+    side = PANEL_W if any(st.get(k) for k in ('norte', 'grafica', 'leyenda')) else 0.0
     mp = QgsLayoutItemMap(lay)
     mp.attemptMove(QgsLayoutPoint(m, m, Qgis_mm()))
-    mp.attemptResize(QgsLayoutSize(w - 2 * m, h - 2 * m - tb_h, Qgis_mm()))
+    mp.attemptResize(QgsLayoutSize(w - 2 * m - side, h - 2 * m - tb_h, Qgis_mm()))
     mp.setFrameEnabled(True)
     mp.setLayers([ctx.doc.layers[k] for k in ('pto', 'lin', 'pol')] +
                  [l for l in prj.layerTreeRoot().checkedLayers() if l not in ctx.doc.layers.values()])
@@ -105,6 +109,12 @@ def build_layout(ctx, st, name=None, rect=None):
         # las unidades del dibujo se consideran metros si el SRC es proyectado (1:50 = 1 m -> 20 mm)
         mp.setScale(den)
         mp.setExtent(_centered(mp, r))
+        e = mp.extent()
+        if r.width() > e.width() * 1.001 or r.height() > e.height() * 1.001:
+            ctx.msg('El dibujo no cabe entero en la lámina %s a %s: use un papel más grande, otra escala o quite la '
+                    'columna de norte y simbología.' % (st['papel'], st['escala']))
+    if side:
+        _side_panel(ctx, lay, w - m - side, m, side, h - 2 * m - tb_h, mp, st)
     if st['cajetin']:
         _title_block(ctx, lay, m, h - m - tb_h, w - 2 * m, tb_h, mp)
     if st.get('sello'):
@@ -116,6 +126,148 @@ def build_layout(ctx, st, name=None, rect=None):
         lay.addLayoutItem(lb)
     mgr.addLayout(lay)
     return lay, mp
+
+
+def _label(lay, text, x, y, w, h, size=7.0, bold=False, align=None):
+    from qgis.PyQt.QtCore import Qt
+    from qgis.PyQt.QtGui import QColor
+    from qgis.core import Qgis, QgsTextFormat
+    lb = QgsLayoutItemLabel(lay)
+    lb.setText(text)
+    f = QgsTextFormat()
+    font = f.font()
+    font.setFamily('Arial')
+    font.setBold(bold)
+    f.setFont(font)
+    f.setSize(size)
+    f.setSizeUnit(Qgis.RenderUnit.Points)
+    f.setColor(QColor('#000000'))
+    lb.setTextFormat(f)
+    lb.setMarginX(0)
+    lb.setMarginY(0)
+    lb.setHAlign(align or Qt.AlignmentFlag.AlignLeft)
+    lb.setVAlign(Qt.AlignmentFlag.AlignVCenter)
+    lb.attemptMove(QgsLayoutPoint(x, y, Qgis_mm()))
+    lb.attemptResize(QgsLayoutSize(w, h, Qgis_mm()))
+    lay.addLayoutItem(lb)
+    return lb
+
+
+def nice_step(target):
+    """Medida redonda (1, 2 o 5 × 10ⁿ) más cercana por debajo de target."""
+    n = 10.0 ** math.floor(math.log10(target))
+    return next(k * n for k in (5, 2, 1) if k * n <= target * (1 + 1e-9))
+
+
+def legend_rows(doc, rect):
+    """Capas con dibujo dentro del área: [(descripción, capa, tipo de línea, con relleno)]. Los textos, cotas y
+    cuadros se explican solos y no van."""
+    from ..core import entities as E
+    from .layertemplate import describe
+    skip = {'DIM', 'DIMARROW', 'LEADER', 'MLEADER', 'TABLE', 'WIPEOUT', 'POINT'}
+    found = {}
+    for e in doc.entities(rect=rect):
+        if e.kind in skip or e.kind in E.TEXT_KINDS:
+            continue
+        lt = e.a.get('tipo_linea')
+        rec = found.setdefault(e.a['capa'], [{}, False])
+        rec[0][lt] = rec[0].get(lt, 0) + 1
+        rec[1] = rec[1] or e.kind in ('HATCH', 'SOLID', 'GRADIENT')
+    out = []
+    for l in doc.cad_layers():
+        rec = found.get(l['nombre'])
+        if not rec or not l.get('trazar', True) or (l['nombre'] == '0' and not (l.get('descripcion') or '').strip()):
+            continue
+        lt = max(sorted(rec[0], key=str), key=rec[0].get)
+        out.append((describe(l), l, l.get('tipo_linea') if lt in (None, '', 'PorCapa', 'PorBloque') else lt, rec[1]))
+    return sorted(out, key=lambda t: t[0].lower())
+
+
+def _sample(lay, x, y, w, h, layer, ltype, filled, mono, lw=True):
+    """Muestra de una capa: rectángulo relleno o línea con su color, trazo y grosor de impresión."""
+    from qgis.PyQt.QtCore import QPointF
+    from qgis.PyQt.QtGui import QPolygonF
+    from qgis.core import QgsFillSymbol, QgsLayoutItemPolyline, QgsLineSymbol
+    col = '#000000' if mono or str(layer.get('color')).lower() == '#ffffff' else layer.get('color') or '#000000'
+    width = str(max(float(layer.get('grosor') or 0.25), 0.05) if lw else 0.1)
+    if filled:
+        it = QgsLayoutItemShape(lay)
+        it.setShapeType(QgsLayoutItemShape.Shape.Rectangle)
+        r, g, b = (int(col[i:i + 2], 16) for i in (1, 3, 5))
+        it.setSymbol(QgsFillSymbol.createSimple({'color': '%d,%d,%d,150' % (r, g, b), 'outline_color': col,
+                                                 'outline_width': width}))
+        it.attemptMove(QgsLayoutPoint(x, y + h * 0.18, Qgis_mm()))
+        it.attemptResize(QgsLayoutSize(w, h * 0.64, Qgis_mm()))
+    else:
+        t = str(ltype or '').upper()
+        style = 'dash dot' if 'CENTER' in t or 'DASHDOT' in t else 'dot' if t.startswith('DOT') else \
+            'solid' if t in ('', 'CONTINUOUS') else 'dash'
+        it = QgsLayoutItemPolyline(QPolygonF([QPointF(x, y + h / 2), QPointF(x + w, y + h / 2)]), lay)
+        it.setSymbol(QgsLineSymbol.createSimple({'line_color': col, 'line_width': width, 'line_style': style,
+                                                 'capstyle': 'flat'}))
+    lay.addLayoutItem(it)
+    return it
+
+
+def _side_panel(ctx, lay, x, y, w, h, mp, st):
+    """Columna derecha de la lámina: norte, escala gráfica y simbología."""
+    from qgis.PyQt.QtCore import Qt
+    from qgis.core import Qgis, QgsLayoutItemPicture
+    box = QgsLayoutItemShape(lay)
+    box.setShapeType(QgsLayoutItemShape.Shape.Rectangle)
+    box.attemptMove(QgsLayoutPoint(x, y, Qgis_mm()))
+    box.attemptResize(QgsLayoutSize(w, h, Qgis_mm()))
+    lay.addLayoutItem(box)
+    mid, pad, top = Qt.AlignmentFlag.AlignHCenter, 4.0, y + 4.0
+    if st.get('norte'):
+        pic = QgsLayoutItemPicture(lay)
+        pic.setId('norte')
+        pic.setPicturePath(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'norte.svg'))
+        pic.setLinkedMap(mp)                       # gira con el mapa
+        pic.setNorthMode(QgsLayoutItemPicture.NorthMode.GridNorth)
+        pic.attemptMove(QgsLayoutPoint(x + w / 2 - 10, top, Qgis_mm()))
+        pic.attemptResize(QgsLayoutSize(20, 26, Qgis_mm()))
+        lay.addLayoutItem(pic)
+        top += 30
+    if st.get('grafica'):
+        den = mp.scale()
+        _label(lay, 'ESCALA GRÁFICA', x + pad, top, w - 2 * pad, 4, 6.5, True, mid)
+        room = (w - 2 * pad - 8) * den / 1000.0           # metros que caben a lo ancho de la columna
+        step = nice_step(room / 2)
+        bar = QgsLayoutItemScaleBar(lay)
+        bar.setId('escala_grafica')
+        bar.setLinkedMap(mp)
+        bar.setStyle('Single Box')
+        bar.setUnits(Qgis.DistanceUnit.Meters)
+        bar.setMapUnitsPerScaleBarUnit(1.0)
+        bar.setUnitLabel('m')
+        bar.setNumberOfSegmentsLeft(0)
+        bar.setNumberOfSegments(max(2, min(int(room / step + 1e-6), 4)))
+        bar.setUnitsPerSegment(step)
+        bar.setHeight(1.8)
+        f = bar.textFormat()
+        f.setSize(6)
+        f.setSizeUnit(Qgis.RenderUnit.Points)
+        bar.setTextFormat(f)
+        lay.addLayoutItem(bar)
+        bar.update()
+        bw = bar.minimumSize().width() or w - 2 * pad
+        bar.attemptMove(QgsLayoutPoint(x + max((w - bw) / 2, 1), top + 4.5, Qgis_mm()))
+        top += 18
+    if st.get('leyenda'):
+        rows = legend_rows(ctx.doc, mp.extent())
+        if rows:
+            _label(lay, 'SIMBOLOGÍA', x + pad, top, w - 2 * pad, 4, 6.5, True, mid)
+            top += 6
+            room = y + h - 3 - top
+            rh = max(min(5.5, room / len(rows)), 3.4)
+            n = max(int(room / rh + 1e-6), 0)
+            if n < len(rows):
+                ctx.msg('La simbología no cupo entera: faltan %s.' % ', '.join(r[0] for r in rows[n:]))
+            for text, layer, lt, filled in rows[:n]:
+                _sample(lay, x + pad, top, 10, rh, layer, lt, filled, bool(st.get('mono')), st.get('grosores', True))
+                _label(lay, text, x + pad + 13, top, w - 2 * pad - 13, rh, 6.5 if rh > 4 else 5.5)
+                top += rh
 
 
 def _centered(mp, r):
@@ -197,7 +349,7 @@ def export_layout(ctx, lay, path, st):
 def quick_export(ctx, path):
     st = page_settings(ctx.doc)
     st['area'] = 'Pantalla'
-    st['cajetin'] = False
+    st.update(cajetin=False, norte=False, grafica=False, leyenda=False)
     lay, _ = build_layout(ctx, st, 'QPlans - exportación')
     try:
         export_layout(ctx, lay, path, st)
@@ -207,7 +359,7 @@ def quick_export(ctx, path):
 
 @command('PLOT', ['PRINT', 'TRAZAR', 'IMPRIMIR', 'PLOTTERMANAGER'], undo=False, es='TRAZAR',
          note='Papel, orientación, área (Extensión, Pantalla, Ventana, Límites), escala, monocromo (estilo de trazado '
-              'monochrome.ctb), grosores, cajetín y sello. Salida PDF, PNG, SVG o composición de QGIS para imprimir.')
+              'monochrome.ctb), grosores, cajetín, norte, escala gráfica, simbología y sello. Salida PDF, PNG, SVG o composición de QGIS para imprimir.')
 def PLOT(ctx):
     from ..ui.dialogs import PlotDialog
     st = page_settings(ctx.doc)

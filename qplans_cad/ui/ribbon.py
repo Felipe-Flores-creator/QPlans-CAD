@@ -41,7 +41,8 @@ LABELS = {
     'MTEXT': 'Texto', 'TEXT': 'Texto de una línea', 'DIM': 'Cota', 'DIMLINEAR': 'Lineal', 'DIMALIGNED': 'Alineada',
     'DIMANGULAR': 'Angular', 'DIMARC': 'Longitud de arco', 'DIMRADIUS': 'Radio', 'DIMDIAMETER': 'Diámetro',
     'DIMJOGGED': 'Con recodo', 'DIMORDINATE': 'Coordenada', 'DIMCONTINUE': 'Continua', 'DIMBASELINE': 'Línea base',
-    'QDIM': 'Acotación rápida', 'DIMSPACE': 'Ajustar espacio', 'DIMBREAK': 'Partir cota', 'CENTERMARK': 'Marca de centro',
+    'QDIM': 'Acotación rápida', 'DIMSPACE': 'Ajustar espacio', 'DIMBREAK': 'Partir cota', 'DIMTIDY': 'Ordenar cotas', 'AUTODIM': 'Acotar planta',
+    'LAYERTEMPLATE': 'Plantilla de capas', 'CENTERMARK': 'Marca de centro',
     'CENTERLINE': 'Línea de centro', 'TOLERANCE': 'Tolerancia', 'DIMEDIT': 'Editar cota', 'DIMSTYLE': 'Estilo de cota',
     'MLEADER': 'Directriz', 'MLEADEREDIT': 'Añadir directriz', 'MLEADERALIGN': 'Alinear directrices',
     'MLEADERSTYLE': 'Estilo de directriz', 'TABLE': 'Tabla', 'TABLESTYLE': 'Estilo de tabla', 'TABLEEXPORT': 'Exportar tabla',
@@ -49,8 +50,8 @@ LABELS = {
     'EATTEDIT': 'Editar atributo', 'BATTMAN': 'Administrar atributos', 'ATTSYNC': 'Sincronizar', 'WBLOCK': 'Bloque a archivo',
     'MATCHPROP': 'Igualar propiedades', 'LIST': 'Lista', 'GROUP': 'Agrupar', 'UNGROUP': 'Desagrupar',
     'GROUPEDIT': 'Editar grupo', 'PICKSTYLE': 'Selección de grupo', 'MEASUREGEOM': 'Medir', 'DIST': 'Distancia',
-    'AREA': 'Área', 'ID': 'Coordenadas', 'MASSPROP': 'Propiedades físicas', 'QSELECT': 'Selección rápida',
-    'SELECTALL': 'Seleccionar todo', 'QUICKCALC': 'Calculadora', 'COUNT': 'Contar', 'PASTECLIP': 'Pegar',
+    'AREA': 'Área', 'AREATABLE': 'Cuadro de superficies', 'ID': 'Coordenadas', 'MASSPROP': 'Propiedades físicas', 'QSELECT': 'Selección rápida',
+    'SELECTALL': 'Seleccionar todo', 'SELECTSHAPE': 'Forma de selección', 'QUICKCALC': 'Calculadora', 'COUNT': 'Contar', 'PASTECLIP': 'Pegar',
     'PASTEBLOCK': 'Pegar como bloque', 'PASTEORIG': 'Pegar en coord. originales', 'CUTCLIP': 'Cortar',
     'COPYCLIP': 'Copiar', 'COPYBASE': 'Copiar con punto base', 'ZOOM': 'Zoom', 'PAN': 'Encuadre',
     'ISOLATEOBJECTS': 'Aislar', 'HIDEOBJECTS': 'Ocultar', 'UNISOLATEOBJECTS': 'Mostrar todo',
@@ -58,7 +59,7 @@ LABELS = {
     'ATTACH': 'Enlazar archivo', 'IMPORT': 'Importar', 'PDFIMPORT': 'Importar PDF', 'FIELD': 'Campo',
     'UPDATEFIELD': 'Actualizar campos', 'DATAEXTRACTION': 'Extraer datos', 'HYPERLINK': 'Hipervínculo',
     'GEOGRAPHICLOCATION': 'Ubicación geográfica', 'ADCENTER': 'DesignCenter', 'STYLE': 'Estilo de texto',
-    'FIND': 'Buscar', 'SPELL': 'Ortografía', 'SCALETEXT': 'Escalar texto', 'JUSTIFYTEXT': 'Justificar',
+    'TEXTEDIT': 'Editar texto', 'FIND': 'Buscar', 'SPELL': 'Ortografía', 'SCALETEXT': 'Escalar texto', 'JUSTIFYTEXT': 'Justificar',
     'TXT2MTXT': 'Unir textos', 'REVCLOUD': 'Nube de revisión', 'CANNOSCALE': 'Escala de anotación', 'ANNOTATIVE': 'Anotativo', 'OBJECTSCALE': 'Escala de objeto', 'ANNORESET': 'Actualizar anotativos',
     'AUTOCONSTRAIN': 'Restricción automática', 'PARAMETERS': 'Parámetros', 'DELCONSTRAINT': 'Suprimir restricciones',
     '3DORBIT': 'Órbita', 'VIEW': 'Vistas', 'VSCURRENT': 'Estilo visual', 'VPORTS': 'Ventanas', 'UCS': 'SCP',
@@ -85,6 +86,23 @@ LABELS = {
     'TRANSFORMER': 'Transformador', 'GENERATOR': 'Generador', 'POWERSOURCE': 'Fuente', 'ELPANEL': 'Tablero',
     'ELMETER': 'Medidor eléctrico', 'SUBSTATION': 'Subestación', 'SOLARPANEL': 'Panel solar', 'GROUNDING': 'Puesta a tierra',
     'ELBOX': 'Cámara eléctrica', 'GUYWIRE': 'Tensor', 'TRASHBIN': 'Basurero', 'OBJPROFILE': 'Perfil del objeto', 'DRAWPROFILE': 'Dibujar perfil', 'MAINTREPORT': 'Lista de mantención', 'MAINTMARKS': 'Marcas de estado', 'CAR': 'Auto', 'MLINE': 'Línea múltiple', 'CLOSE': 'Cerrar', 'HELP': 'Ayuda', 'TUTORIAL': 'Tutorial',
+    'WALLJOIN': 'Unir muros', 'DOOR': 'Puerta', 'WINDOW': 'Ventana', 'OPENING': 'Vano', 'OPENINGTABLE': 'Cuadro de vanos',
+    'PARTITION': 'Tabique', 'ROOM': 'Recinto', 'ROOMTABLE': 'Cuadro de recintos', 'STAIR': 'Escalera',
+    'ELEVATOR': 'Ascensor', 'RAILING': 'Baranda', 'LEVELMARK': 'Cota de nivel', 'SECTIONMARK': 'Marca de corte',
+    'COUNTER': 'Mesón', 'CLOSET': 'Clóset', 'COLDWATER': 'Agua fría', 'HOTWATER': 'Agua caliente',
+    'WASTEPIPE': 'Desagüe', 'GASPIPE': 'Gas', 'CONDUIT': 'Canalización',
+    'TOILET': 'Inodoro', 'BIDET': 'Bidé', 'BASIN': 'Lavamanos', 'VANITY': 'Vanitorio', 'BATHTUB': 'Tina', 'SHOWER': 'Ducha',
+    'RADIATOR': 'Radiador', 'KITCHENSINK': 'Lavaplatos', 'COOKTOP': 'Cocina', 'FRIDGE': 'Refrigerador',
+    'DISHWASHER': 'Lavavajillas', 'WASHER': 'Lavadora', 'LAUNDRYTUB': 'Lavadero', 'WATERHEATER': 'Calefont',
+    'DOUBLEBED': 'Cama doble', 'SINGLEBED': 'Cama simple', 'NIGHTSTAND': 'Velador', 'SOFA': 'Sofá', 'ARMCHAIR': 'Sillón',
+    'COFFEETABLE': 'Mesa de centro', 'DININGTABLE': 'Comedor 6', 'DININGTABLE4': 'Comedor 4', 'CHAIR': 'Silla',
+    'DESK': 'Escritorio', 'TVUNIT': 'Rack de TV', 'BOOKCASE': 'Estante', 'OUTLET': 'Enchufe', 'OUTLET2': 'Enchufe doble',
+    'LIGHTSWITCH': 'Interruptor', 'LIGHTSWITCH2': 'Interruptor doble', 'TWOWAYSWITCH': 'Conmutador',
+    'CEILINGLIGHT': 'Centro de luz', 'WALLLIGHT': 'Aplique', 'FLUORESCENT': 'Tubo LED', 'DATAOUTLET': 'TV / datos',
+    'INTERCOM': 'Citófono', 'SMOKEDETECTOR': 'Detector de humo', 'FLOORDRAIN': 'Pileta', 'WATERTAP': 'Punto de agua',
+    'GASTAP': 'Punto de gas', 'RCWALL': 'Muro de hormigón', 'COLUMN': 'Pilar', 'BEAM': 'Viga', 'SLAB': 'Losa',
+    'SHAFT': 'Vacío / shaft', 'STRIPFOOTING': 'Cimiento corrido', 'FOOTING': 'Zapata', 'GRIDLINE': 'Eje',
+    'REBAR': 'Enfierradura', 'RCSECTION': 'Sección de hormigón', 'AXISGRID': 'Malla de ejes',
 }
 VARIANT_LABELS = {
     'CIRCLE': 'Centro, radio', 'CIRCLE>2P': '2 puntos', 'CIRCLE>3P': '3 puntos', 'CIRCLE>T': 'Tan, tan, radio',
@@ -114,14 +132,14 @@ RIBBON = [
         P('Modificar', 'MOVE', [], ['MOVE', 'COPY', 'STRETCH', 'ROTATE', 'MIRROR', 'SCALE', ['TRIM', 'EXTEND'],
                                     ['FILLET', 'CHAMFER', 'BLEND'], ['ARRAYRECT', 'ARRAYPATH', 'ARRAYPOLAR'], 'ERASE', 'EXPLODE',
                                     'OFFSET', 'JUSTCUT', 'SMOOTHVERTEX'], [(3, 'Panel Modificar')]),
-        P('Anotación', 'MTEXT', [['MTEXT', 'TEXT'], 'DIM'], [DIM_FAMILY, ['MLEADER', 'MLEADEREDIT', 'MLEADERALIGN'], 'TABLE'],
+        P('Anotación', 'MTEXT', [['MTEXT', 'TEXT', 'TEXTEDIT'], 'DIM'], [DIM_FAMILY, ['MLEADER', 'MLEADEREDIT', 'MLEADERALIGN'], 'TABLE'],
           [(3, 'Panel Anotación')]),
-        P('Capas', 'LAYER', ['LAYER'], ['LAYMCUR', 'LAYMCH', 'LAYISO', 'LAYUNISO', 'LAYOFF', 'LAYFRZ', 'LAYLCK', 'LAYON',
+        P('Capas', 'LAYER', ['LAYER'], ['LAYERTEMPLATE', 'LAYMCUR', 'LAYMCH', 'LAYISO', 'LAYUNISO', 'LAYOFF', 'LAYFRZ', 'LAYLCK', 'LAYON',
                                         'LAYTHW', 'LAYERP'], [(3, 'Panel Capas')], kind='layers'),
         P('Bloque', 'INSERT', ['INSERT'], ['BLOCK', 'BEDIT', ['ATTDEF', 'EATTEDIT', 'BATTMAN', 'ATTSYNC']], [(3, 'Panel Bloque')]),
         P('Propiedades', 'MATCHPROP', ['MATCHPROP'], ['LIST'], [(3, 'Panel Propiedades'), (14, '')], kind='props'),
         P('Grupos', 'GROUP', ['GROUP'], ['UNGROUP', 'GROUPEDIT', 'PICKSTYLE'], [(3, 'Panel Grupos')]),
-        P('Utilidades', 'MEASUREGEOM', [['MEASUREGEOM', 'DIST', 'AREA', 'ID', 'MASSPROP']], ['QSELECT', 'SELECTALL', 'QUICKCALC'],
+        P('Utilidades', 'MEASUREGEOM', [['MEASUREGEOM', 'DIST', 'AREA', 'AREATABLE', 'ID', 'MASSPROP']], ['SELECTSHAPE', 'QSELECT', 'SELECTALL', 'QUICKCALC'],
           [(3, 'Panel Utilidades'), (18, ''), (13, '')]),
         P('Portapapeles', 'PASTECLIP', [['PASTECLIP', 'PASTEBLOCK', 'PASTEORIG']], ['CUTCLIP', ['COPYCLIP', 'COPYBASE']],
           [(3, 'Panel Portapapeles')]),
@@ -157,9 +175,35 @@ RIBBON = [
           ['POWERSOURCE', 'SOLARPANEL', 'SUBSTATION', 'ELPANEL', 'ELMETER'], []),
         P('Editar', 'URBEDIT', ['URBEDIT'], ['COUNT'], []),
     ]),
+    ('Vivienda', [
+        P('Muros', 'PARTITION', ['WALL', 'PARTITION'], ['WALLJOIN', 'RAILING', 'URBEDIT'], []),
+        P('Puertas y ventanas', 'DOOR', ['DOOR', 'WINDOW'], ['OPENING', 'OPENINGTABLE'], []),
+        P('Cotas', 'AUTODIM', ['AUTODIM'], ['DIMTIDY', 'LAYERTEMPLATE'], []),
+        P('Recintos', 'ROOM', ['ROOM'], ['ROOMTABLE', 'LEVELMARK', 'SECTIONMARK'], []),
+        P('Circulación', 'STAIR', ['STAIR'], ['ELEVATOR'], []),
+        P('Baño', 'TOILET', ['TOILET'], ['BASIN', 'VANITY', 'SHOWER', 'BATHTUB', 'BIDET', 'RADIATOR'], []),
+        P('Cocina y lavadero', 'COUNTER', ['COUNTER'],
+          ['KITCHENSINK', 'COOKTOP', 'FRIDGE', 'DISHWASHER', 'WASHER', 'LAUNDRYTUB'], []),
+        P('Muebles', 'DOUBLEBED', [['DOUBLEBED', 'SINGLEBED', 'NIGHTSTAND']],
+          ['CLOSET', ['SOFA', 'ARMCHAIR', 'COFFEETABLE'], ['DININGTABLE', 'DININGTABLE4', 'CHAIR'], 'DESK', 'TVUNIT',
+           'BOOKCASE'], []),
+        P('Agua, desagüe y gas', 'COLDWATER', ['COLDWATER'],
+          ['HOTWATER', 'WASTEPIPE', 'GASPIPE', ['WATERTAP', 'GASTAP'], 'FLOORDRAIN', 'WATERHEATER'], []),
+        P('Electricidad', 'OUTLET', ['CONDUIT'],
+          [['OUTLET', 'OUTLET2'], ['LIGHTSWITCH', 'LIGHTSWITCH2', 'TWOWAYSWITCH'],
+           ['CEILINGLIGHT', 'WALLLIGHT', 'FLUORESCENT'], ['DATAOUTLET', 'INTERCOM'], 'SMOKEDETECTOR', 'ELPANEL'], []),
+    ]),
+    ('Estructura', [
+        P('Ejes', 'AXISGRID', ['AXISGRID'], ['GRIDLINE', 'SECTIONMARK', 'LEVELMARK'], []),
+        P('Muros y pilares', 'RCWALL', ['RCWALL', 'COLUMN'], ['WALL', 'WALLJOIN', 'OPENING'], []),
+        P('Vigas y losas', 'BEAM', ['BEAM', 'SLAB'], ['SHAFT', 'STAIR'], []),
+        P('Fundaciones', 'FOOTING', ['STRIPFOOTING', 'FOOTING'], [], []),
+        P('Enfierradura', 'REBAR', ['REBAR', 'RCSECTION'], [], []),
+        P('Editar', 'URBEDIT', ['URBEDIT'], ['COUNT', 'DIST', 'AREA'], []),
+    ]),
     ('Anotar', [
-        P('Texto', 'MTEXT', [['MTEXT', 'TEXT']], ['STYLE', 'FIND', 'SPELL', 'SCALETEXT', 'JUSTIFYTEXT', 'TXT2MTXT'], [(5, 'Texto')]),
-        P('Cotas', 'DIM', ['DIM'], [DIM_FAMILY, ['DIMCONTINUE', 'DIMBASELINE'], 'QDIM', 'DIMSPACE', 'DIMBREAK',
+        P('Texto', 'MTEXT', [['MTEXT', 'TEXT']], ['TEXTEDIT', 'STYLE', 'FIND', 'SPELL', 'SCALETEXT', 'JUSTIFYTEXT', 'TXT2MTXT'], [(5, 'Texto')]),
+        P('Cotas', 'DIM', ['DIM'], [DIM_FAMILY, ['DIMCONTINUE', 'DIMBASELINE'], 'QDIM', 'AUTODIM', 'DIMTIDY', 'DIMSPACE', 'DIMBREAK',
                                     ['CENTERMARK', 'CENTERLINE'], 'TOLERANCE', 'DIMEDIT', 'DIMSTYLE'], [(5, 'Cotas')]),
         P('Directrices', 'MLEADER', ['MLEADER'], ['MLEADEREDIT', 'MLEADERALIGN', 'MLEADERSTYLE'], [(5, 'Directrices')]),
         P('Tablas', 'TABLE', ['TABLE'], ['TABLESTYLE', 'TABLEEXPORT'], [(5, 'Tablas')]),
@@ -238,6 +282,7 @@ QToolButton::menu-indicator { image: none; width: 0; }
 QToolButton::menu-button { border: none; width: 11px; }
 QToolButton#appButton { background: #2f6fb5; color: white; font-weight: bold; border-radius: 3px; padding: 2px 7px; }
 QToolButton#appButton:hover { background: #3d82cc; }
+QToolButton#ribbonFull { font-size: 11pt; padding: 0 5px; }
 QToolButton#ribbonClose { font-size: 11pt; padding: 0 6px; }
 QToolButton#ribbonClose:hover { background: #c42b1c; border-color: #c42b1c; color: white; }
 QLineEdit#ribbonSearch { background: #1e2329; color: #e8e8e8; border: 1px solid #3d4550; border-radius: 9px; padding: 1px 8px; }
@@ -753,6 +798,14 @@ class Ribbon(QDockWidget):
                                 'tirador de abajo)')
         self.min_btn.clicked.connect(self.toggle_minimized)
         hh.addWidget(self.min_btn)
+        self.full_btn = QToolButton()
+        self.full_btn.setObjectName('ribbonFull')
+        self.full_btn.setAutoRaise(True)
+        self.full_btn.setCheckable(True)
+        self.full_btn.setText('⛶')
+        self.full_btn.clicked.connect(lambda _=False: self.plugin.toggle_cad_fullscreen())
+        hh.addWidget(self.full_btn)
+        self.set_fullscreen_state(False)
         self.close_btn = QToolButton()
         self.close_btn.setObjectName('ribbonClose')
         self.close_btn.setAutoRaise(True)
@@ -773,6 +826,13 @@ class Ribbon(QDockWidget):
         self.pages = []
         self.tabs.currentChanged.connect(self._tab_changed)
         self.build()
+
+    def set_fullscreen_state(self, on):
+        self.full_btn.setChecked(bool(on))
+        self.full_btn.setToolTip('Salir de la pantalla completa y volver a mostrar menús, barras y paneles de QGIS '
+                                 '(Esc o Ctrl+Mayús+F)' if on else
+                                 'Pantalla completa CAD: oculta menús, barras y paneles de QGIS para ganar espacio '
+                                 'de dibujo (Ctrl+Mayús+F)')
 
     def build(self):
         self.cmds = Commands(self)

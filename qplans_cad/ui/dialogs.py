@@ -279,6 +279,29 @@ class MTextDialog(Base):
         return self.h.value()
 
 
+class TextLineDialog(Base):
+    """Edición de un texto de una línea: el contenido actual aparece escrito y seleccionado."""
+
+    def __init__(self, parent, title, text, height=None, rot=0.0):
+        super().__init__(parent, 'Editar texto')
+        f = QFormLayout()
+        self.ed = QLineEdit(text or '')
+        self.ed.setMinimumWidth(360)
+        f.addRow(title + ':', self.ed)
+        if height is not None:
+            self.h = dspin(height, 0.0001, 1e6)
+            self.rot = dspin(rot, -360.0, 360.0)
+            f.addRow('Altura:', self.h)
+            f.addRow('Rotación (°):', self.rot)
+        self.lay.addLayout(f)
+        self.buttons()
+        self.ed.setFocus()
+        self.ed.selectAll()
+
+    def text(self):
+        return self.ed.text()
+
+
 class TextStyleDialog(Base):
     def __init__(self, parent, styles, current):
         super().__init__(parent, 'Estilo de texto')
@@ -583,8 +606,10 @@ class DimStyleDialog(Base):
                             ('DIMDLI', 'Intervalo de línea base', 'd')]),
                 ('Símbolos y flechas', [('DIMASZ', 'Tamaño de flecha', 'd'), ('DIMTSZ', 'Tamaño de trazo oblicuo (0 = flechas)', 'd'),
                                         ('DIMCEN', 'Marca de centro', 'd')]),
-                ('Texto', [('DIMTXT', 'Altura del texto', 'd'), ('DIMGAP', 'Desfase desde la línea de cota', 'd')]),
-                ('Ajustar', [('DIMSCALE', 'Escala global', 'd')]),
+                ('Texto', [('DIMTXT', 'Altura del texto', 'd'), ('DIMGAP', 'Desfase desde la línea de cota', 'd'),
+                           ('DIMTFILL', 'Fondo que tapa lo de atrás (1 = sí, 0 = no)', 'i')]),
+                ('Ajustar', [('DIMSCALE', 'Escala global', 'd'),
+                             ('DIMFIT', 'Sacar el número si no cabe (1 = sí, 0 = no)', 'i')]),
                 ('Unidades principales', [('DIMDEC', 'Precisión (decimales)', 'i'), ('DIMPOST', 'Sufijo (o <> m)', 's'),
                                           ('DIMLFAC', 'Factor de escala lineal', 'd')])]
         for tab, fields in spec:
@@ -1166,6 +1191,12 @@ class PlotDialog(Base):
         self.lw.setChecked(bool(st['grosores']))
         self.tb = QCheckBox('Cajetín (título, autor, fecha, escala)')
         self.tb.setChecked(bool(st['cajetin']))
+        self.north = QCheckBox('Norte')
+        self.north.setChecked(bool(st.get('norte', True)))
+        self.bar = QCheckBox('Escala gráfica')
+        self.bar.setChecked(bool(st.get('grafica', True)))
+        self.legend = QCheckBox('Simbología (capas que aparecen en la lámina)')
+        self.legend.setChecked(bool(st.get('leyenda', True)))
         self.stamp = QCheckBox('Sello de trazado')
         self.stamp.setChecked(bool(st.get('sello')))
         self.dpi = ispin(st.get('dpi', 300), 72, 1200)
@@ -1174,7 +1205,7 @@ class PlotDialog(Base):
         for i, (lbl, w) in enumerate(rows):
             g.addWidget(QLabel(lbl), i, 0)
             g.addWidget(w, i, 1)
-        for j, w in enumerate((self.mono, self.lw, self.tb, self.stamp)):
+        for j, w in enumerate((self.mono, self.lw, self.tb, self.north, self.bar, self.legend, self.stamp)):
             g.addWidget(w, len(rows) + j, 0, 1, 2)
         self.lay.addLayout(g)
         self.destination = 'pdf'
@@ -1192,6 +1223,7 @@ class PlotDialog(Base):
         st.update({'papel': self.paper.currentData(), 'orient': self.orient.currentData(), 'area': self.area.currentData(),
                    'escala': self.scale.currentText(), 'margen': self.margin.value(), 'mono': self.mono.isChecked(),
                    'grosores': self.lw.isChecked(), 'cajetin': self.tb.isChecked(), 'sello': self.stamp.isChecked(),
+                   'norte': self.north.isChecked(), 'grafica': self.bar.isChecked(), 'leyenda': self.legend.isChecked(),
                    'dpi': self.dpi.value()})
         return st
 

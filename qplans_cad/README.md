@@ -19,7 +19,7 @@ fuera: cada una aparece con su estado real en QPlans-CAD.
 
 | Estado | Cantidad | Qué significa |
 |---|---|---|
-| Completo | 276 | Funciona como en AutoCAD (en 2D). |
+| Completo | 278 | Funciona como en AutoCAD (en 2D). |
 | Parcial | 72 | Funciona, con la limitación que indica su nota. |
 | Equivalente QGIS | 26 | Abre la herramienta de QGIS que cumple esa función (vista 3D, composiciones, marcadores...). |
 | Solo referencia | 164 | Explica qué hace en AutoCAD y cómo resolverlo; no dibuja nada. |
@@ -78,8 +78,23 @@ Después active *QPlans-CAD* en la lista de complementos instalados.
 2. Escriba `NUEVO` (o `NEW`) para crear un dibujo, o `ABRE` para abrir un `.gpkg`, `.dxf` o `.dwg`.
    Use un SRC proyectado en metros (por ejemplo su UTM local): así 1 unidad equivale a 1 metro.
 3. Dibuje: escriba `L`, pulse Intro, haga clic o escriba `0,0`, `@100,0`, `@50<90`...
-4. Si es la primera vez, abra el menú *Complementos > QPlans-CAD > Tutorial*. Tiene 10 lecciones
-   con un botón "Probar" en cada una.
+4. Si es la primera vez, abra el menú *Complementos > QPlans-CAD > Tutorial* (o escriba `PRÁCTICA`).
+   Tiene 45 lecciones en siete capítulos, elegibles en la lista de arriba:
+   - **Lo básico** (1 a 10): línea de comandos, coordenadas, ayudas, selección, capas, textos,
+     bloques y trazado.
+   - **Ahorrar tiempo** (11 a 27): copiar, matrices rectangulares, polares y de trayectoria,
+     repartir sobre una línea, áreas y perímetros, etiquetas de superficie, cuadro de superficies,
+     numerar, parámetros, macros y guiones. Cada lección es una práctica guiada: el botón
+     **Preparar ejercicio** dibuja la figura en una zona libre del dibujo y encuadra la vista;
+     los pasos dicen exactamente qué escribir y qué debería verse. El tutorial recuerda la última
+     lección abierta.
+   - **Vivienda y estructura** (28 a 37): muros y tabiques, puertas y ventanas, recintos, artefactos y
+     muebles, escaleras, instalaciones interiores, ejes y pilares, vigas, losas, fundaciones y enfierradura.
+   - **Textos y materiales** (38 y 39): tomar y corregir un texto ya escrito; sombreado de ladrillo y piedra.
+   - **Seleccionar** (40): elegir objetos con un lazo, un polígono o un círculo.
+   - **Cotas** (41 a 43): cambiar el tamaño, el lugar o el giro del número sin tocar la cota; acotar una planta
+     completa; ordenar cotas encimadas o que se cruzan.
+   - **Láminas** (44 y 45): grosores de línea por capa; PDF con norte, escala gráfica y simbología.
 
 No hace falta hacer clic en la línea de comandos: lo que se escribe sobre el dibujo va a ella.
 
@@ -96,9 +111,13 @@ No hace falta hacer clic en la línea de comandos: lo que se escribe sobre el di
 | Desde / medio entre 2 puntos / rastreo temporal | `DESDE`, `M2P`, `TT` |
 | Ventana de selección | De izquierda a derecha (azul, solo lo que queda dentro) |
 | Captura | De derecha a izquierda (verde, todo lo que toca) |
+| Forma del área | Botón **SEL** de la barra de estado, clic derecho › *Forma de selección* o `FORMASELECCION`: Rectángulo, Lazo, Polígono o Círculo. En «Designe objetos», escribir `LAZO`, `POLIGONO`, `CIRCULO` o `RECTANGULO` (lección 40) |
 | Quitar de la selección | Mayús + clic |
 | Pinzamientos | Seleccione sin comando y haga clic en un cuadro azul. Espacio cambia de modo: Estirar, Desplazar, Girar, Escala, Simetría. `C` activa la copia múltiple |
-| Editar | Doble clic en un texto, un sombreado, un bloque o una polilínea |
+| Número de una cota | Clic en el número: se designa solo él. Sus cuadros azules lo mueven, lo agrandan o lo giran sin tocar líneas ni flechas; la altura exacta está en Propiedades (`Ctrl+1`). También valen DESPLAZA, GIRA, ESCALA y COLOR. Clic en la línea: la cota entera. Lección 41 |
+| Botones que no caben | En pantallas chicas, la barra de estado muestra los más usados (REFENT, ORTO, POLAR...) y el resto queda en el botón `»`. Así la ventana de QGIS no se sale de la pantalla |
+| Flechas de una cota | Clic en la línea de la cota y luego en el cuadro azul de la base de una flecha: al alejar o acercar el cursor a la punta cambian de tamaño las flechas de esa cota. También se puede escribir el tamaño, o cambiar `Tamaño flechas` en Propiedades (`Ctrl+1`). Para las cotas nuevas: ESTILOCOTA. Lección 41 |
+| Editar | Doble clic en un texto (en cualquier parte de sus letras), un sombreado, un bloque o una polilínea |
 | Zoom extensión | Doble clic con la rueda |
 | Parámetros en cualquier número | Nombres de PARAMETERS, por ejemplo `ancho*2` |
 
@@ -116,6 +135,7 @@ No hace falta hacer clic en la línea de comandos: lo que se escribe sobre el di
 | F10 / Ctrl+U | Polar | Ctrl+8 | Calculadora rápida |
 | F11 | Rastreo de referencias | Ctrl+9 / Ctrl+0 | Línea de comandos / Pantalla limpia |
 | F12 | Entrada dinámica | Ctrl+Tab | Siguiente dibujo |
+| | | Ctrl+Mayús+F / ⛶ | Pantalla completa CAD (oculta menús, barras y paneles de QGIS). Esc devuelve la ventana como estaba, también desde la pantalla completa de QGIS |
 | Supr | Borrar la selección | Ctrl+W | Ciclo de selección |
 
 Mientras el modo CAD está activo, estas teclas las recibe QPlans-CAD y no QGIS. Para usar las
@@ -127,6 +147,53 @@ En *Opciones (OP) > Preferencias de usuario > Alias de comandos* se elige entre 
 español (AutoCAD en español) o ambos. Con *ambos*, si un alias significa cosas distintas en cada
 idioma, gana el inglés: `POL` = POLYGON y `H` = HATCH. Con *español*, `POL` = POLILINEA y `H` = DESHACER.
 Para añadir alias propios use `ALIASEDIT`.
+
+## Ahorrar tiempo: clonar, matrices, áreas y automatización
+
+Todo lo que evita repetir trabajo está explicado, con pasos y ejemplos probados, en
+**[AUTOMATIZACION.md](AUTOMATIZACION.md)**. Para aprenderlo practicando, abra el **tutorial**
+(`PRÁCTICA`) en el capítulo **Ahorrar tiempo**: 17 lecciones paso a paso, cada una con un botón
+**Preparar ejercicio** que dibuja la práctica en una zona libre del dibujo. En resumen:
+
+| Para… | Use |
+|---|---|
+| Copiar muchas veces | `COPIA` (`CO`): cada clic es una copia; opción **Matriz** para N copias en fila (**Ajustar** las reparte entre dos puntos). Pinzamiento + `C` deja copias al mover, girar o escalar. |
+| Copias en filas y columnas | `MATRIZRECT` (`AR`) |
+| Copias en círculo | `MATRIZPOLAR`: centro, número de elementos, ángulo de relleno y si giran |
+| Copias a lo largo de una curva | `MATRIZTRAYECTORIA`, o `GRADUA` / `DIVIDE` con un bloque |
+| Cambiar todas las copias de una vez | Las matrices son asociativas: `EDITARMATRIZ`, o modificar el objeto de origen |
+| Paralelas | `DESFASE` (`O`) |
+| Área y perímetro de un objeto | Seleccionarlo y Ctrl+1, o `AREA` › `O` |
+| Medir muchos recintos | `MEDIRGEOM` (`MEA`) › **Rápido**: clic dentro de cada recinto, aunque esté cerrado por líneas sueltas |
+| Sumar y restar superficies | `AREA` › `A` (añadir) / `R` (restar) |
+| Sumar áreas | Seleccionar varios objetos y Ctrl+1: «Área total» |
+| Etiquetas de superficie | `CAMPO` › Area: se actualiza sola al modificar el recinto |
+| Cuadro de superficies | `CUADROSUPERFICIES`: etiqueta cada recinto y arma la tabla con el total |
+| Contar y numerar | `CONTAR` (bloques, con tabla), `NUMERARTEXTO` (lotes, cámaras…) |
+| Repetir secuencias | Guiones `.scr` (`GUION`), macros (`GRABARACCION` / `DETENERACCION` / `REPRODUCIRACCION`), `PARÁMETROS` y Python (`CONSOLA`, `CARGAAPL`) |
+
+## Planos de vivienda y estructura
+
+Las pestañas **Vivienda** y **Estructura** dibujan plantas de casas y departamentos: muros y tabiques que
+se unen solos, puertas y ventanas que abren el muro y lo siguen, recintos con su superficie al día,
+baños, cocinas y muebles, escaleras calculadas, instalaciones interiores, y ejes, pilares, vigas,
+losas, fundaciones y enfierradura. Está explicado en **[VIVIENDA.md](VIVIENDA.md)** y se practica en las
+lecciones 28 a 37 del tutorial.
+
+## Láminas listas para entregar
+
+| Para | Comando |
+|---|---|
+| Acotar una planta entera | `ACOTARPLANTA`: por cada fachada, una línea con puertas, ventanas y quiebres, otra con los ejes de los muros y otra con el total. Si cambia el plano, repítalo: reemplaza las cotas automáticas y respeta las hechas a mano. Lección 42 |
+| Números de cota que se enciman | `ORDENARCOTAS` los reparte. Los que usted movió a mano se quedan donde están. Lección 43 |
+| Cotas que se cruzan | `INTERRUPCIONCOTA` abre un hueco en cada cruce; *Quitar* lo cierra. Lección 43 |
+| Número que no cabe / fondo detrás del número | Automático en las cotas nuevas. Variables `DIMFIT` y `DIMTFILL`: 1 = sí, 0 = no. También en `ESTILOCOTA` |
+| Cuadro de puertas y ventanas | `CUADROVANOS`: se actualiza solo al agregar, cambiar o borrar vanos. Lección 30 |
+| Grosores de impresión por capa | `PLANTILLACAPAS`: muros 0.50 mm, puertas y ventanas 0.20, muebles 0.13, cotas y ejes 0.10. Reconoce capas con otros nombres (muro, puerta, cota, eje...) y avisa las que no. No cambia colores. Lección 44 |
+| Norte, escala gráfica y simbología | Casillas de `TRAZAR` y `CONFIGPAG`; vienen marcadas y ocupan una columna de 52 mm a la derecha. La simbología lista las capas con dibujo dentro de la lámina, con la *Descripción* de cada capa. Lección 45 |
+
+Los dibujos que ya tenían guardada su configuración de página también salen con esa columna: si no la quiere,
+desmárquela una vez y queda recordado.
 
 ## Escala de anotación (textos y cotas anotativos)
 
@@ -215,6 +282,7 @@ Para que nadie se lleve una sorpresa:
 - **Restricciones:** las geométricas y dimensionales se aplican al ejecutarlas, y los parámetros
   se recalculan. No hay un solucionador que mantenga todas las restricciones a la vez al editar.
 - **Patrones de sombreado:** SOLID, ANSI31 a ANSI38 y los más usados. Algunos son aproximados.
+  Los materiales (césped, madera, adoquines, `LADRILLO`, `PEDREGOSO`…) se dibujan a su tamaño real en metros.
 - **Unidades:** las longitudes se muestran en formato decimal. El tipo de unidad (UNIDADES) se
   guarda para exportar.
 
@@ -230,7 +298,12 @@ $env:QT_QPA_PLATFORM="offscreen"
 & "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_core.py      # núcleo: geometría, documento, DXF
 & "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_plugin.py    # complemento completo con iface simulado
 & "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_commands.py  # flujos escritos como en AutoCAD
-& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_smoke.py     # arranca los 538 comandos
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_smoke.py     # arranca todos los comandos
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_dwelling.py  # vivienda y estructura
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_lessons.py   # sigue las lecciones 28 a 37 y 41 a 45
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_planos.py    # acotado automático, cuadro al día, grosores y lámina
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_selshape.py  # lazo, polígono y círculo; lección 40
+& "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" tests\test_textedit.py  # tomar y editar textos, Esc, ladrillo y piedra
 ```
 
 ## Estructura
@@ -243,7 +316,9 @@ qplans_cad/
   engine/              motor de comandos, peticiones, entrada de coordenadas, selección, referencias,
                        herramienta de mapa (mira, rubber bands, pinzamientos)
   commands/            un módulo por área: draw, modify, annotate, dims, layers, blocks, inquiry, view,
-                       files, output, settingscmds, param, solids, express, tools, grips, info
+                       files, output, settingscmds, param, solids, express, tools, grips, info,
+                       urban y networks (elementos paramétricos y redes), walls y openings (encuentros,
+                       puertas y ventanas), dwelling, dwelling_symbols y structure (vivienda y estructura)
   ui/                  línea de comandos, cinta, paletas (capas, propiedades, ayuda, bloques, calculadora,
                        tutorial), cuadros de diálogo y selector de color
   data/                guía de AutoCAD (texto y PDF)

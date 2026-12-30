@@ -28,7 +28,7 @@ from ._util import is_kw, new_id
 from .blocks import blocks, define_block, insert_block, block_preview, reinsert
 from ..core import entities as E
 from ..core import geom as G
-from ..engine.requests import GetPoint, GetDist, GetAngle, GetKeyword, GetNumber, Kw
+from ..engine.requests import GetPoint, GetDist, GetAngle, GetKeyword, GetNumber, GetString, Kw
 
 LAYERS = {
     'URB-MUROS': '#d9d9d9', 'URB-EDIFICACION': '#ff8a65', 'URB-CALZADA': '#b0b6bd', 'URB-EJES': '#ffd84a',
@@ -70,6 +70,20 @@ SQUARE_OPT = 'ÁNgulos rectos'
 SMOOTH_OPT = 'SUavizar esquinas'      # radio de curva suave en las esquinas (mismo parámetro que Radio)
 # radio sugerido para suavizar las esquinas de cada tipo (m); el resto usa 1.5
 SMOOTH_DEFAULT = {'ROAD': 8.0, 'WALL': 0.5, 'SIDEWALK': 4.0, 'CURB': 4.0, 'POWERLINE': 3.0, 'UGCABLE': 2.0}
+# elementos que no tienen eje (puerta, escalera, pilar, losa...): sus puntos 'v' se pasan tal cual al constructor
+FREE_TYPES = set()
+NOT_CLOSABLE = {'BRIDGE'}    # lineales que no ofrecen Cerrar
+GRIP_FNS = {}        # tipo -> función(rec) con sus pinzamientos: [(punto, 'u', (etiqueta, índice))]
+GRIP_APPLY = {}      # tipo -> función(rec, etiqueta, índice, punto, base) que modifica rec
+EDIT_EXTRA = {}      # tipo -> {opción: función(rec)} que EDITARURBANO ofrece además de las medidas
+NORMALIZE = {}       # tipo -> función(rec) que ajusta los puntos tras cambiar una medida (p. ej. el ancho de una puerta)
+RELABEL = {'DITCH'}  # lineales cuyo rótulo dice medidas: al escalar o reflejar se vuelven a generar
+VERTEX_TYPES = set() # sin eje pero con contorno propio (losa, vacío): ESTIRA mueve sus vértices
+AFTER_DRAW = {}      # tipo -> función(ctx, P) al terminar de dibujarlo (p. ej. la marca del eje siguiente)
+MIRROR_SIGN = {'lado'}       # parámetros ±1 que cambian de signo al reflejar
+WALL_BACKED = set()  # símbolos que se apoyan de espaldas en el muro más cercano (artefactos, muebles, enchufes)
+HINTS = {}           # clave de parámetro -> pregunta, para los tipos que registran otros módulos
+ZERO_IS_NO = {'solera', 'platabanda', 'vereda', 'baranda', 'pano', 'rotulo', 'vano'}   # 0 = no lleva
 PROMPT_NOTES = {'ROAD': ' · Se dibuja por el EJE de la calle.', 'BRIDGE': ' · Se dibuja por el EJE del puente.'}
 
 
@@ -127,7 +141,9 @@ def describe(ctx, tipo, P):
             parts.append('%s = %s %%' % (label, G.fmt(float(v), 2)))
         elif key == 'radio' and not v:
             parts.append('Radio = sin curvas')
-        elif key in ('solera', 'platabanda', 'vereda', 'baranda', 'pano', 'rotulo', 'vano') and not v:
+        elif cls == 'text':
+            parts.append('%s = %s' % (label, v or '—'))
+        elif key in ZERO_IS_NO and not v:
             parts.append('%s = no' % label)
         else:
             parts.append('%s = %s' % (label, ctx.fmt_len(abs(v))))
@@ -166,6 +182,11 @@ def ask_param(ctx, tipo, P, kw):
             n = yield GetNumber('Pendiente en %% (baja en el sentido en que se dibuja)', default=float(P[key]))
             if n is not None:
                 P[key] = float(n)
+        elif cls == 'text':
+            s = yield GetString(HINTS.get(key, 'Indique %s' % label.lower()) + ' (- = ninguna)',
+                                default=str(P.get(key) or ''), spaces=True)
+            if s is not None:
+                P[key] = '' if s.strip() == '-' else s.strip()
         else:
             hint = {'radio': 'Radio de las curvas en los quiebres del eje (0 = esquinas vivas)',
                     'pano': 'Largo de los paños (juntas); 0 = sin juntas',
@@ -173,7 +194,8 @@ def ask_param(ctx, tipo, P, kw):
                     'platabanda': 'Ancho de platabanda: franja verde entre la solera y la vereda (0 = sin platabanda)',
                     'baranda': 'Ancho de baranda (0 = sin baranda)',
                     'rotulo': 'Altura del rótulo (0 = sin rótulo)',
-                    'vano': 'Distancia entre postes (0 = sin postes)'}.get(key, 'Indique %s' % label.lower())
+                    'vano': 'Distancia entre postes (0 = sin postes)'}.get(
+                        key, HINTS.get(key, 'Indique %s' % label.lower()))
             v = yield GetDist(hint, default=abs(P.get(key, TYPES[tipo][1].get(key, 0.0))))
             if v is not None and (v or cls == 'dist0'):
                 P[key] = abs(v)
@@ -506,6 +528,16 @@ def house_corners(rec):
     return [p1, p2, G.add(p2, G.mul(n, d)), G.add(p1, G.mul(n, d))]
 
 
+def wall_fill(P):
+    """Atributos del relleno de un muro según su opción Relleno, o None."""
+    fill = str(P.get('relleno', 'Sólido')).upper()
+    if fill.startswith('S'):
+        return {'patron': 'SOLID', 'transparencia': 40}
+    if fill.startswith('A'):
+        return {'patron': 'ANSI31', 'escala_pat': 0.02}
+    return None
+
+
 def build(rec):
     """Geometría del elemento: lista de (capa, 'line'|'ring'|'fill', datos, atributos extra)."""
     tipo, P, closed = rec['tipo'], rec['P'], bool(rec.get('closed'))
@@ -518,6 +550,8 @@ def build(rec):
         for l in roof_lines(tipo, P, cs):
             out.append(('URB-EDIFICACION', 'line', l, {}))
         return out
+    if tipo in FREE_TYPES:
+        return BUILDERS[tipo](rec, [tuple(v[:2]) for v in rec['v']], closed)
     pts = axis_points(rec)
     if len(pts) < 2:
         return out
@@ -532,11 +566,9 @@ def build(rec):
             return out
         rings, poly = res
         if tipo == 'WALL':
-            fill = str(P.get('relleno', 'Sólido')).upper()
-            if fill.startswith('S'):
-                out.append((lay, 'fill', poly, {'patron': 'SOLID', 'transparencia': 40}))
-            elif fill.startswith('A'):
-                out.append((lay, 'fill', poly, {'patron': 'ANSI31', 'escala_pat': 0.02}))
+            fill = wall_fill(P)
+            if fill:
+                out.append((lay, 'fill', poly, fill))
         for rg in rings:
             out.append((lay, 'ring', rg, {}))
         if tipo == 'SIDEWALK':
@@ -597,13 +629,17 @@ def preview_lines(rec):
                 lines.append(list(data))
             elif k == 'ring':
                 lines.append(list(data) + [data[0]])
+            elif k == 'curve':
+                lines.append(G.segs_points(G.pline_segs(data)))
         return lines or [axis_points(rec)]
     except Exception:
         return [[tuple(v[:2]) for v in rec['v']]]
 
 
 def _ensure_layer(doc, name):
-    doc.ensure_layer(name, LAYERS.get(name, '#ffffff'))
+    if not doc.cad_layer(name):
+        from .layertemplate import apply_to
+        apply_to(doc, doc.ensure_layer(name, LAYERS.get(name, '#ffffff')))      # nace con su grosor de impresión
     return name
 
 
@@ -611,12 +647,14 @@ def entities_of(doc, inst):
     return list(doc.entities(expr='"inst" = %s' % QgsExpression.quotedValue(inst), visible_only=False))
 
 
-def create(ctx, rec, inst=None):
-    """Dibuja el elemento y lo registra. Devuelve (inst, entidades)."""
-    inst = inst or new_id()
+def make_items(doc, geo, inst):
+    """Convierte la geometría de build() en entidades para add_many: [(entidad, geometría, atributos)].
+
+    Además de 'line', 'ring', 'fill' y 'text', 'curve' es una polilínea abierta con arcos exactos: vértices
+    (x, y, curvatura), para que el abatimiento de una puerta sea un arco de verdad y no tramos rectos."""
     items = []
-    for lay, k, data, extra in build(rec):
-        _ensure_layer(ctx.doc, lay)
+    for lay, k, data, extra in geo:
+        _ensure_layer(doc, lay)
         a = dict(extra)
         a.update(capa=lay, inst=inst)
         if k == 'fill':
@@ -633,10 +671,16 @@ def create(ctx, rec, inst=None):
             pts = pts[:-1]
         if len(pts) < 2:
             continue
-        d = {'v': [[p[0], p[1], 0.0] for p in pts], 'closed': closed}
+        d = {'v': [[p[0], p[1], float(p[2]) if k == 'curve' and len(p) > 2 else 0.0] for p in pts], 'closed': closed}
         a['datos'] = d
         items.append(('PLINE', E.curve_geom('PLINE', d), a))
-    ents = ctx.add_many(items)
+    return items
+
+
+def create(ctx, rec, inst=None):
+    """Dibuja el elemento y lo registra. Devuelve (inst, entidades)."""
+    inst = inst or new_id()
+    ents = ctx.add_many(make_items(ctx.doc, build(rec), inst))
     urb = records(ctx.doc)
     urb[inst] = copy.deepcopy(rec)
     ctx.doc.set_meta('urbanos', urb)
@@ -755,6 +799,42 @@ def axes_in(doc, ents):
     return list(axes.values()), [e for e in rest if e.a.get('inst') not in axes]
 
 
+def split_stretch(doc, ents, inside):
+    """Reparte lo que captura ESTIRA: (piezas que se desplazan enteras, [(inst, registro)] que mueven sus vértices
+    dentro de la ventana, resto de objetos). Una puerta, una escalera o un bloque no se deforman: se mueven
+    completos si su punto de inserción (o todos sus puntos) está dentro, y si no, se quedan."""
+    urb = doc.meta.get('urbanos') or {}
+    allins = doc.meta.get('inserciones') or {}
+    whole, shapes, rest, seen = [], [], [], set()
+    for e in ents:
+        inst = e.a.get('inst')
+        rec = urb.get(inst) if inst else None
+        ins = allins.get(inst) if inst else None
+        if not (rec and rec['tipo'] in FREE_TYPES) and not ins:
+            rest.append(e)
+            continue
+        if inst in seen:
+            continue
+        seen.add(inst)
+        if ins:
+            if inside(tuple(ins['p'][:2])):
+                whole += entities_of(doc, inst)
+        elif all(inside(tuple(v[:2])) for v in rec['v']):
+            whole += entities_of(doc, inst)
+        elif rec['tipo'] in VERTEX_TYPES and any(inside(tuple(v[:2])) for v in rec['v']):
+            shapes.append((inst, rec))
+    return whole, shapes, rest
+
+
+def stretched(rec, inside, dx, dy):
+    rec = copy.deepcopy(rec)
+    for v in rec['v']:
+        if inside(tuple(v[:2])):
+            v[0] += dx
+            v[1] += dy
+    return rec
+
+
 def transform_records(ctx, pairs, M):
     """Mantiene eje y medidas al desplazar, girar, escalar, reflejar o copiar (pairs: [(inst, inst_destino)])."""
     urb = records(ctx.doc)
@@ -775,6 +855,9 @@ def transform_records(ctx, pairs, M):
                 rec['P']['just'] = 'D' if rec['P']['just'] == 'I' else 'I'
             if 'fondo' in rec['P']:
                 rec['P']['fondo'] = -rec['P']['fondo']
+            for k in MIRROR_SIGN:
+                if k in rec['P']:
+                    rec['P'][k] = -rec['P'][k]
         urb[new] = rec
         changed = True
     if changed:
@@ -785,6 +868,8 @@ def transform_records(ctx, pairs, M):
 def grips(doc, inst, rec):
     """Pinzamientos de un elemento urbano: (punto, 'u', (etiqueta, índice))."""
     tipo, P = rec['tipo'], rec['P']
+    if tipo in GRIP_FNS:
+        return GRIP_FNS[tipo](rec)
     out = []
     if tipo in ('HOUSE', 'BUILDING') and is_plan(rec):
         cs = house_corners(rec)
@@ -865,6 +950,8 @@ def grip_apply(rec, tag, idx, p, base):
     rec = copy.deepcopy(rec)
     tipo, P = rec['tipo'], rec['P']
     v = rec['v']
+    if tipo in GRIP_APPLY and GRIP_APPLY[tipo](rec, tag, idx, p, base):
+        return rec
     if tag == 'm':
         dx, dy = p[0] - base[0], p[1] - base[1]
         for x in v:
@@ -1164,7 +1251,7 @@ def draw_linear(ctx, tipo):
     verts = [[p[0], p[1], 0.0]]
     mode = 'L'
     closed = False
-    closable = tipo != 'BRIDGE'
+    closable = tipo not in NOT_CLOSABLE
 
     def rec_with(tail=None, tail_bulge=None):
         v = [list(x) for x in verts]
@@ -1234,6 +1321,8 @@ def draw_linear(ctx, tipo):
     if not ents:
         ctx.msg('No se pudo construir %s con ese eje.' % TYPES[tipo][0].lower())
         return
+    if tipo in AFTER_DRAW:
+        AFTER_DRAW[tipo](ctx, P)
     ctx.msg('%s de %s de largo. Para engrosar, angostar o alargar: designe y use los pinzamientos, o doble clic. '
             'Para curvar un tramo, arrastre hacia un lado el pinzamiento del centro del tramo.'
             % (TYPES[tipo][0], ctx.fmt_len(_length(axis_points(rec), closed))))
@@ -1448,8 +1537,8 @@ def _set_length(rec, L):
 
 
 @command('URBEDIT', ['EDITARURBANO', 'EDURB'], es='EDITARURBANO',
-         note='Cambia las medidas de un muro, vereda, solera, calle, puente, casa o edificio ya dibujado '
-              '(ancho, largo, radio de curvas, pistas...). También con doble clic sobre el elemento.')
+         note='Cambia las medidas de un elemento ya dibujado: muro, calle, casa, cañería, puerta, ventana, escalera, '
+              'pilar, viga, losa... (ancho, largo, radio de curvas, pistas, tipo de hoja). También con doble clic sobre el elemento.')
 def URBEDIT(ctx):
     sel = [e for e in ctx.engine.selection if record_of(ctx.doc, e)[1]]
     if sel:
@@ -1482,11 +1571,16 @@ def URBEDIT(ctx):
             opts.append('Frente')
         if tipo in FLOW_TYPES:
             opts.append('Invertir')
+        extra = EDIT_EXTRA.get(tipo, {})
+        opts += list(extra)
         k = yield GetKeyword('Indique qué cambiar', options=opts + ['Salir'], allow_none=True)
         if not k or is_kw(k, 'SALIR'):
             break
         new = copy.deepcopy(rec)
-        if is_kw(k, 'INVERTIR'):
+        act = next((fn for o, fn in extra.items() if is_kw(k, o.upper())), None)
+        if act is not None:
+            act(new)
+        elif is_kw(k, 'INVERTIR'):
             new['v'] = reverse_verts(rec['v'], rec.get('closed'))
             ctx.msg('Sentido de escurrimiento invertido.')
         elif is_kw(k, 'LARGO'):
@@ -1508,6 +1602,8 @@ def URBEDIT(ctx):
             yield from ask_param(ctx, tipo, new['P'], k)
             if 'fondo' in new['P']:
                 new['P']['fondo'] = sign * abs(new['P']['fondo'])
+            if tipo in NORMALIZE:
+                NORMALIZE[tipo](new)
         if new != rec:
             rebuild(ctx, inst, new)
             rec = new
@@ -1637,9 +1733,28 @@ def _place_symbol(ctx, key):
     ctx.msg('%s: Escala = %s  Rotación = %s°  · Clic para colocar; Intro para terminar. '
             'Después, el pinzamiento del borde lo agranda o achica.' % (desc, ctx.fmt(s), ctx.fmt(math.degrees(rot))))
     count = 0
+    backed = key in WALL_BACKED
+    walls = None
+    if backed:
+        from .walls import live_walls, wall_pose
+        walls = live_walls(ctx.doc)
+
+    def pose(q):
+        """Punto y giro: junto a un muro, los artefactos y muebles quedan de espaldas a él."""
+        if backed and walls and int(_num(ctx, 'URBADOSAR', 1)):
+            r = wall_pose(walls, q, reach=0.5)
+            if r:
+                return r
+        return q, rot
+
+    def preview(q):
+        pt, a = pose(q)
+        return block_preview(ctx, name, pt, s, s, a)
+    if backed:
+        ctx.msg('Cerca de un muro se apoya solo contra él; M (Muro) activa o desactiva ese apoyo.')
     while True:
-        p = yield GetPoint('Precise punto de inserción', options=['Escala', 'Girar', 'Alinear'], allow_none=True,
-                           preview=lambda q: block_preview(ctx, name, q, s, s, rot))
+        p = yield GetPoint('Precise punto de inserción', options=['Escala', 'Girar', 'Alinear'] + (['Muro'] if backed else []),
+                           allow_none=True, preview=preview)
         if p is None:
             break
         if is_kw(p, 'ESCALA'):
@@ -1660,9 +1775,15 @@ def _place_symbol(ctx, key):
                     rot = G.angle_of(a1, a2)
                     ctx.set_var('URB_ROT_' + key, math.degrees(rot))
             continue
+        if is_kw(p, 'MURO'):
+            on = 0 if int(_num(ctx, 'URBADOSAR', 1)) else 1
+            ctx.set_var('URBADOSAR', on)
+            ctx.msg('Apoyo en el muro %s.' % ('activado' if on else 'desactivado: manda el giro indicado'))
+            continue
         if not isinstance(p, tuple):
             continue
-        insert_block(ctx, name, p, s, s, rot, layer=lay)
+        pt, a = pose(p)
+        insert_block(ctx, name, pt, s, s, a, layer=lay)
         count += 1
     if count:
         ctx.msg('%s: %d colocados.' % (desc.split(' (')[0], count))
